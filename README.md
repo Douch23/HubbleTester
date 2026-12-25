@@ -1,3 +1,8 @@
+# HubbleTester
+
+Проверка космологических моделей H(z) на данных наблюдений. Готовы парсер формул и пробный фит
+по космическим хронометрам.
+
 # Парсер формул H(z)
 
 Читает формулу H(z) в LaTeX, показывает, как она понята, и превращает её в быструю функцию numpy.
@@ -11,14 +16,14 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python -m pytest
-jupyter lab try_formula.ipynb
+jupyter lab try_chronometers.ipynb
 ```
 
 Если первая команда ругается на `ensurepip`, выполните `sudo apt install python3-venv` и повторите её.
 Нужен Python 3.10 или новее.
 
 `python -m pytest` запускает тесты; в конце должно быть написано `passed` и ни одного `failed`.
-Последняя команда открывает блокнот: впишите в первую ячейку свою формулу и параметры и выполните ячейки.
+Последняя команда открывает блокнот: впишите в первую ячейку свою формулу и приоры и выполните ячейки.
 
 ## Как пользоваться из кода
 
@@ -77,3 +82,57 @@ f.check(z, values)      # список проблем: где и при како
 | `nodes.py` | показ формулы, перевод в sympy, прямое вычисление |
 | `lambert.py` | вещественные ветви функции Ламберта |
 | `model.py` | `parse_hubble` и готовая формула |
+
+# Космические хронометры
+
+Откройте `try_chronometers.ipynb`: там формула, приоры, seed, таблица с результатом и график.
+Из кода:
+
+```python
+from hubbletester.data import load_chronometers
+from hubbletester.formula import parse_hubble
+from hubbletester.likelihoods import ChronometerLikelihood
+from hubbletester.sampling import FitSettings, quick_fit
+
+f = parse_hubble(r"H_0\sqrt{\Omega_m(1+z)^3 + 1 - \Omega_m}", ["H_0", r"\Omega_m"])
+data = load_chronometers("data/cc33.csv", "data/cc33_cov.txt")
+result = quick_fit(f, {"H_0": (50, 90), "Omega_m": (0.1, 0.5)}, [ChronometerLikelihood(data)],
+                   FitSettings(seed=89889))
+print(result.table())
+```
+
+## Данные
+
+Файлы лежат в папке `data`. Используя их, сошлитесь на статьи:
+
+- M. Moresco, *Addressing the Hubble tension with cosmic chronometers*,
+  [arXiv:2307.09501](https://arxiv.org/abs/2307.09501): подборка измерений.
+- M. Moresco, R. Jimenez, L. Verde, A. Cimatti, L. Pozzetti, *Setting the Stage for Cosmic Chronometers. II*,
+  ApJ 898, 82 (2020), [arXiv:2003.07362](https://arxiv.org/abs/2003.07362): ковариация.
+- Работы с самими измерениями: они указаны в столбце `reference`.
+
+Что в файлах:
+
+- `cc33.csv`: 33 точки из таблицы 1.1 в arXiv:2307.09501, без двух точек z = 0.75.
+- `cc33_cov.txt`: ковариация C_ij = δ_ij σ_i² + H_i H_j (a_i a_j + b_i b_j). Здесь σ это `sigma_quoted`,
+  a и b это доли ошибки от модели звёздного населения (столбец Odd One Out) и от начальной функции масс (IMF)
+  из таблицы 3 в arXiv:2003.07362, линейно интерполированные по z. Вклад звёздной библиотеки не включён.
+- В [примерах Moresco](https://gitlab.com/mmoresco/CCcovariance) этот рецепт применён к 15 точкам, и там же
+  сказано, что его можно распространить на всю подборку. Здесь он применён ко всем 33 точкам.
+
+Как выбор ковариации меняет H₀ для ΛCDM (приоры 50-90 и 0.1-0.5):
+
+| Ковариация | H₀ |
+|---|---|
+| эта матрица | 66.8 ± 5.2 |
+| корреляции только у 15 точек Moresco | 69.0 ± 4.1 |
+| все 33 точки и вклад звёздной библиотеки | 62.6 +7.1 −6.4 |
+
+## Устройство
+
+| Файл | Что делает |
+|---|---|
+| `data/chronometers.py` | читает таблицу и матрицу, проверяет, что они подходят друг к другу |
+| `likelihoods/chronometers.py` | chi2 с полной ковариацией |
+| `sampling/quick.py` | пробный фит (emcee) и его настройки, в том числе seed |
+| `results/plots.py` | график H(z) с данными |
