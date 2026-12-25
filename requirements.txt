@@ -1,5 +1,6 @@
 numpy
 scipy
+emcee
 sympy
 matplotlib
 jupyter
