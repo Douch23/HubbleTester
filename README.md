@@ -48,9 +48,11 @@ When a new version is released, an **Update** button appears at the top of the p
 On the page:
 
 1. Choose the language: RU, KZ or EN.
-2. Write the formula H(z) in LaTeX and check how the program understood it.
+2. Write the formula H(z) in LaTeX and check how the program understood it. You can name the model: the name goes into the plots,
+   tables and report.
 3. List the parameters and their ranges, choose the data, the method and the accuracy.
-4. Press the big green button **RUN**.
+4. Choose the folder for the report with the **Browse...** button.
+5. Press the big green button **RUN**.
 
 Do not close the terminal window during a run. The report is saved in the folder you chose, at first this is `HubbleTester` on the
 desktop. In WSL this is the Windows desktop. Everything runs on your computer, your formulas and results are not sent anywhere. The internet is
@@ -111,6 +113,7 @@ the notebook are in Russian for now; the report, plots and messages follow the l
 | `start.sh` | installs what is missing and starts the program |
 | `ui/server.py` | the local server of the page, visible only from this computer |
 | `ui/form.py` | checks what was filled in |
+| `ui/folders.py` | the window for choosing a folder |
 | `ui/job.py`, `ui/worker.py` | the run in a separate process |
 | `ui/desktop.py` | the desktop and its shortcut, the browser and folders, including Windows for WSL |
 | `ui/update.py` | looks for a new version on GitHub and installs it |

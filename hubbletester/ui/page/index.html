@@ -30,6 +30,7 @@
   <section>
     <h2 data-text="formula"></h2>
     <p class="help" data-text="formula_help"></p>
+    <label class="model"><span data-text="model"></span><input id="model" data-field="model" maxlength="60" spellcheck="false"></label>
     <div class="examples"><span data-text="examples"></span> <span id="examples"></span></div>
     <textarea id="formula" data-field="formula" data-label="formula" rows="2" spellcheck="false"></textarea>
     <div id="readback" aria-live="polite"></div>
@@ -109,7 +110,10 @@
   <section>
     <h2 data-text="save"></h2>
     <p class="help" data-text="save_help"></p>
-    <input id="folder" data-field="folder" data-label="save" spellcheck="false">
+    <div class="folder_row">
+      <input id="folder" data-field="folder" data-label="save" spellcheck="false">
+      <button type="button" class="blue" id="browse" data-text="browse"></button>
+    </div>
   </section>
 
   <div id="problems" class="alert" role="alert" hidden></div>
@@ -140,6 +144,26 @@
   <p class="notice" data-text="cite"></p>
 </section>
 </main>
+<dialog id="folders">
+  <h2 data-text="choose_folder"></h2>
+  <div class="folder_row">
+    <button type="button" class="plain" id="folder_up" data-text="folder_up"></button>
+    <output id="folder_path"></output>
+  </div>
+  <div class="folder_view">
+    <ul id="folder_places"></ul>
+    <ul id="folder_list"></ul>
+  </div>
+  <p id="folder_problem" class="message" role="alert"></p>
+  <form class="folder_row" id="new_folder">
+    <input id="folder_name" data-label="folder_name" spellcheck="false">
+    <button class="plain" data-text="new_folder"></button>
+  </form>
+  <div class="actions">
+    <button type="button" class="blue" id="folder_choose" data-text="folder_choose"></button>
+    <button type="button" class="plain" id="folder_cancel" data-text="cancel"></button>
+  </div>
+</dialog>
 <div id="updating" role="status" hidden><p data-text="updating"></p></div>
 <div id="connection" class="alert" role="alert" data-text="connection_lost" hidden></div>
 <script src="/app.js"></script>

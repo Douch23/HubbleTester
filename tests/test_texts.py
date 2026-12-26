@@ -103,6 +103,7 @@ def test_formulas_inside_texts():
     text = r"$\omega_{\mathrm{eff}} = -1/3$, $z_t$, $\chi^2_{min}$, $\sqrt{z}$, ±1σ, 68% <b>"
     assert plain(text) == "ω_eff = −1/3, z_t, χ²_min, √z, ±1σ, 68% <b>"
     assert markup(text) == ("ω<sub>eff</sub> = −1/3, z<sub>t</sub>, χ²<sub>min</sub>, √z, ±1σ, 68% &lt;b&gt;")
+    assert latex("w₀wₐCDM, x^2") == r"w$_0$w$_a$CDM, x\^{}2"
     assert latex("±1σ, 68%, ΛCDM, a_b, $z_t$") == r"$\pm$1$\sigma$, 68\%, $\Lambda$CDM, a\_b, $z_t$"
     assert markup(r"$\Omega_{m0}$") == "Ω<sub>m0</sub>" and markup(r"$\lambda$") == "λ"
 

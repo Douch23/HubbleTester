@@ -83,6 +83,22 @@ form .message + .plain { margin-top: 10px; }
 .alert ul { margin: 6px 0 0; padding-left: 20px; }
 .notice { background: var(--pale); border-radius: 10px; padding: 14px 18px; }
 .notice p { margin: 0 0 10px; }
+.model { display: grid; grid-template-columns: auto 1fr; gap: 14px; align-items: center; margin-bottom: 14px; }
+.model > .message { grid-column: 1 / -1; margin: 0; }
+.folder_row { display: flex; gap: 10px; align-items: center; }
+.folder_row input { flex: 1; min-width: 0; }
+.folder_row button { flex: none; }
+#folders { width: min(760px, 94vw); border: 0; border-radius: 12px; padding: 22px 24px; color: inherit; }
+#folders::backdrop { background: #0f1e3d99; }
+#folders h2 { margin-bottom: 14px; }
+#folder_path { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.folder_view { display: grid; grid-template-columns: 190px 1fr; gap: 12px; margin: 12px 0; }
+.folder_view ul { list-style: none; margin: 0; padding: 6px; height: min(320px, 40vh); overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; }
+.folder_view button { width: 100%; border: 0; background: none; font: inherit; color: inherit; text-align: left; padding: 7px 10px; border-radius: 6px; cursor: pointer; overflow-wrap: anywhere; }
+.folder_view button:hover { background: var(--pale); }
+#folder_list button::before { content: "📁"; margin-right: 8px; }
+#folder_places { background: #f3f6fa; }
+#folders .actions { margin-bottom: 0; }
 #new_version { margin-bottom: 18px; border: 1px solid var(--blue); }
 #updating { position: fixed; inset: 0; display: grid; place-items: center; padding: 20px; background: #0f1e3de6; color: #fff; font-size: 1.3rem; text-align: center; }
 #updating p { max-width: 640px; }
@@ -117,7 +133,8 @@ figcaption { font-size: .93rem; margin-top: 8px; }
 #quick h3 { margin-top: 24px; }
 
 @media (max-width: 680px) {
-  .cards, .cards.two, .setting { grid-template-columns: 1fr; }
+  .cards, .cards.two, .setting, .model, .folder_view { grid-template-columns: 1fr; }
+  .folder_view ul { height: auto; max-height: 26vh; }
   section { padding: 18px 16px; }
   #start { font-size: 1.7rem; }
 }

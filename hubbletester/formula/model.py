@@ -31,13 +31,14 @@ class HubbleFormula:
     """Результат parse_hubble.
 
     source     исходная строка
+    name       название модели для графиков и отчета, может быть пустым
     params     {имя в программе: запись в LaTeX}, например {"Omega_m": "\\\\Omega_m"}
     readback   формула так, как ее поняла программа (LaTeX, все умножения видны)
     expr       выражение sympy
     """
 
-    def __init__(self, source, tree, params, notes):
-        self.source, self.tree, self.params = source, tree, params
+    def __init__(self, source, tree, params, notes, name=""):
+        self.source, self.tree, self.params, self.name = source, tree, params, name
         self._notes = notes
         self.readback = nodes.to_latex(tree, {"z": "z", **params})
         self.symbols = {name: sp.Symbol(name, real=True) for name in ("z", *params)}
@@ -96,8 +97,10 @@ class HubbleFormula:
         return issues
 
 
-def parse_hubble(latex, params):
+def parse_hubble(latex, params, name=""):
     """Разбирает формулу H(z) и проверяет ее. params - список имен параметров в LaTeX.
+
+    name: название модели, например "wCDM". Его показывают графики и отчет.
 
     При любой ошибке бросает FormulaError с понятным текстом и местом в формуле.
     """
@@ -118,7 +121,7 @@ def parse_hubble(latex, params):
         raise FormulaError("no_z")
     _check_constants(tree, latex)
 
-    formula = HubbleFormula(latex, tree, names, parser.notes)
+    formula = HubbleFormula(latex, tree, names, parser.notes, name)
     if formula.expr.has(sp.zoo, sp.nan, sp.oo, -sp.oo):      # например, 1/(z - z)
         raise FormulaError("div_zero")
     if formula.expr.has(sp.I):

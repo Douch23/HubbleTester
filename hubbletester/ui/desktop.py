@@ -72,6 +72,19 @@ def shown_path(path):
     return (WSL and _output("wslpath", "-w", str(path))) or str(path)
 
 
+def places():
+    """Рабочий стол, документы и загрузки: [{text, path}], text это имя текста после ui."""
+    names = ("desktop", "documents", "downloads")
+    if WSL:
+        found = _powershell("[Environment]::GetFolderPath('Desktop'); [Environment]::GetFolderPath('MyDocuments'); "
+                            "(New-Object -ComObject Shell.Application).NameSpace('shell:Downloads').Self.Path").splitlines()
+    else:
+        found = [_output("xdg-user-dir", name) for name in ("DESKTOP", "DOCUMENTS", "DOWNLOAD")]
+    home = [] if WSL else [{"text": "place_home", "path": str(Path.home())}]
+    return home + [{"text": f"place_{name}", "path": path.strip()} for name, path in zip(names, found)
+                   if path.strip() and path.strip() != str(Path.home())]
+
+
 def report_folder():
     """Папка для отчетов, которая предлагается сначала: HubbleTester на рабочем столе."""
     if WSL:

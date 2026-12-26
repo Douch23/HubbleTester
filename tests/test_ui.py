@@ -14,7 +14,7 @@ import pytest
 
 from hubbletester.sampling.cobaya_run import PACKAGES_PATH, count_cores
 from hubbletester.texts import LANGUAGES, TEXTS
-from hubbletester.ui import desktop, job, server, update
+from hubbletester.ui import desktop, folders, job, server, update
 from hubbletester.ui.form import FormError, describe_formula, number, read_form
 
 LCDM = r"H_0 \sqrt{\Omega_m (1+z)^3 + 1 - \Omega_m}"
@@ -75,6 +75,8 @@ def test_which_runs(data):
     ({"processes": "0"}, "processes"),
     ({"processes": "100000"}, "processes"),
     ({"folder": ""}, "folder"),
+    ({"model": "$w$CDM"}, "model"),
+    ({"model": "x" * 61}, "model"),
     ({"folder": "/proc/reports"}, "folder"),
 ])
 def test_wrong_field_is_named(data, change, field):
@@ -102,6 +104,7 @@ def test_formula_preview(data):
 def test_page_texts_exist():
     page = "".join(path.read_text(encoding="utf-8") for path in server.PAGE.iterdir())
     used = set(re.findall(r'data-(?:text|label)="(\w+)"', page)) | set(re.findall(r'\btext\("(\w+)"[,)]', page))
+    used |= {f"place_{name}" for name in ("home", "desktop", "documents", "downloads")}
     used |= {"step_" + kind for kind in ("quick", "model", "lcdm", "report")} | {"is_lcdm", "running", "start"}
     known = {name.removeprefix("ui.") for name in TEXTS if name.startswith("ui.")}
     assert used <= known
@@ -175,6 +178,46 @@ def test_lost_connection_to_windows(tmp_path, monkeypatch):
     os.environ.update(WSL_INTEROP="", WSL_DISTRO_NAME="")
     desktop.connect_windows()
     assert "WSL_INTEROP" not in os.environ and not desktop.create_shortcut()
+
+
+# --- выбор папки ---
+def test_choose_folder(tmp_path, client):
+    for name in ("б", "А", ".скрытая"):
+        (tmp_path / name).mkdir()
+    (tmp_path / "файл.txt").touch()
+
+    def ask(path, **extra):
+        return client.json("/api/folders", {"language": "RU", "path": str(path), **extra})
+    # папки для отчетов еще нет: открывается ближайшая над ней
+    found = ask(tmp_path / "HubbleTester" / "еще")
+    assert found["path"] == str(tmp_path) and [item["name"] for item in found["folders"]] == ["А", "б"]
+    assert ask(found["folders"][0]["path"])["parent"] == str(tmp_path)
+    assert ask("/")["parent"] is None
+    assert ask(tmp_path, name=" Новая ")["path"] == str(tmp_path / "Новая") and (tmp_path / "Новая").is_dir()
+    for name in ("", "..", "a/b", "a:b"):
+        assert "error" in ask(tmp_path, name=name)
+
+
+def test_choose_windows_folder(tmp_path, monkeypatch):
+    """Диски, рабочий стол и обычные для Windows пути."""
+    (tmp_path / "c" / "Users" / "Петр").mkdir(parents=True)
+    (tmp_path / "c" / "$Recycle.Bin").mkdir()
+
+    def output(*command, **_):
+        if command[1] == "-u":
+            return str(tmp_path / "c" / command[2][3:].replace("\\", "/"))
+        return "C:\\" + str(Path(command[2]).relative_to(tmp_path / "c")).replace("/", "\\").removeprefix(".")
+    monkeypatch.setattr(desktop, "WSL", True)
+    monkeypatch.setattr(desktop, "_output", output)
+    monkeypatch.setattr(folders, "DRIVES", tmp_path)
+    monkeypatch.setattr(folders.os.path, "ismount", lambda path: True)
+    desk = [{"text": "place_desktop", "path": "C:\\Users\\Петр"}]
+    computer = folders.show("", desk)
+    assert computer["folders"] == [{"name": "C:", "path": "C:\\"}] and computer["parent"] is None
+    drive = folders.show("C:\\", desk)
+    assert drive["parent"] == "" and drive["folders"] == [{"name": "Users", "path": "C:\\Users"}]
+    assert folders.show("C:\\Users", desk)["folders"][0]["path"] == "C:\\Users\\Петр"
+    assert folders.show("C:\\Users\\Петр\\HubbleTester", desk)["parent"] == "C:\\Users"
 
 
 # --- обновление ---
@@ -272,7 +315,7 @@ def test_errors_in_the_chosen_language(client, data):
 
 
 def test_from_start_to_report(client, data):
-    data.update(formula=WCDM, parameters=[*data["parameters"], *rows(("w", "-2", "0"))])
+    data.update(formula=WCDM, parameters=[*data["parameters"], *rows(("w", "-2", "0"))], model=" Моя <w> модель ")
     assert client.json("/api/start", data)["status"] == "running"
     assert client.json("/api/start", data)["errors"][0]["field"] == "start"        # второй сразу не запустится
     state = client.wait("done", "failed")
@@ -283,6 +326,10 @@ def test_from_start_to_report(client, data):
         assert client.ask(f"/job/{state['job']}/{quick['picture']}")[0] == 200
     result = state["result"]
     assert Path(result["folder"]).parent == Path(data["folder"])
+    # название модели: в имени папки, в таблицах страницы и в подписях к рисункам
+    assert result["folder"].endswith("_Моя_w_модель")
+    assert "Моя &lt;w&gt; модель" in json.dumps(result["sections"], ensure_ascii=False)
+    assert "Модель: Моя <w> модель." in (Path(result["folder"]) / "captions.txt").read_text(encoding="utf-8")
     figure = next(item for section in result["sections"] for item in section["items"] if "figure" in item)
     assert client.ask(f"/report/{state['job']}/report.pdf")[1].startswith(b"%PDF")
     assert client.ask(f"/report/{state['job']}/figures/{figure['name']}.png")[0] == 200
