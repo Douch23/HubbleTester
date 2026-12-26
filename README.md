@@ -1,29 +1,46 @@
 # HubbleTester
 
-Проверка космологических моделей H(z) на данных наблюдений. Готовы парсер формул и пробный фит
-по космическим хронометрам.
+Проверка космологических моделей H(z) на данных наблюдений. Готовы парсер формул,
+пробный фит по космическим хронометрам и полный расчёт через Cobaya (MCMC и PolyChord).
 
-# Парсер формул H(z)
+# Установка (Linux или WSL)
 
-Читает формулу H(z) в LaTeX, показывает, как она понята, и превращает её в быструю функцию numpy.
+Откройте терминал в этой папке.
 
-## Как запустить (Linux или WSL)
-
-Откройте терминал в этой папке и выполните по очереди:
+**1. Системные программы.** Компиляторы собирают PolyChord, OpenMPI позволяет считать на нескольких ядрах.
+Команда спросит ваш пароль; при вводе он не виден, это нормально.
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate
+sudo apt update
+sudo apt install -y python3-venv build-essential gfortran python3-dev openmpi-bin libopenmpi-dev
+```
+
+**2. Окружение и библиотеки.** Если окружение уже есть, создавать его не нужно, только включить (вторая строка).
+
+```bash
+python3 -m venv ~/.hubbletester
+source ~/.hubbletester/bin/activate
 pip install -r requirements.txt
+```
+
+**3. PolyChord.** Скачивается с официальной страницы на GitHub и собирается на вашем компьютере.
+
+```bash
+python -m hubbletester.install
+```
+
+**4. Проверка и запуск.** Тесты идут 1-2 минуты; в конце должно быть `passed` и ни одного `failed`.
+
+```bash
 python -m pytest
 jupyter lab try_chronometers.ipynb
 ```
 
-Если первая команда ругается на `ensurepip`, выполните `sudo apt install python3-venv` и повторите её.
-Нужен Python 3.10 или новее.
+Нужен Python 3.10 или новее. В следующий раз достаточно включить окружение и запустить последнюю команду.
 
-`python -m pytest` запускает тесты; в конце должно быть написано `passed` и ни одного `failed`.
-Последняя команда открывает блокнот: впишите в первую ячейку свою формулу и приоры и выполните ячейки.
+# Парсер формул H(z)
+
+Читает формулу H(z) в LaTeX, показывает, как она понята, и превращает её в быструю функцию numpy.
 
 ## Как пользоваться из кода
 
@@ -89,13 +106,13 @@ f.check(z, values)      # список проблем: где и при како
 Из кода:
 
 ```python
-from hubbletester.data import load_chronometers
+from hubbletester.data import chronometers_33
 from hubbletester.formula import parse_hubble
 from hubbletester.likelihoods import ChronometerLikelihood
 from hubbletester.sampling import FitSettings, quick_fit
 
 f = parse_hubble(r"H_0\sqrt{\Omega_m(1+z)^3 + 1 - \Omega_m}", ["H_0", r"\Omega_m"])
-data = load_chronometers("data/cc33.csv", "data/cc33_cov.txt")
+data = chronometers_33()
 result = quick_fit(f, {"H_0": (50, 90), "Omega_m": (0.1, 0.5)}, [ChronometerLikelihood(data)],
                    FitSettings(seed=89889))
 print(result.table())
@@ -135,4 +152,70 @@ print(result.table())
 | `data/chronometers.py` | читает таблицу и матрицу, проверяет, что они подходят друг к другу |
 | `likelihoods/chronometers.py` | chi2 с полной ковариацией |
 | `sampling/quick.py` | пробный фит (emcee) и его настройки, в том числе seed |
+| `sampling/result.py` | результат любой подгонки: интервалы, таблица, предупреждения |
 | `results/plots.py` | график H(z) с данными |
+
+# Полный расчёт через Cobaya
+
+```python
+from hubbletester.sampling import RunSettings, run_cobaya
+
+result = run_cobaya(f, {"H_0": (50, 90), "Omega_m": (0.1, 0.5)}, ["CC"], "runs/lcdm",
+                    RunSettings(sampler="polychord", seed=89889))
+print(result.table())
+```
+
+`"CC"` это космические хронометры, `"runs/lcdm"` это папка для результатов. Готовый результат в папке не
+затирается, пока не указано `overwrite=True`.
+
+| Настройка | Что значит |
+|---|---|
+| `sampler` | `"mcmc"`: параметры и ошибки. `"polychord"`: ещё и LogZ для сравнения моделей |
+| `seed` | начальное число генератора случайных чисел |
+| `processes` | сколько ядер занять; если не указано, занимаются все физические ядра |
+| `precision` | для MCMC: порог сходимости R-1, по умолчанию 0.003; меньше значит точнее и дольше |
+| `live` | для PolyChord: живых точек на параметр, по умолчанию 100; больше значит точнее и дольше |
+
+ΛCDM на хронометрах, seed 89889. «Точный ответ» посчитан суммированием по сетке параметров:
+
+| | H₀ | Ω_m | LogZ |
+|---|---|---|---|
+| точный ответ | 66.87 +5.31 −5.14 | 0.332 +0.073 −0.061 | −9.76 |
+| MCMC, 4 ядра | 66.93 +5.25 −5.28 | 0.332 +0.073 −0.062 | |
+| PolyChord, 4 ядра | 67.05 +5.04 −5.25 | 0.333 +0.073 −0.059 | −9.83 ± 0.05 |
+
+## Повторяемость
+
+- **Одно ядро** (`processes=1`): одинаковые настройки, seed и версии программ дают результат, одинаковый до
+  последней цифры. Проверено для MCMC и PolyChord.
+- **Несколько ядер:** результаты повторного запуска немного различаются, потому что процессы обмениваются
+  данными в непредсказуемом порядке. На хронометрах медианы расходились меньше чем на 0.1σ.
+
+## LogZ
+
+Правдоподобие берётся как exp(−chi2/2), без постоянного множителя, как и в данных самой Cobaya. Поэтому отдельное
+значение LogZ ничего не говорит: сравнивайте две модели на одних и тех же данных. LogZ зависит от ширины приоров.
+
+## Что лежит в папке расчёта
+
+`run.yaml` это все настройки: формула, приоры, данные, seed. `log.txt` это вывод Cobaya, `chain.*` это цепочки
+в её обычном формате, их читает GetDist.
+
+## Устройство
+
+| Файл | Что делает |
+|---|---|
+| `sampling/cobaya_run.py` | пишет `run.yaml`, запускает Cobaya, читает результат |
+| `sampling/components.py` | передаёт Cobaya формулу H(z) и хронометры |
+| `sampling/messages.py` | тексты сообщений и проверка настроек |
+| `install.py` | установка PolyChord через Cobaya; сюда же добавятся сверхновые и BAO |
+
+## Программы, на которые нужно сослаться
+
+- **Cobaya** 3.6.2: J. Torrado, A. Lewis, [arXiv:2005.05290](https://arxiv.org/abs/2005.05290).
+  Условие лицензии: статью с результатами нужно выложить на arXiv не позже отправки в журнал.
+- **MCMC в Cobaya**: A. Lewis, S. Bridle, [astro-ph/0205436](https://arxiv.org/abs/astro-ph/0205436);
+  A. Lewis, [arXiv:1304.4473](https://arxiv.org/abs/1304.4473).
+- **PolyChord**: W. Handley, M. Hobson, A. Lasenby, [arXiv:1502.01856](https://arxiv.org/abs/1502.01856) и
+  [arXiv:1506.00171](https://arxiv.org/abs/1506.00171). Лицензия разрешает только некоммерческое использование
+  (наука, обучение); его кода в этом репозитории нет.

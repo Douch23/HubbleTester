@@ -1,6 +1,10 @@
 numpy
 scipy
 emcee
+cobaya==3.6.2
+mpi4py
+psutil
+setuptools
 sympy
 matplotlib
 jupyter

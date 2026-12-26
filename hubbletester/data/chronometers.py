@@ -1,6 +1,7 @@
 """Космические хронометры: измерения H(z) и их ковариационная матрица.
 
-    data = load_chronometers("data/cc33.csv", "data/cc33_cov.txt")
+    data = chronometers_33()                              # встроенный набор
+    data = load_chronometers("table.csv", "matrix.txt")   # свои файлы
     data.z, data.h, data.cov
 """
 import csv
@@ -8,6 +9,8 @@ from dataclasses import dataclass
 from pathlib import Path
 
 import numpy as np
+
+FOLDER = Path(__file__).resolve().parents[2] / "data"
 
 MESSAGES = {
     "no_file": ("Не найден файл {0}.", "File {0} is not found."),
@@ -82,6 +85,11 @@ def load_chronometers(table, covariance):
     if wrong.any():
         raise DataError("cov_diagonal", z[wrong][0])
     return Chronometers(z, h, cov, references)
+
+
+def chronometers_33():
+    """Встроенный набор: 33 точки из папки data (источники в README)."""
+    return load_chronometers(FOLDER / "cc33.csv", FOLDER / "cc33_cov.txt")
 
 
 def _read_table(path):

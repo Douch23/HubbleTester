@@ -6,8 +6,7 @@ import numpy as np
 def plot_hubble(result, data, curves=300):
     """H(z): точки хронометров с ошибками, медиана модели и полоса 68%. Возвращает Figure."""
     z = np.linspace(0, 1.05 * data.z.max(), 200)
-    rows = np.linspace(0, len(result.samples) - 1, curves).astype(int)
-    models = np.array([result.formula(z, dict(zip(result.names, point))) for point in result.samples[rows]])
+    models = np.array([result.formula(z, dict(zip(result.names, point))) for point in result.draw(curves)])
     low, middle, high = np.nanpercentile(models, [15.865, 50, 84.135], axis=0)
 
     fig, ax = plt.subplots(figsize=(7, 4.5), layout="constrained")
