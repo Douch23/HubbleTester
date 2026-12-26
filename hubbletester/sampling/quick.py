@@ -57,9 +57,10 @@ def quick_fit(formula, priors, likelihoods, settings=FitSettings()):
         converged = bool(sampler.iteration > 50 * tau)
     burn = int(min(5 * tau, sampler.iteration // 2)) if np.isfinite(tau) else sampler.iteration // 2
     samples = sampler.get_chain(discard=burn, flat=True)
+    kept = sampler.get_log_prob(discard=burn, flat=True)
 
     # лучшая точка: уточняем максимум, начиная с лучшей точки цепочки
     chain, log_prob = sampler.get_chain(flat=True), sampler.get_log_prob(flat=True)
     top = improve_best(log_posterior, chain[log_prob.argmax()], samples.std(axis=0))
     return Fit(formula, priors, settings, samples, np.ones(len(samples)), dict(zip(names, map(float, top))),
-               float(-2 * log_posterior(top)), sum(data.size for data in likelihoods), converged)
+               float(-2 * log_posterior(top)), float(-2 * kept.mean()), sum(data.size for data in likelihoods), converged)

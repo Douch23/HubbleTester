@@ -99,9 +99,11 @@ class CobayaFit(Fit):
     """Результат run_cobaya.
 
     chi2_parts            chi2 каждого набора данных в лучшей точке
+    likelihoods           правдоподобия Cobaya с загруженными данными (для графиков)
     log_z, log_z_error    есть только у PolyChord
     """
     chi2_parts: dict
+    likelihoods: dict
     folder: Path
     processes: int
     log_z: float | None = None
@@ -272,6 +274,7 @@ def _read(formula, priors, settings, folder, processes, model):
     samples = np.concatenate([chain[names].to_numpy(dtype=float) for chain in chains])
     weights = np.concatenate([chain["weight"].to_numpy(dtype=float) for chain in chains])
     chi2 = np.concatenate([chain["chi2"].to_numpy(dtype=float) for chain in chains])
+    chi2_mean = float(np.average(chi2, weights=weights))
 
     top = improve_best(_log_likelihood(model, priors), samples[chi2.argmin()], samples.std(axis=0))
     best = dict(zip(names, map(float, top)))
@@ -281,5 +284,5 @@ def _read(formula, priors, settings, folder, processes, model):
         log_z, log_z_error = evidence["logZ"], evidence["logZstd"]
     chi2 = {name: float(-2 * value) for name, value in model.loglikes(_sampled(best), as_dict=True)[0].items()}
     size = sum(DATASETS[name].size(likelihood) for name, likelihood in model.likelihood.items())
-    return CobayaFit(formula, priors, settings, samples, weights, best, sum(chi2.values()), size,
-                     True, chi2, folder, processes, log_z, log_z_error)
+    return CobayaFit(formula, priors, settings, samples, weights, best, sum(chi2.values()), chi2_mean,
+                     size, True, chi2, dict(model.likelihood), folder, processes, log_z, log_z_error)

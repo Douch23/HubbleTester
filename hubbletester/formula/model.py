@@ -51,7 +51,8 @@ class HubbleFormula:
     def function(self, order=0):
         """Быстрая функция f(z, values) для H(z) или её производной порядка order по z."""
         if order not in self._compiled:
-            expr = sp.diff(self.expr, self.symbols["z"], order)
+            # вторая производная |x| содержит дельта-функцию: она равна нулю везде, кроме самой точки излома
+            expr = sp.diff(self.expr, self.symbols["z"], order).replace(sp.DiracDelta, lambda *_: sp.Integer(0))
             raw = sp.lambdify(list(self.symbols.values()), expr, [NUMPY_FUNCTIONS, "numpy"], cse=True)
             self._compiled[order] = self._wrap(raw)
         return self._compiled[order]
