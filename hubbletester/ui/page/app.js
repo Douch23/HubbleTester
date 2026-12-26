@@ -56,6 +56,7 @@ function setLanguage(chosen) {
   for (const node of document.querySelectorAll("[data-label]")) {
     node.setAttribute("aria-label", make("i", {innerHTML: text(node.dataset.label)}).textContent);
   }
+  $("folder_name").placeholder = $("folder_name").getAttribute("aria-label");
   for (const button of $("languages").children) button.setAttribute("aria-pressed", button.lang === HTML_LANGUAGE[language]);
   $("cores_help").innerHTML = text("cores_help", {count: page.cores});
   showLevels();
@@ -91,6 +92,7 @@ function readForm() {
   const value = id => $(id).value;
   return {
     language,
+    model: value("model"),
     formula: value("formula"),
     parameters: [...$("parameters").children].map(row =>
       Object.fromEntries([...row.querySelectorAll("input")].map(input => [input.dataset.key, input.value]))),
@@ -108,6 +110,7 @@ function readForm() {
 }
 
 function fillForm(data) {
+  $("model").value = data.model;
   $("formula").value = data.formula;
   $("parameters").replaceChildren();
   for (const row of data.parameters) addParameter(row.name, row.low, row.high);
@@ -126,7 +129,7 @@ const asRows = parameters => parameters.map(([name, low, high]) => ({name, low, 
 function firstForm() {
   const example = EXAMPLES["ΛCDM"];
   return {
-    formula: example.formula, parameters: asRows(example.parameters), datasets: ["CC", "SN", "BAO"], separate: true,
+    model: "", formula: example.formula, parameters: asRows(example.parameters), datasets: ["CC", "SN", "BAO"], separate: true,
     joint: true, lcdm: true, sampler: "mcmc", accuracy: "medium", seed: "89889", processes: String(page.cores),
     nuisance: page.nuisance, folder: page.folder,
   };
@@ -221,7 +224,7 @@ function showProblems(found) {
     node.classList.add("wrong");
     if (repeated) continue;
     const line = make("p", {className: "message", textContent: message});
-    const row = node.closest(".parameter, .range");
+    const row = node.closest(".parameter, .range, .folder_row");
     if (row) row.after(line);
     else if (node.matches("input, textarea")) node.after(line);
     else node.append(line);
@@ -265,7 +268,8 @@ function duration(seconds) {
 }
 
 function showStep(step) {
-  const row = make("li", {className: step.status}, make("span", {innerHTML: text("step_" + step.kind, {label: step.label})}));
+  const row = make("li", {className: step.status}, make("span", step.kind === "model" && state.settings.model
+    ? {textContent: `${step.label}: ${state.settings.model}`} : {innerHTML: text("step_" + step.kind, {label: step.label})}));
   if (step.started) {
     const seconds = step.status === "running" ? state.now - step.started : step.seconds;
     row.append(make("span", {innerHTML: seconds === undefined ? "" : duration(seconds)}));
@@ -330,7 +334,7 @@ function showResult(result) {
   $("other_language").hidden = result.language === language;
   $("open_report").href = `/report/${state.job}/report.pdf`;
   $("saved_folder").textContent = result.shown_folder;
-  const contents = [];
+  const contents = state.settings.model ? [make("h3", {textContent: state.settings.model})] : [];
   if (result.warnings.length) {
     contents.push(make("div", {className: "alert"}, make("ul", {}, ...result.warnings.map(item => make("li", {innerHTML: item})))));
   }
@@ -369,6 +373,44 @@ async function translate() {
   } finally {
     $("translate").disabled = false;
   }
+}
+
+// --- выбор папки ---
+async function openFolder(path, extra = {}) {
+  const answer = await ask("folders", {language, path, ...extra});
+  $("folder_problem").textContent = answer.error || "";
+  if (answer.error) return;
+  openFolder.now = answer;
+  $("folder_path").textContent = answer.path || text("computer");
+  $("folder_up").disabled = answer.parent === null;
+  $("folder_choose").disabled = $("folder_name").disabled = !answer.path;
+  $("folder_name").value = "";
+  const rows = items => items.map(item => {
+    const button = make("button", {type: "button", textContent: item.text ? text(item.text) : item.name});
+    button.onclick = () => openFolder(item.path);
+    return make("li", {}, button);
+  });
+  $("folder_places").replaceChildren(...rows(answer.places));
+  $("folder_list").replaceChildren(...(answer.folders.length ? rows(answer.folders)
+    : [make("li", {className: "help", innerHTML: text("no_folders")})]));
+  $("folder_list").scrollTop = 0;
+}
+
+async function browse() {
+  $("browse").disabled = true;
+  try {
+    await openFolder($("folder").value.trim() || page.folder);
+    if ($("folder_problem").textContent) await openFolder(page.folder);
+    $("folders").showModal();
+  } finally {
+    $("browse").disabled = false;
+  }
+}
+
+function chooseFolder() {
+  $("folder").value = openFolder.now.path;
+  $("folders").close();
+  changed();
 }
 
 // --- новая версия ---
@@ -419,7 +461,7 @@ async function begin() {
   for (const [name, example] of Object.entries(EXAMPLES)) {
     const button = make("button", {type: "button", className: "plain", textContent: name});
     button.onclick = () => {
-      fillForm({...readForm(), formula: example.formula, parameters: asRows(example.parameters)});
+      fillForm({...readForm(), model: "", formula: example.formula, parameters: asRows(example.parameters)});
       changed();
     };
     $("examples").append(button);
@@ -434,6 +476,14 @@ async function begin() {
   $("stop").onclick = stop;
   $("translate").onclick = translate;
   $("open_folder").onclick = () => ask("open_folder", {});
+  $("browse").onclick = browse;
+  $("folder_up").onclick = () => openFolder(openFolder.now.parent);
+  $("folder_choose").onclick = chooseFolder;
+  $("folder_cancel").onclick = () => $("folders").close();
+  $("new_folder").onsubmit = event => {
+    event.preventDefault();
+    openFolder(openFolder.now.path, {name: $("folder_name").value});
+  };
   $("update").onclick = update;
   if (state.status === "running") watch();
   lookForUpdate();

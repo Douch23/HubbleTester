@@ -7,7 +7,7 @@ from html import escape
 from ..texts import markup, say
 from .criteria import criteria, differences
 from .kinematics import Z_MAX
-from .text import latex_name, plain_number
+from .text import latex_name, model_name, plain_number
 
 
 def rich(name, /, **values):
@@ -55,7 +55,7 @@ def criteria_values(fits, reference):
     rows = [[rich("common.data"), rich("report.model_column"), "χ²<sub>min</sub>", "χ²/(N−k)", "k", "N", "AIC", "BIC",
              "DIC", "LogZ"]]
     for label, fit in fits.items():
-        for name, item in ((rich("common.model"), fit), ("ΛCDM", reference.get(label))):
+        for name, item in ((escape(model_name(fit)), fit), ("ΛCDM", reference.get(label))):
             if item:
                 c = criteria(item)
                 log_z = "" if c.log_z is None else f"{minus(c.log_z)} ± {c.log_z_error:.2f}"
@@ -66,7 +66,9 @@ def criteria_values(fits, reference):
 
 def comparison(fits, reference):
     """Модель минус ΛCDM по каждому критерию и вывод словами."""
-    rows = [[rich("common.data"), *(rich(f"report.{name}") for name in ("criterion", "difference", "meaning"))]]
+    model = model_name(next(iter(fits.values())), "report.model_column")
+    rows = [[rich("common.data"), rich("report.criterion"), rich("report.difference", model=model),
+             rich("report.meaning")]]
     for label, lcdm in reference.items():
         for item in differences(fits[label], lcdm):
             error = f" ± {item.error:.2f}" if item.error is not None else ""

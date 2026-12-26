@@ -159,7 +159,8 @@ def latex(text):
     """Для статьи в LaTeX: знаки вне формул, которых нет в обычных шрифтах, заменяются командами."""
     signs = {"%": r"\%", "&": r"\&", "#": r"\#", "_": r"\_", "Λ": r"$\Lambda$", "σ": r"$\sigma$", "ω": r"$\omega$",
              "χ": r"$\chi$", "Ω": r"$\Omega$", "μ": r"$\mu$", "±": r"$\pm$", "−": "$-$", "×": r"$\times$",
-             "≥": r"$\geq$", "≤": r"$\leq$", "≈": r"$\approx$", "²": "$^2$"}
+             "≥": r"$\geq$", "≤": r"$\leq$", "≈": r"$\approx$", "²": "$^2$", "^": r"\^{}", "~": r"\~{}", "ₐ": "$_a$",
+             **{chr(0x2080 + digit): f"$_{digit}$" for digit in range(10)}}
     parts = re.split(r"(\$[^$]+\$)", text)
     return "".join(part if i % 2 else "".join(signs.get(ch, ch) for ch in part) for i, part in enumerate(parts))
 

@@ -7,6 +7,7 @@ fits и reference это словари {подпись: результат run_
 """
 import io
 import itertools
+import re
 from dataclasses import dataclass
 from datetime import datetime
 from html import escape
@@ -59,15 +60,16 @@ def build_report(fits, folder="reports", reference=None, language=None):
             raise ValueError(say("notebook.no_fits"))
         reference = {label: fit for label, fit in (reference or {}).items() if label in fits}
         curves = plots.all_kinematics(fits)
-        folder = _new_folder(Path(folder).expanduser().resolve())
+        folder = _new_folder(Path(folder).expanduser().resolve(), next(iter(fits.values())).formula.name)
         pictures = save_figures(fits, reference, curves, folder)
         _Pdf(fits, reference, curves, pictures).save(folder / "report.pdf")
     return Report(folder, pictures, curves)
 
 
-def _new_folder(parent):
-    """Папка с датой и временем; если два отчета сделаны в одну секунду, ко второму добавляется номер."""
-    name = f"{datetime.now():%Y-%m-%d_%H-%M-%S}"
+def _new_folder(parent, model):
+    """Папка с датой, временем и названием модели; если два отчета сделаны в одну секунду, ко второму добавляется номер."""
+    model = re.sub(r"[^\w+-]+", "_", model).strip("_")
+    name = f"{datetime.now():%Y-%m-%d_%H-%M-%S}" + (f"_{model}" if model else "")
     for number in itertools.count(1):
         folder = parent / (name if number == 1 else f"{name}_{number}")
         try:
@@ -184,6 +186,8 @@ class _Pdf:
                              style=[("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 6)]),
                        Spacer(1, 6)]
         self.text("report.formula", "subhead")
+        if self.first.formula.name:
+            self.add(f"<b>{escape(self.first.formula.name)}</b>")
         if formula := formula_picture(self.first.formula):
             self.story += [self.image(formula), Spacer(1, 8)]
         else:

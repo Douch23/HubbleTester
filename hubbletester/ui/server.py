@@ -18,7 +18,7 @@ from urllib.parse import unquote, urlsplit
 from ..results.report import LOGO, formula_picture
 from ..sampling import ACCURACY, count_cores
 from ..texts import LANGUAGES, TEXTS, markup, say
-from . import desktop
+from . import desktop, folders
 from .form import NUISANCE, FormError, InputError, describe_formula, errors, read_form
 from .job import Job
 from .update import install_version, new_version
@@ -34,7 +34,7 @@ class App:
 
     def __init__(self):
         self.job, self.lock, self.updated = None, threading.Lock(), False
-        self.folder = desktop.report_folder()
+        self.folder, self.places = desktop.report_folder(), None
 
     def start_page(self):
         """Все, что нужно странице сразу после открытия."""
@@ -101,6 +101,19 @@ class App:
         result = self.state().get("result")
         return {"opened": bool(result) and desktop.open_folder(result["folder"])}
 
+    def folders(self, data):
+        """Окно выбора папки: открыть папку path или, если задано name, сначала создать в ней новую."""
+        with self.lock:
+            if self.places is None:             # Windows отвечает не сразу, поэтому спрашиваем один раз
+                self.places = desktop.places()
+        path = str(data.get("path") or "")
+        try:
+            if "name" in data:
+                path = folders.create(path, str(data["name"]))
+            return folders.show(path, self.places)
+        except InputError as error:
+            return {"error": error.message(language_of(data))}
+
     def file(self, path):
         """Файл страницы, расчета (job/...) или готового отчета (report/...); None, если такого нет."""
         if path == "logo.ico":
@@ -153,7 +166,8 @@ class Handler(BaseHTTPRequestHandler):
         app, path = self.server.app, urlsplit(self.path).path
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         action = {"/api/formula": app.formula, "/api/start": app.start, "/api/stop": app.stop,
-                  "/api/translate": app.translate, "/api/open_folder": app.open_folder, "/api/update": app.update}.get(path)
+                  "/api/translate": app.translate, "/api/open_folder": app.open_folder, "/api/update": app.update,
+                  "/api/folders": app.folders}.get(path)
         # чужая страница не может отправить application/json без разрешения сервера
         if not self.allowed() or self.headers.get("Content-Type") != "application/json":
             return self.reply(403)

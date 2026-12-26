@@ -39,5 +39,10 @@ def plain_number(value):
     return f"{middle} ± {up}" if up == down else f"{middle} +{up} −{down}"
 
 
+def model_name(fit, default="common.model"):
+    """Название, которое дал модели человек, или просто слово «модель»."""
+    return fit.formula.name or say(default)
+
+
 def latex_name(fit, name):
     return fit.formula.params.get(name) or NUISANCE[name]

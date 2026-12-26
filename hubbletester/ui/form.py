@@ -1,4 +1,5 @@
 """Проверка того, что человек заполнил на странице. На каждую ошибку приходится поле, рядом с которым ее показать."""
+import re
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
@@ -82,6 +83,14 @@ class _Reader:
             self.problems.append((f"{field}:high", InputError("low_high")))
 
 
+def _model_name(text):
+    if re.search(r"[$\\{}\x00-\x1f]", text):       # эти знаки сломали бы надписи на графиках и подписи в LaTeX
+        raise InputError("model_name")
+    if len(text.strip()) > 60:
+        raise InputError("model_name_long", 60)
+    return text.strip()
+
+
 def _parameter(name):
     if not name.strip():
         raise InputError("empty")
@@ -141,6 +150,9 @@ def read_form(data):
     """Настройки со страницы -> Form. При ошибках бросает FormError со всем списком."""
     read = _Reader()
     formula, priors = read_formula(data, read)
+    name = read("model", _model_name, str(data.get("model") or ""))
+    if formula:
+        formula.name = name
     runs = read("datasets", _runs, data)
     used = {name for run in runs or [] for name in run}
     nuisance = {}

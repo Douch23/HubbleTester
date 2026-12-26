@@ -43,6 +43,9 @@ def save_figures(fits, reference, curves, folder):
     (folder / "figures").mkdir()
     out = []
 
+    name = next(iter(fits.values())).formula.name
+    model = name and say("caption.model", model=name)
+
     def add(section, name, figure, *caption):
         name = re.sub(r"[^\w+-]+", "_", name)       # подпись расчета может содержать пробелы и другие знаки
         for kind in ("png", "pdf"):
@@ -50,7 +53,7 @@ def save_figures(fits, reference, curves, folder):
         preview = io.BytesIO()
         figure.savefig(preview, format="png", bbox_inches="tight", dpi=300)
         plt.close(figure)
-        out.append(Picture(section, name, preview, " ".join(filter(None, caption)), len(out) + 1))
+        out.append(Picture(section, name, preview, " ".join(filter(None, (*caption, model))), len(out) + 1))
 
     everything = say("caption.data", data=data_names(fits))
     for name in plots.QUANTITIES:

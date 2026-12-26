@@ -65,19 +65,19 @@ KZ: деректер − модель, %
 EN: data − model, %
 
 [plot.model_band]
-RU: модель, 68%
-KZ: модель, 68%
-EN: model, 68%
+RU: {model}, 68%
+KZ: {model}, 68%
+EN: {model}, 68%
 
 [plot.model_median]
-RU: модель, медиана
-KZ: модель, медиана
-EN: model, median
+RU: {model}, медиана
+KZ: {model}, медиана
+EN: {model}, median
 
 [plot.model_best]
-RU: модель, лучшая точка
-KZ: модель, ең жақсы нүкте
-EN: model, best fit
+RU: {model}, лучшая точка
+KZ: {model}, ең жақсы нүкте
+EN: {model}, best fit
 
 [plot.lcdm_best]
 RU: ΛCDM, лучшая точка
@@ -208,6 +208,12 @@ EN: Data: {data}.
 RU: Параметры модели найдены по данным: {data}.
 KZ: Модель параметрлері мына деректер бойынша табылған: {data}.
 EN: The model parameters are constrained by: {data}.
+
+# есть только у моделей, которым дали название
+[caption.model]
+RU: Модель: {model}.
+KZ: Модель: {model}.
+EN: Model: {model}.
 
 # как называются наборы данных в подписях; статьи в скобках это авторы данных, их нужно сохранить
 [caption.data_CC]
@@ -346,9 +352,9 @@ KZ: Критерий
 EN: Criterion
 
 [report.difference]
-RU: Модель минус ΛCDM
-KZ: Модель минус ΛCDM
-EN: Model minus ΛCDM
+RU: {model} минус ΛCDM
+KZ: {model} минус ΛCDM
+EN: {model} minus ΛCDM
 
 [report.meaning]
 RU: Что это значит

@@ -10,7 +10,7 @@ from scipy.constants import c
 
 from ..texts import say
 from .kinematics import kinematics
-from .text import latex_name, latex_number
+from .text import latex_name, latex_number, model_name
 
 MODEL, LCDM, POINTS = "#0072B2", "0.35", "0.2"
 SINGLE = {"CC": "#E69F00", "SN": "#0072B2", "BAO": "#009E73"}       # цвета различимы и при дальтонизме
@@ -97,8 +97,8 @@ def plot_hubble(result, data, curves=300, reference=None):
     low, middle, high = np.nanpercentile(models, [15.865, 50, 84.135], axis=0)
 
     fig, ax = plt.subplots(figsize=(6.5, 4.2), layout="constrained")
-    ax.fill_between(z, low, high, color=MODEL, alpha=0.25, lw=0, label=say("plot.model_band"))
-    ax.plot(z, middle, color=MODEL, label=say("plot.model_median"))
+    ax.fill_between(z, low, high, color=MODEL, alpha=0.25, lw=0, label=say("plot.model_band", model=model_name(result)))
+    ax.plot(z, middle, color=MODEL, label=say("plot.model_median", model=model_name(result)))
     if reference:
         ax.plot(z, reference.formula(z, reference.best), "--", color=LCDM, label=say("plot.lcdm_best"))
     ax.errorbar(data.z, data.h, data.sigma, fmt="o", ms=4, color=POINTS, elinewidth=0.9, capsize=2,
@@ -146,7 +146,7 @@ def plot_supernovae(fit, reference=None, bins=15):
     for ax, y in ((top, magnitude - fit.best["Mb"]), (bottom, residual)):
         ax.errorbar(z, y, np.sqrt(np.diag(cov)), fmt=".", ms=2.5, color="0.55", elinewidth=0.4, alpha=0.45,
                     label=say("plot.supernovae"), zorder=1, rasterized=True)
-    top.plot(curve, distance_modulus(fit, curve), color=MODEL, label=say("plot.model_best"), zorder=3)
+    top.plot(curve, distance_modulus(fit, curve), color=MODEL, label=say("plot.model_best", model=model_name(fit)), zorder=3)
     bottom.axhline(0, color=MODEL, zorder=2)
     if reference:
         # данные смещены на M_B модели, поэтому к ΛCDM добавляется разность двух M_B
@@ -204,7 +204,7 @@ def plot_bao(fit, reference=None):
     top.set_ylabel(r"$D\,/\,(r_d\sqrt{z})$")
     bottom.set_ylabel(say("plot.bao_residual_axis"))
     bottom.set_xlabel("$z$")
-    lines = [Line2D([], [], color="0.4", label=say("plot.model_best"))]
+    lines = [Line2D([], [], color="0.4", label=say("plot.model_best", model=model_name(fit)))]
     if reference:
         lines.append(Line2D([], [], color="0.4", ls="--", label=say("plot.lcdm_best")))
     handles = top.get_legend_handles_labels()[0]

@@ -44,6 +44,11 @@ RU: Формула H(z)
 KZ: H(z) формуласы
 EN: The H(z) formula
 
+[ui.model]
+RU: Название модели (если хотите)
+KZ: Модель атауы (қаласаңыз)
+EN: Model name (optional)
+
 [ui.formula_help]
 RU: Напишите формулу в LaTeX. Ниже сразу появится то, как ее поняла программа.
 KZ: Формуланы LaTeX түрінде жазыңыз. Бағдарлама оны қалай түсінгені бірден төменде көрінеді.
@@ -334,6 +339,71 @@ RU: Для каждого расчета здесь появится новая 
 KZ: Әр есептеу үшін мұнда жаңа папка пайда болады: PDF есеп, жоғары сапалы графиктер және олардың дайын жазулары.
 EN: Every run creates a new folder here with the PDF report, high-resolution plots and ready captions.
 
+[ui.browse]
+RU: Обзор...
+KZ: Шолу...
+EN: Browse...
+
+[ui.choose_folder]
+RU: Выберите папку для отчетов
+KZ: Есептерге арналған папканы таңдаңыз
+EN: Choose a folder for the reports
+
+[ui.folder_up]
+RU: ↑ Вверх
+KZ: ↑ Жоғары
+EN: ↑ Up
+
+[ui.computer]
+RU: Этот компьютер
+KZ: Осы компьютер
+EN: This computer
+
+[ui.place_home]
+RU: Домашняя папка
+KZ: Үй папкасы
+EN: Home
+
+[ui.place_desktop]
+RU: Рабочий стол
+KZ: Жұмыс үстелі
+EN: Desktop
+
+[ui.place_documents]
+RU: Документы
+KZ: Құжаттар
+EN: Documents
+
+[ui.place_downloads]
+RU: Загрузки
+KZ: Жүктеулер
+EN: Downloads
+
+[ui.no_folders]
+RU: Внутри нет других папок
+KZ: Ішінде басқа папка жоқ
+EN: There are no folders inside
+
+[ui.folder_name]
+RU: Название новой папки
+KZ: Жаңа папканың атауы
+EN: Name of the new folder
+
+[ui.new_folder]
+RU: Создать папку
+KZ: Папка құру
+EN: Create folder
+
+[ui.folder_choose]
+RU: Сохранять сюда
+KZ: Осында сақтау
+EN: Save here
+
+[ui.cancel]
+RU: Отмена
+KZ: Болдырмау
+EN: Cancel
+
 # ----- Запуск -----
 
 [ui.start]
@@ -519,6 +589,26 @@ EN: Enter a whole number from 1 to {0}.
 RU: В папку {0} не получается ничего записать. Укажите другую.
 KZ: {0} папкасына ештеңе жазу мүмкін емес. Басқасын көрсетіңіз.
 EN: Nothing can be written to the folder {0}. Choose another one.
+
+[ui.error.closed_folder]
+RU: Папку {0} не получается открыть.
+KZ: {0} папкасын ашу мүмкін емес.
+EN: The folder {0} cannot be opened.
+
+[ui.error.folder_name]
+RU: В названии папки нельзя использовать знаки \ / : * ? " < > |
+KZ: Папка атауында мына белгілерді қолдануға болмайды: \ / : * ? " < > |
+EN: A folder name cannot contain these characters: \ / : * ? " < > |
+
+[ui.error.model_name]
+RU: В названии модели нельзя использовать знак доллара, обратную косую черту и фигурные скобки. Пишите просто, например wCDM.
+KZ: Модель атауында доллар белгісін, кері қиғаш сызықты және ирек жақшаларды қолдануға болмайды. Қарапайым жазыңыз, мысалы wCDM.
+EN: A model name cannot contain a dollar sign, a backslash or curly brackets. Write it simply, for example wCDM.
+
+[ui.error.model_name_long]
+RU: Название модели слишком длинное, оставьте не больше {0} знаков.
+KZ: Модель атауы тым ұзын, {0} таңбадан асырмаңыз.
+EN: The model name is too long, keep it within {0} characters.
 
 [ui.error.busy]
 RU: Один расчет уже идет. Дождитесь его конца или остановите его.
