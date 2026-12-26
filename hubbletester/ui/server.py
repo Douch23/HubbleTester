@@ -21,17 +21,19 @@ from ..texts import LANGUAGES, TEXTS, markup, say
 from . import desktop
 from .form import NUISANCE, FormError, InputError, describe_formula, errors, read_form
 from .job import Job
+from .update import install_version, new_version
 
 PAGE = Path(__file__).parent / "page"
 PORT = 8765
 NAME = "HubbleTester"
+RESTART = 3         # с этим кодом программа выходит после обновления, start.sh запускает ее снова
 
 
 class App:
     """То, что страница просит у программы. Одновременно идет только один расчет."""
 
     def __init__(self):
-        self.job, self.lock = None, threading.Lock()
+        self.job, self.lock, self.updated = None, threading.Lock(), False
         self.folder = desktop.report_folder()
 
     def start_page(self):
@@ -80,6 +82,21 @@ class App:
                 self.job.translate(language_of(data))
         return {}
 
+    def new_version(self):
+        return {"version": new_version()}
+
+    def update(self, data):
+        """Ставит новую версию. После ответа сервер закроется, и программа запустится заново."""
+        with self.lock:
+            try:
+                if self.job and self.job.busy:
+                    raise InputError("busy")
+                install_version()
+            except InputError as error:
+                return {"error": error.message(language_of(data))}
+            self.updated = True
+        return {}
+
     def open_folder(self, _):
         result = self.state().get("result")
         return {"opened": bool(result) and desktop.open_folder(result["folder"])}
@@ -122,6 +139,8 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(200, app.start_page())
         if path == "api/state":
             return self.reply(200, app.state())
+        if path == "api/new_version":
+            return self.reply(200, app.new_version())
         if path == "api/name":
             return self.reply(200, {"name": NAME})
         found = app.file(path)
@@ -134,7 +153,7 @@ class Handler(BaseHTTPRequestHandler):
         app, path = self.server.app, urlsplit(self.path).path
         body = self.rfile.read(int(self.headers.get("Content-Length") or 0))
         action = {"/api/formula": app.formula, "/api/start": app.start, "/api/stop": app.stop,
-                  "/api/translate": app.translate, "/api/open_folder": app.open_folder}.get(path)
+                  "/api/translate": app.translate, "/api/open_folder": app.open_folder, "/api/update": app.update}.get(path)
         # чужая страница не может отправить application/json без разрешения сервера
         if not self.allowed() or self.headers.get("Content-Type") != "application/json":
             return self.reply(403)
@@ -146,6 +165,8 @@ class Handler(BaseHTTPRequestHandler):
             traceback.print_exc()
             return self.reply(500)
         self.reply(200, answer)
+        if app.updated:
+            self.server.shutdown()
 
     def reply(self, code, body=b"", kind="application/json"):
         if not isinstance(body, bytes):
@@ -201,10 +222,14 @@ def main():
         signal.signal(signal.SIGHUP, leave)     # окно терминала закрыли
     address = f"http://localhost:{port}"
     print("\n\n".join(say("ui.terminal", address=address, lang=language) for language in LANGUAGES), flush=True)
-    desktop.open_page(address)
+    if "--same-page" not in sys.argv:           # после обновления страница уже открыта, она обновится сама
+        desktop.open_page(address)
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print()
     finally:
+        server.server_close()
         server.app.stop()
+    if server.app.updated:
+        sys.exit(RESTART)

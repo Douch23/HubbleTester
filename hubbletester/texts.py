@@ -43,6 +43,15 @@ def using(language=None):
         set_language(before)
 
 
+def in_all_languages(make):
+    """{язык: make()}: одно и то же сразу на всех языках."""
+    out = {}
+    for language in LANGUAGES:
+        with using(language):
+            out[language] = make()
+    return out
+
+
 # --- чтение файлов ----------------------------------------------------------------
 def read(path):
     """{имя: {язык: текст}}. Строка без «RU:», «KZ:», «EN:» в начале продолжает предыдущую."""

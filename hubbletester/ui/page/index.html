@@ -21,6 +21,11 @@
 </header>
 
 <main class="column">
+<div id="new_version" class="notice" hidden>
+  <p id="new_version_text"></p>
+  <button type="button" class="blue" id="update" data-text="update"></button>
+  <p id="new_version_problem" class="message" role="alert"></p>
+</div>
 <form id="form" novalidate autocomplete="off">
   <section>
     <h2 data-text="formula"></h2>
@@ -135,6 +140,7 @@
   <p class="notice" data-text="cite"></p>
 </section>
 </main>
+<div id="updating" role="status" hidden><p data-text="updating"></p></div>
 <div id="connection" class="alert" role="alert" data-text="connection_lost" hidden></div>
 <script src="/app.js"></script>
 </body>
