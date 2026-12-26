@@ -8,7 +8,7 @@ import time
 from datetime import datetime
 
 from ..sampling.cobaya_run import CODE
-from ..texts import say
+from ..texts import LANGUAGES, say
 from .desktop import shown_path
 
 RUNS = CODE / "runs" / "browser"        # цепочки и журналы; отчеты ложатся туда, куда попросил человек
@@ -44,7 +44,8 @@ class Job:
             state["status"] = "running"             # отчет на другом языке еще делается
         elif state["status"] == "running" and self.process.poll() is not None:
             log = shown_path(self.folder / "worker.log")
-            state.update(status="failed", error=say("ui.error.unexpected", log, lang=self.data["language"]))
+            state.update(status="failed", error={language: say("ui.error.unexpected", log, lang=language)
+                                                 for language in LANGUAGES})
         if state["status"] == "running":
             for step in state["steps"]:
                 if step["status"] == "running" and "folder" in step:

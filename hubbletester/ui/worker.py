@@ -25,7 +25,7 @@ from ..results import plot_hubble, tables
 from ..results.report import build_report
 from ..results.tables import rich
 from ..sampling import FitError, FitSettings, quick_fit, run_cobaya, run_lcdm
-from ..texts import get_language, markup, plain, say, set_language
+from ..texts import get_language, in_all_languages, markup, plain, say, set_language
 from .desktop import shown_path
 from .form import read_form
 
@@ -63,7 +63,7 @@ class Worker:
             step["status"] = "done"
             return result
         except FitError as error:
-            step.update(status="failed", error=str(error))
+            step.update(status="failed", error=in_all_languages(error.message))
         finally:
             step["seconds"] = time.time() - step["started"]
             self.save()
@@ -94,8 +94,12 @@ class Worker:
         data = chronometers_33()
         fit = quick_fit(self.form.formula, self.form.priors, [ChronometerLikelihood(data)],
                         FitSettings(seed=self.form.settings.seed))
-        plot_hubble(fit, data).savefig(self.folder / "quick.png", dpi=150)
-        self.state["quick"] = {"rows": tables.parameters({"CC": fit}), "picture": "quick.png"}
+
+        def shown():
+            picture = f"quick_{get_language()}.png"
+            plot_hubble(fit, data).savefig(self.folder / picture, dpi=150)
+            return {"rows": tables.parameters({"CC": fit}), "picture": picture}
+        self.state["quick"] = in_all_languages(shown)
         return True
 
     # --- отчет ---
@@ -172,7 +176,8 @@ def main(folder):
             worker.report()
     except Exception:
         traceback.print_exc()
-        worker.save(status="failed", error=say("ui.error.unexpected", shown_path(folder / "worker.log")))
+        log = shown_path(folder / "worker.log")
+        worker.save(status="failed", error=in_all_languages(lambda: say("ui.error.unexpected", log)))
 
 
 if __name__ == "__main__":

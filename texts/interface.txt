@@ -20,6 +20,23 @@ RU: Язык
 KZ: Тіл
 EN: Language
 
+# ----- Новая версия -----
+
+[ui.new_version]
+RU: Вышла новая версия HubbleTester: {version}
+KZ: HubbleTester бағдарламасының жаңа нұсқасы шықты: {version}
+EN: A new version of HubbleTester is available: {version}
+
+[ui.update]
+RU: Обновить
+KZ: Жаңарту
+EN: Update
+
+[ui.updating]
+RU: Программа обновляется. Эта страница откроется сама, обычно меньше чем через минуту. Если ждать приходится долго, загляните в окно терминала: возможно, там нужен пароль.
+KZ: Бағдарлама жаңартылып жатыр. Бұл бет өзі ашылады, әдетте бір минутқа жетпейді. Ұзақ күтуге тура келсе, терминал терезесін қараңыз: онда құпиясөз қажет болуы мүмкін.
+EN: The program is updating. This page will open by itself, usually in less than a minute. If it takes long, look at the terminal window: it may be asking for your password.
+
 # ----- 1. Формула -----
 
 [ui.formula]
@@ -507,6 +524,11 @@ EN: Nothing can be written to the folder {0}. Choose another one.
 RU: Один расчет уже идет. Дождитесь его конца или остановите его.
 KZ: Бір есептеу жүріп жатыр. Оның аяқталуын күтіңіз немесе оны тоқтатыңыз.
 EN: A run is already in progress. Wait until it ends or stop it.
+
+[ui.error.update]
+RU: Обновить не получилось, прежняя версия продолжает работать. Пришлите разработчику этот текст: {0}
+KZ: Жаңарту мүмкін болмады, бұрынғы нұсқа жұмысын жалғастырады. Әзірлеушіге мына мәтінді жіберіңіз: {0}
+EN: The update did not work, the previous version keeps running. Please send this text to the developer: {0}
 
 [ui.error.unexpected]
 RU: Неожиданная ошибка. Пришлите разработчику файл {0}

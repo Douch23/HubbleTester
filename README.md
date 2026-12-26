@@ -9,21 +9,36 @@ BAO from DESI DR2, separately and together. Cobaya computes the parameters (MCMC
 collected in a PDF report with plots, the transition to accelerated expansion and a comparison with ΛCDM. The report,
 plots and messages are available in three languages: Russian, Kazakh and English.
 
-**When you publish a result, please cite the authors of the data and software.** Full list with the original sources:
-[REFERENCES.md](REFERENCES.md).
+# Installation (Windows 10 or 11)
 
-# Installation and start (Linux or WSL)
+**1. Install WSL**, the Linux that runs inside Windows. Open the Start menu, type `PowerShell`, right-click it and choose
+"Run as administrator". Paste this command and press Enter:
 
-Open a terminal in this folder and enter one command:
-
-```bash
-bash start.sh
+```powershell
+wsl --install -d Ubuntu
 ```
 
-The first time it installs everything it needs (Ubuntu or Debian, this takes a few minutes) and may ask for your password; the password
-is not shown while you type, this is normal. After that the program opens in your browser. Next time use the same command,
-and it starts right away. If the page did not open by itself, open the address printed in the terminal, usually
-`http://localhost:8765`.
+Restart the computer if Windows asks for it. Then open **Ubuntu** from the Start menu. The first time it asks you to make up a user
+name (small Latin letters) and a password. The password is not shown while you type, this is normal. Remember it, you will need it in the next step.
+
+**2. Install HubbleTester.** Paste this command into the Ubuntu window and press Enter:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/Douch23/HubbleTester/main/install.sh | bash
+```
+
+The command installs everything by itself, this takes several minutes and needs the internet. When it asks for a password,
+enter the one from step 1. At the end a **HubbleTester** shortcut appears on the desktop and the program opens in your browser.
+
+If you already have Ubuntu in WSL, or you use Ubuntu or Debian without Windows, start with step 2.
+
+# Start
+
+Double-click the **HubbleTester** shortcut on the desktop. A terminal window opens, then the page opens in the browser. Without
+the shortcut, the command is `bash ~/HubbleTester/start.sh`. If the page did not open by itself, open the address printed in
+the terminal, usually `http://localhost:8765`.
+
+When a new version is released, an **Update** button appears at the top of the page. Your reports and runs are kept.
 
 On the page:
 
@@ -33,7 +48,11 @@ On the page:
 4. Press the big green button **RUN**.
 
 Do not close the terminal window during a run. The report is saved in the folder you chose, at first this is `HubbleTester` on the
-desktop. In WSL this is the Windows desktop. Everything runs on your computer, nothing is sent to the internet.
+desktop. In WSL this is the Windows desktop. Everything runs on your computer, your formulas and results are not sent anywhere. The internet is
+needed for installation, and at the start the program asks GitHub whether there is a new version.
+
+**When you publish a result, please cite the authors of the data and software.** Full list with the original sources:
+[REFERENCES.md](REFERENCES.md).
 
 **Accuracy**
 
@@ -47,7 +66,7 @@ desktop. In WSL this is the Windows desktop. Everything runs on your computer, n
 
 These steps are for those who work with the notebook or from code. `start.sh` does steps 1-3 by itself.
 
-Open a terminal in this folder.
+Open a terminal in the program folder: `cd ~/HubbleTester`.
 
 **1. System programs.** The compilers build PolyChord, and OpenMPI lets the program use several cores. The command asks
 for your password; it is not shown while you type, this is normal.
@@ -86,11 +105,13 @@ the notebook are in Russian for now; the report, plots and messages follow the l
 
 | File | What it does |
 |---|---|
+| `install.sh` | downloads the program, the command at the top of this page |
 | `start.sh` | installs what is missing and starts the program |
 | `ui/server.py` | the local server of the page, visible only from this computer |
 | `ui/form.py` | checks what was filled in |
 | `ui/job.py`, `ui/worker.py` | the run in a separate process |
-| `ui/desktop.py` | the desktop, the browser and folders, including Windows for WSL |
+| `ui/desktop.py` | the desktop and its shortcut, the browser and folders, including Windows for WSL |
+| `ui/update.py` | looks for a new version on GitHub and installs it |
 | `ui/page/` | the page itself |
 
 # H(z) formula parser

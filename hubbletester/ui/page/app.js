@@ -62,6 +62,7 @@ function setLanguage(chosen) {
   showProblems([]);
   checkFormula();
   showState();
+  showUpdate();
   save();
 }
 
@@ -273,7 +274,7 @@ function showStep(step) {
     const target = page.accuracy[state.settings.accuracy].precision;
     row.append(make("small", {innerHTML: text("convergence", {value: Number(step.convergence.toPrecision(2)), target})}));
   }
-  if (step.error) row.append(make("p", {className: "message", textContent: step.error}));
+  if (step.error) row.append(make("p", {className: "message", textContent: step.error[language]}));
   return row;
 }
 
@@ -310,7 +311,7 @@ function showState() {
 
   $("progress_help").hidden = !running;
   $("steps").replaceChildren(...state.steps.map(showStep));
-  const failure = {failed: state.error || text("failed"), stopped: text("stopped")}[state.status];
+  const failure = {failed: state.error?.[language] || text("failed"), stopped: text("stopped")}[state.status];
   $("failure").hidden = !failure;
   $("failure").textContent = failure || "";
 
@@ -318,8 +319,9 @@ function showState() {
   const drawn = [state.job, language, Boolean(state.quick), state.result?.folder].join();
   if (drawn === showState.drawn) return;
   showState.drawn = drawn;
-  $("quick").replaceChildren(...(state.quick && !state.result ? [make("h3", {innerHTML: text("quick_result")}),
-    table(state.quick.rows), make("img", {src: `/job/${state.job}/${state.quick.picture}`, alt: ""})] : []));
+  const quick = !state.result && state.quick?.[language];
+  $("quick").replaceChildren(...(quick ? [make("h3", {innerHTML: text("quick_result")}), table(quick.rows),
+    make("img", {src: `/job/${state.job}/${quick.picture}`, alt: ""})] : []));
   $("results").hidden = !state.result;
   if (state.result) showResult(state.result);
 }
@@ -369,6 +371,39 @@ async function translate() {
   }
 }
 
+// --- новая версия ---
+async function lookForUpdate() {
+  const {version} = await ask("new_version");
+  if (!version) return;
+  $("new_version").dataset.version = version;
+  showUpdate();
+}
+
+function showUpdate(problem = "") {
+  const {version} = $("new_version").dataset;
+  $("new_version").hidden = !version;
+  if (!version) return;
+  $("new_version_text").innerHTML = text("new_version", {version});
+  $("new_version_problem").textContent = problem;
+}
+
+async function update() {
+  $("update").disabled = true;
+  try {
+    const answer = await ask("update", {language});
+    if (answer.error) return showUpdate(answer.error);
+  } finally {
+    $("update").disabled = false;
+  }
+  // программа закрылась, чтобы обновиться: ждем, пока она ответит снова, и открываем новую страницу
+  $("updating").hidden = false;
+  for (let back = false; !back;) {
+    await new Promise(done => setTimeout(done, 1500));
+    back = await fetch("/api/name").then(answer => answer.ok, () => false);
+  }
+  location.reload();
+}
+
 // --- начало ---
 async function begin() {
   page = await ask("start_page");
@@ -399,7 +434,9 @@ async function begin() {
   $("stop").onclick = stop;
   $("translate").onclick = translate;
   $("open_folder").onclick = () => ask("open_folder", {});
+  $("update").onclick = update;
   if (state.status === "running") watch();
+  lookForUpdate();
 }
 
 begin();

@@ -3,6 +3,7 @@ import http.client
 import json
 import re
 import shutil
+import subprocess
 import threading
 import time
 from pathlib import Path
@@ -12,7 +13,7 @@ import pytest
 
 from hubbletester.sampling.cobaya_run import PACKAGES_PATH, count_cores
 from hubbletester.texts import LANGUAGES, TEXTS
-from hubbletester.ui import desktop, job, server
+from hubbletester.ui import desktop, job, server, update
 from hubbletester.ui.form import FormError, describe_formula, number, read_form
 
 LCDM = r"H_0 \sqrt{\Omega_m (1+z)^3 + 1 - \Omega_m}"
@@ -125,6 +126,55 @@ def test_windows_paths(monkeypatch):
     assert desktop.local_path("/home/x") == Path("/home/x")
 
 
+def test_shortcut(monkeypatch):
+    sent = []
+    monkeypatch.setattr(desktop, "WSL", True)
+    monkeypatch.setattr(desktop, "_output", lambda *command: "\\\\wsl\\h0-icon.ico" if command[0] == "wslpath"
+                        else sent.append(command[-1]) or "done")
+    monkeypatch.setenv("WSL_DISTRO_NAME", "Ubuntu")
+    assert desktop.create_shortcut()
+    assert "-d Ubuntu -u " in sent[0] and str(desktop.CODE / "start.sh") in sent[0] and '"' not in sent[0]
+
+
+# --- обновление ---
+@pytest.fixture
+def installed(tmp_path, monkeypatch):
+    """Установленная программа и ее хранилище на GitHub, вместо них две маленькие папки."""
+    def git(folder, *command):
+        subprocess.run(["git", "-C", tmp_path / folder, "-c", "user.name=x", "-c", "user.email=x@x", "-c",
+                        "commit.gpgsign=false", "-c", "tag.gpgsign=false", *command], check=True, capture_output=True)
+
+    def release(version):
+        (tmp_path / "github" / "a.txt").write_text(version)
+        git("github", "add", ".")
+        git("github", "commit", "-m", version)
+        git("github", "tag", version)
+    (tmp_path / "github").mkdir()
+    git("github", "init")
+    release("v1.9")
+    git(".", "clone", "github", "program")
+    monkeypatch.setattr(update, "CODE", tmp_path / "program")
+    return release, tmp_path / "program" / "a.txt"
+
+
+def test_update(installed, client):
+    release, file = installed
+    assert client.json("/api/new_version") == {"version": None}
+    release("v1.10")
+    assert client.json("/api/new_version") == {"version": "v1.10"}
+    file.write_text("своя правка")
+    assert "a.txt" in client.json("/api/update", {"language": "RU"})["error"]
+    assert file.read_text() == "своя правка"
+    file.write_text("v1.9")
+    assert client.json("/api/update", {"language": "RU"}) == {}
+    assert file.read_text() == "v1.10" and update.new_version() is None
+
+
+def test_no_update_without_git(tmp_path, monkeypatch):
+    monkeypatch.setattr(update, "CODE", tmp_path)
+    assert update.new_version() is None
+
+
 # --- сервер ---
 class Client:
     def __init__(self, port):
@@ -186,6 +236,10 @@ def test_from_start_to_report(client, data):
     assert client.json("/api/start", data)["errors"][0]["field"] == "start"        # второй сразу не запустится
     state = client.wait("done", "failed")
     assert [step["status"] for step in state["steps"]] == ["done"] * 4, state
+    assert state["quick"].keys() == LANGUAGES.keys()           # предварительный результат готов на всех языках
+    for language, quick in state["quick"].items():
+        assert quick["rows"][0][0] == TEXTS["common.parameter"][language]
+        assert client.ask(f"/job/{state['job']}/{quick['picture']}")[0] == 200
     result = state["result"]
     assert Path(result["folder"]).parent == Path(data["folder"])
     figure = next(item for section in result["sections"] for item in section["items"] if "figure" in item)
@@ -202,7 +256,7 @@ def test_from_start_to_report(client, data):
 def test_impossible_formula_is_explained(client, data):
     client.json("/api/start", {**data, "formula": r"-H_0 (1+z)^{\Omega_m}"})
     state = client.wait("done", "failed")
-    assert state["status"] == "failed" and state["steps"][0]["error"] == TEXTS["fit.undefined"]["RU"]
+    assert state["status"] == "failed" and state["steps"][0]["error"] == TEXTS["fit.undefined"]
 
 
 @needs_mpi
