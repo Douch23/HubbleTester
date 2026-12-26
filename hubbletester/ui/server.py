@@ -205,6 +205,7 @@ def already_running(port):
 
 
 def main():
+    desktop.connect_windows()
     for port in range(PORT, PORT + 20):
         try:
             server = Server(port)
