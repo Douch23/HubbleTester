@@ -9,6 +9,11 @@ BAO from DESI DR2, separately and together. Cobaya computes the parameters (MCMC
 collected in a PDF report with plots, the transition to accelerated expansion and a comparison with ΛCDM. The report,
 plots and messages are available in three languages: Russian, Kazakh and English.
 
+**Using HubbleTester in a paper? Please do two things:**
+
+1. Write in the text: "The calculations were performed with HubbleTester".
+2. Cite the required references for the data and software you used: [REFERENCES.md](REFERENCES.md).
+
 # Installation (Windows 10 or 11)
 
 **1. Install WSL**, the Linux that runs inside Windows. Open the Start menu, type `PowerShell`, right-click it and choose
@@ -50,9 +55,6 @@ On the page:
 Do not close the terminal window during a run. The report is saved in the folder you chose, at first this is `HubbleTester` on the
 desktop. In WSL this is the Windows desktop. Everything runs on your computer, your formulas and results are not sent anywhere. The internet is
 needed for installation, and at the start the program asks GitHub whether there is a new version.
-
-**When you publish a result, please cite the authors of the data and software.** Full list with the original sources:
-[REFERENCES.md](REFERENCES.md).
 
 **Accuracy**
 
@@ -419,6 +421,16 @@ its usual format, which GetDist can read.
 | `sampling/messages.py` | errors and checks of the settings |
 | `install.py` | installs PolyChord and the SN and BAO data through Cobaya |
 
+# Ideas and bugs
+
+Write to [godauren@gmail.com](mailto:godauren@gmail.com). For a bug, please attach the text of the error and your formula. The code in this repository is
+changed only by the author.
+
 # Authors
 
 Dauren Rakhatov: author of the idea and work on the implementation, together with Claude (Anthropic).
+
+# License
+
+HubbleTester is free, under the [BSD 3-Clause](LICENSE) license. Citing it is a request, not a license condition. Data and
+other programs have their own terms, see [REFERENCES.md](REFERENCES.md). PolyChord, for example, is only for non-commercial use.

@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: HubbleTester
+message: >-
+  If you use HubbleTester in a paper, please write "The calculations were performed with HubbleTester", cite this
+  repository, and cite the required references for the data and software you used. They are listed in REFERENCES.md.
+type: software
+authors:
+  - family-names: Rakhatov
+    given-names: Dauren
+    email: godauren@gmail.com
+repository-code: https://github.com/Douch23/HubbleTester
+license: BSD-3-Clause
