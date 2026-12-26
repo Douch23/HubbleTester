@@ -1,6 +1,6 @@
 """Полный расчёт через Cobaya: MCMC или PolyChord, на нескольких ядрах через MPI.
 
-    result = run_cobaya(formula, {"H_0": (50, 90), "Omega_m": (0.1, 0.5)}, ["CC"], "runs/lcdm",
+    result = run_cobaya(formula, {"H_0": (50, 90), "Omega_m": (0.1, 0.5)}, ["CC", "SN", "BAO"], "runs/lcdm",
                         RunSettings(sampler="polychord"))
     print(result.table())
 
@@ -11,22 +11,51 @@ import os
 import shutil
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
 import psutil
 import yaml
 
-from ..data import chronometers_33
 from .messages import FitError, check_priors, check_seed
 from .result import Fit, improve_best
 
 CODE = Path(__file__).resolve().parents[2]              # папка, в которой лежит пакет hubbletester
 PACKAGES_PATH = Path(sys.prefix) / "cobaya_packages"    # сюда Cobaya ставит PolyChord и скачивает данные
 
-# имя набора: (класс правдоподобия, функция, которая возвращает его данные)
-DATASETS = {"CC": ("hubbletester.sampling.components.Chronometers", chronometers_33)}
+
+@dataclass(frozen=True)
+class Dataset:
+    """Набор данных.
+
+    component   имя правдоподобия в Cobaya
+    cite        главные статьи набора; полный список в REFERENCES.md
+    size        функция: загруженное правдоподобие -> число точек
+    folder      папка, в которую Cobaya скачивает данные; None: данные лежат в самой программе
+    nuisance    дополнительные параметры: {имя в Cobaya: (запись в LaTeX, приор по умолчанию)}
+    """
+    component: str
+    cite: str
+    size: object
+    folder: str | None = None
+    options: dict = field(default_factory=dict)
+    nuisance: dict = field(default_factory=dict)
+
+
+DATASETS = {
+    # космические хронометры
+    "CC": Dataset("hubbletester.sampling.components.Chronometers", "arXiv:2307.09501, arXiv:2003.07362",
+                  lambda like: like.data.size),
+    # Pantheon+ с цефеидами SH0ES; Mb это абсолютная звёздная величина сверхновых
+    "SN": Dataset("sn.pantheonplusshoes", "arXiv:2202.04077, arXiv:2112.03863, arXiv:2112.04510",
+                  lambda like: len(like.mag), "sn_data",
+                  {"use_abs_mag": True}, {"Mb": ("M_B", (-20, -18))}),
+    # DESI DR2, все объекты; rdrag это звуковой горизонт r_d в Мпк
+    "BAO": Dataset("bao.desi_dr2.desi_bao_all", "arXiv:2503.14738, arXiv:2503.14739",
+                   lambda like: len(like.data), "bao_data",
+                   {}, {"rdrag": ("r_d", (100, 200))}),
+}
 
 
 def count_cores():
@@ -67,25 +96,60 @@ class RunSettings:
 
 @dataclass(frozen=True)
 class CobayaFit(Fit):
-    """Результат run_cobaya. log_z и log_z_error есть только у PolyChord."""
+    """Результат run_cobaya.
+
+    chi2_parts            chi2 каждого набора данных в лучшей точке
+    log_z, log_z_error    есть только у PolyChord
+    """
+    chi2_parts: dict
     folder: Path
     processes: int
     log_z: float | None = None
     log_z_error: float | None = None
 
+    def hubble_rdrag(self, count=4000):
+        """H(0)·r_d в км/с: (медиана, ошибка вверх, ошибка вниз). Это произведение BAO измеряют напрямую."""
+        rows = (dict(zip(self.names, point)) for point in self.draw(count))
+        low, middle, high = np.percentile([float(self.formula(0.0, row)) * row["rdrag"] for row in rows],
+                                          [15.865, 50, 84.135])
+        return float(middle), float(high - middle), float(middle - low)
+
     def summary(self):
         lines = super().summary()
+        if len(self.chi2_parts) > 1:
+            lines.append("chi2 по наборам: " + ", ".join(f"{k} {v:.2f}" for k, v in self.chi2_parts.items()))
+        if "rdrag" in self.names:
+            lines.append("H(0)·r_d = {:.0f} +{:.0f} -{:.0f} км/с".format(*self.hubble_rdrag()))
         if self.log_z is not None:
             lines.append(f"LogZ = {self.log_z:.2f} ± {self.log_z_error:.2f}")
-        return [*lines, f"Cobaya {self.settings.sampler}, ядер: {self.processes}, папка: {self.folder}"]
+        lines.append(f"Cobaya {self.settings.sampler}, ядер: {self.processes}, папка: {self.folder}")
+        lines += [f"Источник {name}: {DATASETS[name].cite}" for name in self.chi2_parts]
+        return [*lines, "Все авторы измерений: REFERENCES.md"]
 
 
-def run_cobaya(formula, priors, datasets, folder, settings=RunSettings(), overwrite=False):
-    """Считает апостериорное распределение. datasets: имена из DATASETS, folder: куда всё сохранить."""
-    priors = check_priors(formula, priors)
+def run_cobaya(formula, priors, datasets, folder, settings=RunSettings(), overwrite=False, nuisance=None):
+    """Считает апостериорное распределение: по одному набору данных или по нескольким вместе.
+
+    datasets    имена из DATASETS, например ["SN"] или ["CC", "SN", "BAO"]
+    folder      куда всё сохранить
+    nuisance    свои приоры для Mb и rdrag, например {"rdrag": (140, 150)}
+    """
+    datasets = list(dict.fromkeys(datasets))
     unknown = [name for name in datasets if name not in DATASETS]
     if unknown or not datasets:
         raise FitError("dataset", ", ".join(unknown) or "-", ", ".join(DATASETS))
+    known = {name: item for dataset in DATASETS.values() for name, item in dataset.nuisance.items()}
+    wrong = [name for name in nuisance or {} if name not in known]
+    if wrong:
+        raise FitError("nuisance", ", ".join(wrong), ", ".join(known))
+    extra = {name: (nuisance or {}).get(name, default)
+             for dataset in datasets for name, (_, default) in DATASETS[dataset].nuisance.items()}
+    priors = check_priors(formula, priors, extra)
+    latex = {**formula.params, **{name: known[name][0] for name in extra}}
+    absent = [name for name in datasets
+              if DATASETS[name].folder and not (PACKAGES_PATH / "data" / DATASETS[name].folder).is_dir()]
+    if absent:
+        raise FitError("no_data", ", ".join(absent))
     processes = settings.processes or count_cores()
     if processes > 1 and not shutil.which("mpirun"):
         raise FitError("no_mpi")
@@ -97,11 +161,10 @@ def run_cobaya(formula, priors, datasets, folder, settings=RunSettings(), overwr
 
     info = {
         "output": "chain",
-        "likelihood": {name: {"class": DATASETS[name][0]} for name in datasets},
+        "likelihood": {name: {"class": DATASETS[name].component, **DATASETS[name].options} for name in datasets},
         "theory": {"H": {"class": "hubbletester.sampling.components.HubbleTheory",
                          "formula": formula.source, "parameters": list(formula.params.values())}},
-        "params": {name: {"prior": {"min": low, "max": high}, "latex": formula.params[name]}
-                   for name, (low, high) in priors.items()},
+        "params": _parameters(priors, latex),
         "sampler": settings.for_cobaya(),
     }
     model = _model(info)
@@ -110,7 +173,33 @@ def run_cobaya(formula, priors, datasets, folder, settings=RunSettings(), overwr
     _remove_old_chains(folder)
     (folder / "run.yaml").write_text(yaml.safe_dump(info, allow_unicode=True, sort_keys=False), encoding="utf-8")
     _launch(folder, processes)
-    return _read(formula, priors, datasets, settings, folder, processes, model)
+    return _read(formula, priors, settings, folder, processes, model)
+
+
+def _parameters(priors, latex):
+    """Описание параметров для Cobaya: у всех плоский приор.
+
+    BAO измеряют произведение H(0)·r_d, поэтому H_0 и r_d связаны гиперболой, вдоль которой MCMC почти не
+    сходится. Зависимость H_0 от 1/r_d прямая, поэтому сэмплер ходит по 1/r_d. Приор 1/x² на 1/r_d это в точности
+    плоский приор на r_d.
+    """
+    info = {name: {"prior": {"min": low, "max": high}, "latex": latex[name]} for name, (low, high) in priors.items()}
+    if "rdrag" in priors:
+        low, high = priors["rdrag"]
+        if low <= 0:
+            raise FitError("positive_prior", "rdrag")
+        info["inverse_rdrag"] = {"latex": "1/r_d", "drop": True, "prior": {
+            "dist": "truncpareto", "b": 1, "c": high / low, "loc": 0, "scale": 1 / high}}
+        info["rdrag"] = {"value": "lambda inverse_rdrag: 1 / inverse_rdrag", "latex": latex["rdrag"]}
+    return info
+
+
+def _sampled(values):
+    """Те же значения в параметрах, по которым ходит сэмплер (см. _parameters)."""
+    values = dict(values)
+    if "rdrag" in values:
+        values["inverse_rdrag"] = 1 / values.pop("rdrag")
+    return values
 
 
 def _model(info):
@@ -122,15 +211,22 @@ def _model(info):
                      packages_path=str(PACKAGES_PATH), debug=logging.ERROR)
 
 
-def _log_posterior(model, names):
-    return lambda point: model.logposterior(dict(zip(names, map(float, point)))).logpost
+def _log_likelihood(model, priors):
+    """Функция: точка -> логарифм правдоподобия; -inf вне приоров и там, где H(z) не определена."""
+    low, high = np.array(list(priors.values())).T
+
+    def compute(point):
+        if (point <= low).any() or (point >= high).any():
+            return -np.inf
+        return model.logposterior(_sampled(zip(priors, map(float, point)))).loglike
+    return compute
 
 
 def _check_defined(model, priors, seed, points=2000):
     low, high = np.array(list(priors.values())).T
-    log_posterior = _log_posterior(model, list(priors))
+    log_likelihood = _log_likelihood(model, priors)
     trial = np.random.default_rng(seed).uniform(low, high, (points, len(priors)))
-    if not any(np.isfinite(log_posterior(point)) for point in trial):
+    if not any(np.isfinite(log_likelihood(point)) for point in trial):
         raise FitError("undefined")
 
 
@@ -166,23 +262,24 @@ def _launch(folder, processes):
         raise FitError("failed", log, "\n".join(tail))
 
 
-def _read(formula, priors, datasets, settings, folder, processes, model):
+def _read(formula, priors, settings, folder, processes, model):
     from cobaya.output import load_samples
     names = list(priors)
     nested = settings.sampler == "polychord"
-    # у MCMC первые 30% каждой цепочки это путь к максимуму, их отбрасывают; у PolyChord такого пути нет
-    chains = load_samples(str(folder / "chain"), skip=0 if nested else 0.3)
+    # начало цепочки MCMC это путь к максимуму; Cobaya проверяет сходимость по второй половине, её и берём.
+    # у PolyChord такого пути нет
+    chains = load_samples(str(folder / "chain"), skip=0 if nested else 0.5)
     samples = np.concatenate([chain[names].to_numpy(dtype=float) for chain in chains])
     weights = np.concatenate([chain["weight"].to_numpy(dtype=float) for chain in chains])
-    log_post = -np.concatenate([chain["minuslogpost"].to_numpy(dtype=float) for chain in chains])
+    chi2 = np.concatenate([chain["chi2"].to_numpy(dtype=float) for chain in chains])
 
-    log_posterior = _log_posterior(model, names)
-    top = improve_best(log_posterior, samples[log_post.argmax()], samples.std(axis=0))
+    top = improve_best(_log_likelihood(model, priors), samples[chi2.argmin()], samples.std(axis=0))
     best = dict(zip(names, map(float, top)))
     log_z = log_z_error = None
     if nested:
         evidence = yaml.safe_load((folder / "chain.logZ").read_text(encoding="utf-8"))
         log_z, log_z_error = evidence["logZ"], evidence["logZstd"]
-    return CobayaFit(formula, priors, settings, samples, weights, best,
-                     float(-2 * model.logposterior(best).loglike), sum(len(DATASETS[d][1]()) for d in datasets),
-                     True, folder, processes, log_z, log_z_error)
+    chi2 = {name: float(-2 * value) for name, value in model.loglikes(_sampled(best), as_dict=True)[0].items()}
+    size = sum(DATASETS[name].size(likelihood) for name, likelihood in model.likelihood.items())
+    return CobayaFit(formula, priors, settings, samples, weights, best, sum(chi2.values()), size,
+                     True, chi2, folder, processes, log_z, log_z_error)
