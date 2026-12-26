@@ -3,7 +3,7 @@
     result = quick_fit(formula, {"H_0": (50, 90), "Omega_m": (0.1, 0.5)}, [likelihood])
     print(result.table())
 
-Окончательные числа для статьи считает Cobaya, этот фит нужен до неё.
+Окончательные числа для статьи считает Cobaya, этот фит нужен до нее.
 """
 from dataclasses import dataclass
 

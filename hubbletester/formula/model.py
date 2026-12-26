@@ -10,7 +10,8 @@ import numpy as np
 import sympy as sp
 
 from . import nodes
-from .errors import FormulaError, translate
+from ..texts import say
+from .errors import FormulaError
 from .lambert import NUMPY_FUNCTIONS
 from .parser import Parser, parameter_name
 
@@ -22,9 +23,8 @@ class Issue:
     pos: int
     z: float
 
-    def message(self, lang="ru"):
-        where = "First at" if lang == "en" else "Впервые при"
-        return f"{translate(self.code, (), lang)} {where} z = {self.z:.4g}."
+    def message(self, lang=None):
+        return say(f"formula.{self.code}", lang=lang) + " " + say("formula.first_at", f"{self.z:.4g}", lang=lang)
 
 
 class HubbleFormula:
@@ -32,7 +32,7 @@ class HubbleFormula:
 
     source     исходная строка
     params     {имя в программе: запись в LaTeX}, например {"Omega_m": "\\\\Omega_m"}
-    readback   формула так, как её поняла программа (LaTeX, все умножения видны)
+    readback   формула так, как ее поняла программа (LaTeX, все умножения видны)
     expr       выражение sympy
     """
 
@@ -44,12 +44,12 @@ class HubbleFormula:
         self.expr = nodes.to_sympy(tree, self.symbols)
         self._compiled = {}
 
-    def notes(self, lang="ru"):
+    def notes(self, lang=None):
         """Замечания, которые стоит показать рядом с формулой."""
-        return [translate(code, args, lang) for code, args in self._notes]
+        return [say(f"formula.{code}", *args, lang=lang) for code, args in self._notes]
 
     def function(self, order=0):
-        """Быстрая функция f(z, values) для H(z) или её производной порядка order по z."""
+        """Быстрая функция f(z, values) для H(z) или ее производной порядка order по z."""
         if order not in self._compiled:
             # вторая производная |x| содержит дельта-функцию: она равна нулю везде, кроме самой точки излома
             expr = sp.diff(self.expr, self.symbols["z"], order).replace(sp.DiracDelta, lambda *_: sp.Integer(0))
@@ -79,7 +79,7 @@ class HubbleFormula:
         return self.function(0)(z, values)
 
     def check(self, z, values):
-        """Список проблем (Issue) на сетке z; пустой список означает, что всё в порядке."""
+        """Список проблем (Issue) на сетке z; пустой список означает, что все в порядке."""
         z, numbers = self._inputs(z, values)
         z = np.atleast_1d(z)
         found = []
@@ -97,7 +97,7 @@ class HubbleFormula:
 
 
 def parse_hubble(latex, params):
-    """Разбирает формулу H(z) и проверяет её. params - список имён параметров в LaTeX.
+    """Разбирает формулу H(z) и проверяет ее. params - список имен параметров в LaTeX.
 
     При любой ошибке бросает FormulaError с понятным текстом и местом в формуле.
     """

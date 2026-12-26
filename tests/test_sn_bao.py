@@ -51,7 +51,7 @@ def chi2_bao():
 
 
 def cobaya_model(datasets, tmp_path, monkeypatch, formula=LCDM, priors=PRIORS):
-    """Модель, которую run_cobaya передаёт сэмплеру; сам расчёт не запускается."""
+    """Модель, которую run_cobaya передает сэмплеру; сам расчет не запускается."""
     monkeypatch.setattr(cobaya_run, "_launch", lambda *_: None)
     monkeypatch.setattr(cobaya_run, "_read", lambda *arguments: arguments[-1])
     return run_cobaya(formula, priors, datasets, tmp_path, RunSettings(processes=1))

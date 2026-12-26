@@ -9,6 +9,6 @@ __pycache__/
 # Jupyter
 .ipynb_checkpoints/
 
-# Результаты расчётов
+# Результаты расчетов
 runs/
 reports/

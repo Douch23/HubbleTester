@@ -1,10 +1,10 @@
-"""Полный расчёт через Cobaya: MCMC или PolyChord, на нескольких ядрах через MPI.
+"""Полный расчет через Cobaya: MCMC или PolyChord, на нескольких ядрах через MPI.
 
     result = run_cobaya(formula, {"H_0": (50, 90), "Omega_m": (0.1, 0.5)}, ["CC", "SN", "BAO"], "runs/lcdm",
                         RunSettings(sampler="polychord"))
     print(result.table())
 
-В папке расчёта остаются run.yaml (все настройки), log.txt (вывод Cobaya) и цепочки chain.*.
+В папке расчета остаются run.yaml (все настройки), log.txt (вывод Cobaya) и цепочки chain.*.
 """
 import logging
 import os
@@ -18,7 +18,8 @@ import numpy as np
 import psutil
 import yaml
 
-from .messages import FitError, check_priors, check_seed
+from ..texts import plain, say
+from .messages import INSTALL, PACKAGES, FitError, check_priors, check_seed, command
 from .result import Fit, improve_best
 
 CODE = Path(__file__).resolve().parents[2]              # папка, в которой лежит пакет hubbletester
@@ -47,7 +48,7 @@ DATASETS = {
     # космические хронометры
     "CC": Dataset("hubbletester.sampling.components.Chronometers", "arXiv:2307.09501, arXiv:2003.07362",
                   lambda like: like.data.size),
-    # Pantheon+ с цефеидами SH0ES; Mb это абсолютная звёздная величина сверхновых
+    # Pantheon+ с цефеидами SH0ES; Mb это абсолютная звездная величина сверхновых
     "SN": Dataset("sn.pantheonplusshoes", "arXiv:2202.04077, arXiv:2112.03863, arXiv:2112.04510",
                   lambda like: len(like.mag), "sn_data",
                   {"use_abs_mag": True}, {"Mb": ("M_B", (-20, -18))}),
@@ -66,7 +67,7 @@ def count_cores():
 
 @dataclass(frozen=True)
 class RunSettings:
-    """Настройки расчёта.
+    """Настройки расчета.
 
     processes   сколько ядер занять; None: определить автоматически
     precision   mcmc: на каком R-1 остановиться (меньше: точнее и дольше)
@@ -86,7 +87,7 @@ class RunSettings:
             raise FitError("processes")
 
     def for_cobaya(self):
-        # measure_speeds: иначе ход расчёта зависел бы от того, насколько занят компьютер
+        # measure_speeds: иначе ход расчета зависел бы от того, насколько занят компьютер
         common = {"seed": int(self.seed), "measure_speeds": False}
         if self.sampler == "mcmc":
             return {"mcmc": {**common, "Rminus1_stop": self.precision, "Rminus1_cl_stop": 10 * self.precision,
@@ -119,21 +120,21 @@ class CobayaFit(Fit):
     def summary(self):
         lines = super().summary()
         if len(self.chi2_parts) > 1:
-            lines.append("chi2 по наборам: " + ", ".join(f"{k} {v:.2f}" for k, v in self.chi2_parts.items()))
+            lines.append(say("summary.parts") + ": " + ", ".join(f"{k} {v:.2f}" for k, v in self.chi2_parts.items()))
         if "rdrag" in self.names:
-            lines.append("H(0)·r_d = {:.0f} +{:.0f} -{:.0f} км/с".format(*self.hubble_rdrag()))
+            lines.append(plain(say("report.hubble_rdrag")) + ": {:.0f} +{:.0f} -{:.0f}".format(*self.hubble_rdrag()))
         if self.log_z is not None:
             lines.append(f"LogZ = {self.log_z:.2f} ± {self.log_z_error:.2f}")
-        lines.append(f"Cobaya {self.settings.sampler}, ядер: {self.processes}, папка: {self.folder}")
-        lines += [f"Источник {name}: {DATASETS[name].cite}" for name in self.chi2_parts]
-        return [*lines, "Все авторы измерений: REFERENCES.md"]
+        lines.append(say("summary.run", sampler=self.settings.sampler, processes=self.processes, folder=self.folder))
+        lines += [say("summary.source", name=name, papers=DATASETS[name].cite) for name in self.chi2_parts]
+        return [*lines, say("summary.all_sources")]
 
 
 def run_cobaya(formula, priors, datasets, folder, settings=RunSettings(), overwrite=False, nuisance=None):
     """Считает апостериорное распределение: по одному набору данных или по нескольким вместе.
 
     datasets    имена из DATASETS, например ["SN"] или ["CC", "SN", "BAO"]
-    folder      куда всё сохранить
+    folder      куда все сохранить
     nuisance    свои приоры для Mb и rdrag, например {"rdrag": (140, 150)}
     """
     datasets = list(dict.fromkeys(datasets))
@@ -151,12 +152,12 @@ def run_cobaya(formula, priors, datasets, folder, settings=RunSettings(), overwr
     absent = [name for name in datasets
               if DATASETS[name].folder and not (PACKAGES_PATH / "data" / DATASETS[name].folder).is_dir()]
     if absent:
-        raise FitError("no_data", ", ".join(absent))
+        raise FitError("no_data", ", ".join(absent), command(INSTALL))
     processes = settings.processes or count_cores()
     if processes > 1 and not shutil.which("mpirun"):
-        raise FitError("no_mpi")
+        raise FitError("no_mpi", command(PACKAGES))
     if settings.sampler == "polychord" and not (PACKAGES_PATH / "code" / "PolyChordLite").is_dir():
-        raise FitError("no_polychord")
+        raise FitError("no_polychord", command(INSTALL))
     folder = Path(folder).resolve()
     if (folder / "run.yaml").exists() and not overwrite:
         raise FitError("exists", folder)
@@ -205,7 +206,7 @@ def _sampled(values):
 
 
 def _model(info):
-    """Модель Cobaya внутри этого процесса. MPI здесь выключен: им пользуется только сам расчёт."""
+    """Модель Cobaya внутри этого процесса. MPI здесь выключен: им пользуется только сам расчет."""
     from cobaya import mpi
     from cobaya.model import get_model
     mpi.set_mpi_disabled()
@@ -261,14 +262,14 @@ def _launch(folder, processes):
             raise
     if code:
         tail = log.read_text(encoding="utf-8", errors="replace").splitlines()[-15:]
-        raise FitError("failed", log, "\n".join(tail))
+        raise FitError("failed", log, "\n" + "\n".join(tail))
 
 
 def _read(formula, priors, settings, folder, processes, model):
     from cobaya.output import load_samples
     names = list(priors)
     nested = settings.sampler == "polychord"
-    # начало цепочки MCMC это путь к максимуму; Cobaya проверяет сходимость по второй половине, её и берём.
+    # начало цепочки MCMC это путь к максимуму; Cobaya проверяет сходимость по второй половине, ее и берем.
     # у PolyChord такого пути нет
     chains = load_samples(str(folder / "chain"), skip=0 if nested else 0.5)
     samples = np.concatenate([chain[names].to_numpy(dtype=float) for chain in chains])

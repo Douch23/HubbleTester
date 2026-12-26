@@ -4,7 +4,6 @@ import pytest
 from scipy.integrate import quad
 
 from hubbletester.formula import FormulaError, parse_hubble
-from hubbletester.formula.errors import MESSAGES
 from hubbletester.formula.lambert import BRANCH_POINT, w0, wm1
 
 Z = np.linspace(0, 3, 13)
@@ -204,13 +203,6 @@ def test_error_points_to_place():
     assert "не поддерживается" in str(e.value) and "not supported" in e.value.localize("en")
 
 
-@pytest.mark.parametrize("code", MESSAGES)
-def test_messages_are_complete(code):
-    ru, en = MESSAGES[code]
-    assert ru.format("А", "Б") and en.format("A", "B")
-    assert ("{0}" in ru) == ("{0}" in en)
-
-
 # --- показ прочитанной формулы -------------------------------------------------------------
 @pytest.mark.parametrize("latex, params", [(m[0], m[1]) for m in MODELS.values()] + [
     (r"-(z-(1-z))^2 - (-z)", []), (r"\frac{\ln^2(1+z)}{\sqrt[3]{z+1}}\cdot|z-2|^3", []),
@@ -218,7 +210,7 @@ def test_messages_are_complete(code):
     (r"\frac{(\frac{z}{2})^2}{3}(2(z+1))", []),
 ])
 def test_readback_means_the_same(latex, params):
-    """Показанная формула, прочитанная заново, даёт те же числа и ту же запись."""
+    """Показанная формула, прочитанная заново, дает те же числа и ту же запись."""
     first = parse_hubble(latex, params)
     second = parse_hubble(first.readback, params)
     v = {n: V[n] for n in first.params}

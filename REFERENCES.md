@@ -1,3 +1,5 @@
+Русский | [Қазақша](REFERENCES.kk.md) | [English](REFERENCES.en.md)
+
 # На чьих данных работает HubbleTester
 
 Каждый набор данных это многолетний труд наблюдателей. Публикуя результат, сошлитесь на статьи тех наборов,
@@ -44,7 +46,7 @@
 | Pan-STARRS1 | D. M. Scolnic et al., [ApJ 859, 101 (2018)](https://arxiv.org/abs/1710.00845) |
 | SNLS | M. Betoule et al., [A&A 568, A22 (2014)](https://arxiv.org/abs/1401.4064) |
 | DES, 3 года | D. Brout et al., [ApJ 874, 106 (2019)](https://arxiv.org/abs/1811.02378); M. Smith et al., [AJ 160, 267 (2020)](https://arxiv.org/abs/1811.09565) |
-| HDFN (Hubble), в итоговую выборку не вошёл | R. L. Gilliland et al., [ApJ 521, 30 (1999)](https://arxiv.org/abs/astro-ph/9903229); A. G. Riess et al., [ApJ 560, 49 (2001)](https://arxiv.org/abs/astro-ph/0104455) |
+| HDFN (Hubble), в итоговую выборку не вошел | R. L. Gilliland et al., [ApJ 521, 30 (1999)](https://arxiv.org/abs/astro-ph/9903229); A. G. Riess et al., [ApJ 560, 49 (2001)](https://arxiv.org/abs/astro-ph/0104455) |
 | SCP (Hubble) | N. Suzuki et al., [ApJ 746, 85 (2012)](https://arxiv.org/abs/1105.3470) |
 | CANDELS + CLASH (Hubble) | A. G. Riess et al., [ApJ 853, 126 (2018)](https://arxiv.org/abs/1710.00844) |
 | GOODS + PANS (Hubble) | A. G. Riess et al., [ApJ 607, 665 (2004)](https://arxiv.org/abs/astro-ph/0402512); [ApJ 659, 98 (2007)](https://arxiv.org/abs/astro-ph/0611572) |

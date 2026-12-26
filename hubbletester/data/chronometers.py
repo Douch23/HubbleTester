@@ -10,37 +10,14 @@ from pathlib import Path
 
 import numpy as np
 
+from ..texts import TextError
+
 FOLDER = Path(__file__).resolve().parents[2] / "data"
 
-MESSAGES = {
-    "no_file": ("Не найден файл {0}.", "File {0} is not found."),
-    "columns": ("В файле {0} нет столбцов: {1}.", "File {0} has no columns: {1}."),
-    "bad_row": ("Файл {0}, строка {1}: в столбце {2} не число.",
-                "File {0}, line {1}: column {2} is not a number."),
-    "values": ("В файле {0} должны быть z ≥ 0, H > 0 и sigma_total > 0.",
-               "File {0} must have z ≥ 0, H > 0 and sigma_total > 0."),
-    "cov_read": ("Файл {0} не читается как таблица чисел.", "File {0} is not a table of numbers."),
-    "cov_shape": ("Ковариация имеет размер {0}, а точек {1}.", "The covariance has shape {0} for {1} points."),
-    "cov_symmetric": ("Ковариационная матрица не симметрична.", "The covariance matrix is not symmetric."),
-    "cov_positive": ("Ковариационная матрица не положительно определена.",
-                     "The covariance matrix is not positive definite."),
-    "cov_diagonal": ("Диагональ ковариации не совпадает с sigma_total при z = {0}. "
-                     "Возможно, файлы от разных наборов или строки идут в разном порядке.",
-                     "The covariance diagonal disagrees with sigma_total at z = {0}. "
-                     "The files may belong to different sets or be ordered differently."),
-}
 
-
-class DataError(ValueError):
-    """Ошибка в файлах данных."""
-
-    def __init__(self, code, *args):
-        self.code, self.fmt_args = code, args
-        super().__init__(self.message("ru"))
-
-    def message(self, lang="ru"):
-        ru, en = MESSAGES[self.code]
-        return (en if lang == "en" else ru).format(*self.fmt_args)
+class DataError(TextError):
+    """Ошибка в файлах данных. Тексты лежат в texts/messages.txt, имена начинаются с data."""
+    section = "data"
 
 
 @dataclass(frozen=True)

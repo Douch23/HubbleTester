@@ -1,0 +1,600 @@
+# Тексты отчета, графиков, подписей к рисункам и коротких итогов HubbleTester.
+#
+# Как править:
+#   меняйте только текст после ru:, kk: и en:. Названия в квадратных скобках не трогайте.
+#   {data}, {label}, {0} и подобное: сюда программа сама подставит число или название. Их можно переставлять,
+#   но не удалять и не переводить.
+#   $...$ это формула, например $z_t$. Внутри знаков доллара ничего менять не нужно.
+#   Длинный текст можно продолжить на следующей строке.
+#   Строки, которые начинаются с #, это пояснения, в программу они не попадают.
+# Проверить файл после правки: python -m hubbletester.texts
+
+# ----- Названия, которые встречаются в разных местах -----
+
+[common.model]
+ru: модель
+kk: модель
+en: model
+
+[common.data]
+ru: Данные
+kk: Деректер
+en: Data
+
+[common.parameter]
+ru: Параметр
+kk: Параметр
+en: Parameter
+
+[common.none]
+ru: нет
+kk: жоқ
+en: none
+
+# величина известна точно, без ошибки: "1 (точно)"
+[common.exact]
+ru: точно
+kk: дәл
+en: exact
+
+[common.median_note]
+ru: Показаны медиана и интервал 68% (±1σ).
+kk: Медиана және 68% интервал (±1σ) көрсетілген.
+en: The median and the 68% interval (±1σ) are shown.
+
+# ----- Надписи на графиках -----
+
+[plot.hubble_axis]
+ru: $H(z)$, км/с/Мпк
+kk: $H(z)$, км/с/Мпк
+en: $H(z)$, km/s/Mpc
+
+[plot.modulus_axis]
+ru: $\mu(z)$, зв. вел.
+kk: $\mu(z)$, жұлдыздық шама
+en: $\mu(z)$, mag
+
+[plot.modulus_residual_axis]
+ru: данные − модель
+kk: деректер − модель
+en: data − model
+
+[plot.bao_residual_axis]
+ru: данные − модель, %
+kk: деректер − модель, %
+en: data − model, %
+
+[plot.model_band]
+ru: модель, 68%
+kk: модель, 68%
+en: model, 68%
+
+[plot.model_median]
+ru: модель, медиана
+kk: модель, медиана
+en: model, median
+
+[plot.model_best]
+ru: модель, лучшая точка
+kk: модель, ең жақсы нүкте
+en: model, best fit
+
+[plot.lcdm_best]
+ru: ΛCDM, лучшая точка
+kk: ΛCDM, ең жақсы нүкте
+en: ΛCDM, best fit
+
+[plot.chronometers]
+ru: хронометры, ±1σ
+kk: хронометрлер, ±1σ
+en: chronometers, ±1σ
+
+[plot.supernovae]
+ru: Pantheon+, ±1σ
+kk: Pantheon+, ±1σ
+en: Pantheon+, ±1σ
+
+[plot.binned]
+ru: среднее по группам
+kk: топтар бойынша орташа мән
+en: binned mean
+
+[plot.transition]
+ru: Переход к ускорению, $q(z_t) = 0$, ±1σ
+kk: Үдемелі ұлғаюға өту, $q(z_t) = 0$, ±1σ
+en: Transition to acceleration, $q(z_t) = 0$, ±1σ
+
+# ----- Подписи к рисункам (как в статье) -----
+
+# слово перед номером рисунка: "Рисунок 1."
+[caption.figure]
+ru: Рисунок {number}.
+kk: {number}-сурет.
+en: Figure {number}.
+
+[caption.triangle]
+ru: Апостериорные распределения параметров модели. Темная и светлая области содержат 68% и 95% вероятности.
+    На диагонали показаны распределения отдельных параметров, над ними медиана и интервал 68%.
+kk: Модель параметрлерінің апостериорлық үлестірімдері. Қою және ашық аймақтар 68% және 95% ықтималдықты қамтиды.
+    Диагональда жеке параметрлердің үлестірімдері, олардың үстінде медиана мен 68% интервал көрсетілген.
+en: Posterior distributions of the model parameters. The dark and light regions contain 68% and 95% of the
+    probability. The diagonal panels show the distributions of single parameters, with the median and the 68%
+    interval above them.
+
+[caption.triangle_all]
+ru: Апостериорные распределения параметров модели по разным наборам данных. Темные и светлые области содержат 68% и
+    95% вероятности, на диагонали показаны распределения отдельных параметров.
+kk: Әртүрлі деректер жинақтары бойынша модель параметрлерінің апостериорлық үлестірімдері. Қою және ашық аймақтар
+    68% және 95% ықтималдықты қамтиды, диагональда жеке параметрлердің үлестірімдері көрсетілген.
+en: Posterior distributions of the model parameters for different data sets. The dark and light regions contain 68%
+    and 95% of the probability, the diagonal panels show the distributions of single parameters.
+
+[caption.hubble]
+ru: Параметр Хаббла $H(z)$. Сплошная линия: медиана модели, полоса: интервал 68%. Точки: {count} измерения методом
+    космических хронометров с полными ошибками ±1σ.
+kk: Хаббл параметрі $H(z)$. Тұтас сызық: модельдің медианасы, жолақ: 68% интервал. Нүктелер: ғарыштық хронометрлер
+    әдісімен алынған {count} өлшем, толық қателіктері ±1σ.
+en: The Hubble parameter $H(z)$. Solid line: median of the model, band: 68% interval. Points: {count} cosmic
+    chronometer measurements with total ±1σ errors.
+
+[caption.supernovae]
+ru: Модуль расстояния $\mu(z)$ сверхновых Pantheon+ (вверху) и отклонения от модели (внизу). Серые точки:
+    {count} измерений с ошибками ±1σ, сплошная линия: модель в лучшей точке. Черные точки: средние по группам с
+    учетом полной ковариации, их ошибки связаны между собой. Не показаны {hidden} измерений в галактиках с
+    цефеидами: они задают абсолютную звездную величину $M_B$ и не зависят от $H(z)$.
+kk: Pantheon+ аса жаңа жұлдыздарының қашықтық модулі $\mu(z)$ (жоғарыда) және модельден ауытқулар (төменде).
+    Сұр нүктелер: қателіктері ±1σ болатын {count} өлшем, тұтас сызық: ең жақсы нүктедегі модель. Қара нүктелер:
+    толық коварианция ескерілген топтар бойынша орташа мәндер, олардың қателіктері өзара байланысты. Цефеидтері бар
+    галактикалардағы {hidden} өлшем көрсетілмеген: олар абсолют жұлдыздық шаманы $M_B$ анықтайды және $H(z)$
+    функциясына тәуелді емес.
+en: The distance modulus $\mu(z)$ of the Pantheon+ supernovae (top) and the residuals from the model (bottom). Gray
+    points: {count} measurements with ±1σ errors, solid line: the best-fit model. Black points: binned means that
+    use the full covariance, their errors are correlated. The {hidden} measurements in Cepheid host galaxies are
+    not shown: they set the absolute magnitude $M_B$ and do not depend on $H(z)$.
+
+[caption.bao]
+ru: Расстояния BAO из DESI DR2, деленные на звуковой горизонт $r_d$ и на $\sqrt{z}$ (вверху), и их отклонения от модели
+    (внизу). $D_M$: поперечное сопутствующее расстояние, $D_H = c/H(z)$, $D_V$: усредненное по объему расстояние.
+    Сплошные линии: модель в лучшей точке. Внизу точки немного сдвинуты по $z$, чтобы не закрывать друг друга.
+kk: DESI DR2 жинағындағы BAO қашықтықтары, дыбыс көкжиегіне $r_d$ және $\sqrt{z}$ шамасына бөлінген (жоғарыда), және
+    олардың модельден ауытқулары (төменде). $D_M$: көлденең ілеспе қашықтық, $D_H = c/H(z)$, $D_V$: көлем бойынша
+    орташаланған қашықтық. Тұтас сызықтар: ең жақсы нүктедегі модель. Төменде нүктелер бірін-бірі жаппауы үшін $z$
+    бойынша сәл жылжытылған.
+en: BAO distances from DESI DR2 divided by the sound horizon $r_d$ and by $\sqrt{z}$ (top) and their residuals from the
+    model (bottom). $D_M$: transverse comoving distance, $D_H = c/H(z)$, $D_V$: volume-averaged distance. Solid lines:
+    the best-fit model. In the bottom panel the points are slightly shifted in $z$ for clarity.
+
+# добавляется к подписи, если на графике есть линия ΛCDM
+[caption.lcdm]
+ru: Штриховая линия: ΛCDM в лучшей точке по тем же данным.
+kk: Үзік сызық: сол деректер бойынша ең жақсы нүктедегі ΛCDM.
+en: Dashed line: the best-fit ΛCDM for the same data.
+
+[caption.q]
+ru: Параметр замедления $q(z)$: медиана и интервал 68%. Выше линии $q = 0$ Вселенная расширяется с замедлением, ниже
+    с ускорением.
+kk: Баяулау параметрі $q(z)$: медиана және 68% интервал. $q = 0$ сызығынан жоғары Ғалам баяулай ұлғаяды, төмен үдей
+    ұлғаяды.
+en: The deceleration parameter $q(z)$: median and 68% interval. The expansion of the Universe decelerates above the
+    line $q = 0$ and accelerates below it.
+
+# добавляется к подписи q(z), если переход к ускорению найден
+[caption.transition]
+ru: Точки отмечают переход к ускоренному расширению, внизу показано его красное смещение $z_t$ с ошибками ±1σ.
+kk: Нүктелер үдемелі ұлғаюға өтуді белгілейді, төменде оның қызыл ығысуы $z_t$ ±1σ қателіктерімен көрсетілген.
+en: The points mark the transition to accelerated expansion, its redshift $z_t$ with ±1σ errors is shown at the bottom.
+
+[caption.j]
+ru: Параметр рывка $j(z)$: медиана и интервал 68%. Горизонтальная линия $j = 1$ соответствует ΛCDM.
+kk: Джерк параметрі $j(z)$: медиана және 68% интервал. Көлденең $j = 1$ сызығы ΛCDM моделіне сәйкес келеді.
+en: The jerk parameter $j(z)$: median and 68% interval. The horizontal line $j = 1$ corresponds to ΛCDM.
+
+[caption.w]
+ru: Эффективный параметр уравнения состояния $\omega_{\mathrm{eff}}(z)$ всего содержимого Вселенной: медиана и
+    интервал 68%. Ниже линии $\omega_{\mathrm{eff}} = -1/3$ расширение ускоряется.
+kk: Ғаламдағы барлық материя мен энергияның тиімді күй теңдеуі параметрі $\omega_{\mathrm{eff}}(z)$: медиана және
+    68% интервал. $\omega_{\mathrm{eff}} = -1/3$ сызығынан төмен ұлғаю үдейді.
+en: The effective equation of state parameter $\omega_{\mathrm{eff}}(z)$ of the total content of the Universe: median
+    and 68% interval. The expansion accelerates below the line $\omega_{\mathrm{eff}} = -1/3$.
+
+# последнее предложение подписи: по каким данным сделан рисунок
+[caption.data]
+ru: Данные: {data}.
+kk: Деректер: {data}.
+en: Data: {data}.
+
+# то же для рисунков, на которых модель сравнивается с наблюдениями
+[caption.fit_data]
+ru: Параметры модели найдены по данным: {data}.
+kk: Модель параметрлері мына деректер бойынша табылған: {data}.
+en: The model parameters are constrained by: {data}.
+
+# как называются наборы данных в подписях; статьи в скобках это авторы данных, их нужно сохранить
+[caption.data_CC]
+ru: космические хронометры, CC (Moresco et al. 2020; Moresco 2023)
+kk: ғарыштық хронометрлер, CC (Moresco et al. 2020; Moresco 2023)
+en: cosmic chronometers, CC (Moresco et al. 2020; Moresco 2023)
+
+[caption.data_SN]
+ru: сверхновые Pantheon+ и цефеиды SH0ES, SN (Scolnic et al. 2022; Brout et al. 2022; Riess et al. 2022)
+kk: Pantheon+ аса жаңа жұлдыздары және SH0ES цефеидтері, SN (Scolnic et al. 2022; Brout et al. 2022;
+    Riess et al. 2022)
+en: Pantheon+ supernovae and SH0ES Cepheids, SN (Scolnic et al. 2022; Brout et al. 2022; Riess et al. 2022)
+
+[caption.data_BAO]
+ru: барионные акустические осцилляции DESI DR2, BAO (DESI Collaboration 2025)
+kk: DESI DR2 бариондық акустикалық осцилляциялары, BAO (DESI Collaboration 2025)
+en: baryon acoustic oscillations from DESI DR2, BAO (DESI Collaboration 2025)
+
+# пояснение в начале файла captions.tex
+[caption.tex_help]
+ru: Готовые рисунки для статьи в LaTeX. Скопируйте нужный блок в свой текст, а файлы из папки figures положите рядом.
+kk: LaTeX мақаласына арналған дайын суреттер. Керек блокты мәтініңізге көшіріп, figures папкасындағы файлдарды қасына
+    салыңыз.
+en: Ready figures for a LaTeX paper. Copy the block you need into your text and put the files from the figures folder
+    next to it.
+
+# ----- Отчет -----
+
+[report.title]
+ru: Отчет HubbleTester
+kk: HubbleTester есебі
+en: HubbleTester report
+
+[report.footer]
+ru: HubbleTester, стр. {page}
+kk: HubbleTester, {page}-бет
+en: HubbleTester, page {page}
+
+[report.formula]
+ru: Ваша модель
+kk: Сіздің моделіңіз
+en: Your model
+
+[report.attention]
+ru: Обратите внимание
+kk: Назар аударыңыз
+en: Please note
+
+[report.parameters]
+ru: Параметры модели
+kk: Модель параметрлері
+en: Model parameters
+
+[report.hubble_rdrag]
+ru: $H(0)·r_d$, км/с
+kk: $H(0)·r_d$, км/с
+en: $H(0)·r_d$, km/s
+
+[report.bao_only]
+ru: Одни данные BAO измеряют только произведение $H(0)·r_d$. Поэтому отдельные значения $H_0$ и $r_d$ в столбце BAO
+    показывают лишь границы, которые вы задали, а не результат измерений.
+kk: BAO деректерінің өзі тек $H(0)·r_d$ көбейтіндісін өлшейді. Сондықтан BAO бағанындағы $H_0$ мен $r_d$ мәндері өлшеу
+    нәтижесін емес, тек сіз берген шектерді көрсетеді.
+en: BAO data alone measure only the product $H(0)·r_d$. The separate values of $H_0$ and $r_d$ in the BAO column
+    therefore reflect only the bounds that you set, not the measurements.
+
+[report.expansion]
+ru: Расширение Вселенной
+kk: Ғаламның ұлғаюы
+en: Expansion of the Universe
+
+[report.transition]
+ru: Переход, $z_t$
+kk: Өту, $z_t$
+en: Transition, $z_t$
+
+[report.transition_help]
+ru: $z_t$ это красное смещение, при котором замедление сменилось ускорением: $q(z_t) = 0$. До этого момента Вселенная
+    расширялась все медленнее, после него все быстрее.
+kk: $z_t$ дегеніміз баяулау үдеуге ауысқан кездегі қызыл ығысу: $q(z_t) = 0$. Осы сәтке дейін Ғаламның ұлғаюы баяулаған,
+    содан кейін үдей түскен.
+en: $z_t$ is the redshift at which deceleration turned into acceleration: $q(z_t) = 0$. Before that moment the
+    expansion of the Universe was slowing down, and after it the expansion has been speeding up.
+
+[report.transition_share]
+ru: {label}: переход при z от 0 до {zmax} есть только в {share}% случаев, и $z_t$ посчитан по ним.
+kk: {label}: z 0-ден {zmax}-ке дейінгі аралықта өту жағдайлардың тек {share}%-ында бар, $z_t$ солар бойынша есептелген.
+en: {label}: a transition between z = 0 and {zmax} exists only in {share}% of the cases, and $z_t$ is computed from them.
+
+[report.transition_none]
+ru: {label}: при z от 0 до {zmax} переход есть только в {share}% случаев, поэтому $z_t$ не указан.
+kk: {label}: z 0-ден {zmax}-ке дейінгі аралықта өту жағдайлардың тек {share}%-ында бар, сондықтан $z_t$ көрсетілмеген.
+en: {label}: a transition between z = 0 and {zmax} exists only in {share}% of the cases, so $z_t$ is not given.
+
+[report.definitions]
+ru: Определения: $q = -1 + (1+z)H'/H$; $j = 1 - 2(1+z)H'/H + (1+z)^2(H'^2 + H·H'')/H^2$;
+    $\omega_{\mathrm{eff}} = (2q - 1)/3$. Здесь $\omega_{\mathrm{eff}}$ описывает все содержимое плоской Вселенной вместе,
+    а не одну темную энергию. В ΛCDM без излучения всегда $j = 1$.
+kk: Анықтамалар: $q = -1 + (1+z)H'/H$; $j = 1 - 2(1+z)H'/H + (1+z)^2(H'^2 + H·H'')/H^2$;
+    $\omega_{\mathrm{eff}} = (2q - 1)/3$. Мұнда $\omega_{\mathrm{eff}}$ тек қараңғы энергияны емес, жазық Ғаламның бүкіл
+    құрамын бірге сипаттайды. Сәулеленуі жоқ ΛCDM моделінде әрқашан $j = 1$.
+en: Definitions: $q = -1 + (1+z)H'/H$; $j = 1 - 2(1+z)H'/H + (1+z)^2(H'^2 + H·H'')/H^2$;
+    $\omega_{\mathrm{eff}} = (2q - 1)/3$. Here $\omega_{\mathrm{eff}}$ describes the total content of a flat Universe, not
+    dark energy alone. In ΛCDM without radiation $j = 1$ always.
+
+[report.criteria]
+ru: Насколько хорошо модель описывает данные
+kk: Модель деректерді қаншалықты жақсы сипаттайды
+en: How well the model describes the data
+
+[report.model_column]
+ru: Модель
+kk: Модель
+en: Model
+
+[report.criteria_help]
+ru: $\chi^2_{min}$ показывает, насколько модель в лучшей точке расходится с данными, k это число параметров вместе с $M_B$
+    и $r_d$, N это число измерений. $AIC = \chi^2_{min} + 2k$; $BIC = \chi^2_{min} + k ln N$;
+    $DIC = \chi^2_{min} + 2(\langle\chi^2\rangle - \chi^2_{min})$, то есть за оценку параметров в DIC взята лучшая точка.
+kk: $\chi^2_{min}$ ең жақсы нүктедегі модельдің деректерден қаншалықты алшақ екенін көрсетеді, k дегеніміз $M_B$ және $r_d$
+    қосылған параметрлер саны, N дегеніміз өлшемдер саны. $AIC = \chi^2_{min} + 2k$; $BIC = \chi^2_{min} + k ln N$;
+    $DIC = \chi^2_{min} + 2(\langle\chi^2\rangle - \chi^2_{min})$, яғни DIC үшін параметрлердің бағасы ретінде ең жақсы
+    нүкте алынған.
+en: $\chi^2_{min}$ shows how far the best-fit model is from the data, k is the number of parameters including $M_B$ and
+    $r_d$, N is the number of measurements. $AIC = \chi^2_{min} + 2k$; $BIC = \chi^2_{min} + k ln N$;
+    $DIC = \chi^2_{min} + 2(\langle\chi^2\rangle - \chi^2_{min})$, so DIC uses the best-fit point as the parameter estimate.
+
+[report.comparison]
+ru: Сравнение с ΛCDM
+kk: ΛCDM моделімен салыстыру
+en: Comparison with ΛCDM
+
+[report.criterion]
+ru: Критерий
+kk: Критерий
+en: Criterion
+
+[report.difference]
+ru: Модель минус ΛCDM
+kk: Модель минус ΛCDM
+en: Model minus ΛCDM
+
+[report.meaning]
+ru: Что это значит
+kk: Бұл нені білдіреді
+en: What it means
+
+[report.scales]
+ru: Чем меньше AIC, BIC и DIC, тем лучше, а у LogZ наоборот. Для AIC, BIC и DIC разность до 2 несущественна, до 6
+    умеренная, до 10 сильная, дальше очень сильная. Эту шкалу предложили для BIC Kass и Raftery (1995), к AIC и DIC ее
+    применяют по обычаю. Для LogZ границы равны 1, 2.5 и 5 (Trotta, 2008).
+kk: AIC, BIC және DIC неғұрлым аз болса, соғұрлым жақсы, ал LogZ үшін керісінше. AIC, BIC және DIC үшін 2-ге дейінгі
+    айырма елеусіз, 6-ға дейін орташа, 10-ға дейін күшті, одан әрі өте күшті. Бұл шкаланы BIC үшін Kass және
+    Raftery (1995) ұсынған, AIC пен DIC үшін ол дағды бойынша қолданылады. LogZ үшін шектер 1, 2.5 және 5
+    (Trotta, 2008).
+en: Lower AIC, BIC and DIC are better, for LogZ it is the opposite. For AIC, BIC and DIC a difference below 2 is
+    insignificant, below 6 moderate, below 10 strong, and above that very strong. Kass and Raftery (1995) proposed this
+    scale for BIC, using it for AIC and DIC is a convention. For LogZ the limits are 1, 2.5 and 5 (Trotta, 2008).
+
+[report.not_a_proof]
+ru: Преимущество по критерию не доказывает, что модель верна: сравниваются только эти две модели.
+kk: Критерий бойынша артықшылық модельдің дұрыс екенін дәлелдемейді: тек осы екі модель салыстырылады.
+en: A preference by a criterion does not prove that the model is true: only these two models are compared.
+
+[report.logz_priors]
+ru: LogZ зависит от ширины приоров, то есть заданных границ. У общих параметров обеих моделей приоры одинаковы.
+kk: LogZ приорлардың, яғни берілген шектердің еніне тәуелді. Екі модельдің ортақ параметрлерінің приорлары бірдей.
+en: LogZ depends on the width of the priors, that is, of the bounds you set. The parameters shared by both models have
+    the same priors.
+
+[report.triangles]
+ru: Треугольные графики
+kk: Үшбұрышты графиктер
+en: Triangle plots
+
+[report.fit_to_data]
+ru: Модель и данные наблюдений
+kk: Модель және бақылау деректері
+en: The model and the observations
+
+[report.settings]
+ru: Настройки расчета
+kk: Есептеу баптаулары
+en: Settings of the run
+
+[report.setting]
+ru: Настройка
+kk: Баптау
+en: Setting
+
+[report.value]
+ru: Значение
+kk: Мәні
+en: Value
+
+[report.formula_source]
+ru: Формула
+kk: Формула
+en: Formula
+
+[report.prior]
+ru: Приор, {name}
+kk: Приор, {name}
+en: Prior, {name}
+
+[report.prior_lcdm]
+ru: Приор ΛCDM, {name}
+kk: ΛCDM приоры, {name}
+en: ΛCDM prior, {name}
+
+[report.flat]
+ru: плоский, от {low} до {high}
+kk: жазық, {low} бен {high} аралығында
+en: flat, from {low} to {high}
+
+[report.sampler]
+ru: Метод расчета
+kk: Есептеу әдісі
+en: Sampler
+
+[report.live]
+ru: {live} живых точек на параметр
+kk: бір параметрге {live} тірі нүкте
+en: {live} live points per parameter
+
+[report.processes]
+ru: Число процессов
+kk: Процестер саны
+en: Processes
+
+[report.folders]
+ru: Папки расчетов
+kk: Есептеу папкалары
+en: Run folders
+
+[report.sources]
+ru: Чьим трудом это получено
+kk: Бұл кімдердің еңбегімен алынды
+en: The people behind these results
+
+[report.sources_help]
+ru: Публикуя результат, сошлитесь на авторов данных и программ, которые здесь использованы.
+kk: Нәтижені жариялағанда осында қолданылған деректер мен бағдарламалардың авторларына сілтеме жасаңыз.
+en: When you publish the result, please cite the authors of the data and software used here.
+
+[report.about]
+ru: О программе
+kk: Бағдарлама туралы
+en: About the program
+
+[report.authors]
+ru: Даурен Рахатов: автор идеи и работа над реализацией, совместно с Claude (Anthropic).
+kk: Даурен Рахатов: идея авторы және бағдарламаны жүзеге асыру, Claude (Anthropic) жүйесімен бірлесіп.
+en: Dauren Rakhatov: author of the idea and work on the implementation, together with Claude (Anthropic).
+
+# ----- Вывод по критериям -----
+
+[verdict.none]
+ru: различие несущественно
+kk: айырмашылық елеусіз
+en: no significant difference
+
+[verdict.weak.model]
+ru: слабое преимущество модели
+kk: модельдің әлсіз артықшылығы
+en: weak preference for the model
+
+[verdict.weak.lcdm]
+ru: слабое преимущество ΛCDM
+kk: ΛCDM моделінің әлсіз артықшылығы
+en: weak preference for ΛCDM
+
+[verdict.moderate.model]
+ru: умеренное преимущество модели
+kk: модельдің орташа артықшылығы
+en: moderate preference for the model
+
+[verdict.moderate.lcdm]
+ru: умеренное преимущество ΛCDM
+kk: ΛCDM моделінің орташа артықшылығы
+en: moderate preference for ΛCDM
+
+[verdict.strong.model]
+ru: сильное преимущество модели
+kk: модельдің күшті артықшылығы
+en: strong preference for the model
+
+[verdict.strong.lcdm]
+ru: сильное преимущество ΛCDM
+kk: ΛCDM моделінің күшті артықшылығы
+en: strong preference for ΛCDM
+
+[verdict.very_strong.model]
+ru: очень сильное преимущество модели
+kk: модельдің өте күшті артықшылығы
+en: very strong preference for the model
+
+[verdict.very_strong.lcdm]
+ru: очень сильное преимущество ΛCDM
+kk: ΛCDM моделінің өте күшті артықшылығы
+en: very strong preference for ΛCDM
+
+# ----- Короткие итоги на экране -----
+
+[summary.median]
+ru: медиана
+kk: медиана
+en: median
+
+[summary.best]
+ru: лучшая точка
+kk: ең жақсы нүкте
+en: best fit
+
+[summary.fit]
+ru: chi2 = {chi2}, точек {points}, параметров {parameters}, seed = {seed}
+kk: chi2 = {chi2}, нүктелер {points}, параметрлер {parameters}, seed = {seed}
+en: chi2 = {chi2}, points {points}, parameters {parameters}, seed = {seed}
+
+[summary.parts]
+ru: chi2 по наборам
+kk: жинақтар бойынша chi2
+en: chi2 by data set
+
+[summary.run]
+ru: Cobaya {sampler}, ядер: {processes}, папка: {folder}
+kk: Cobaya {sampler}, ядролар: {processes}, папка: {folder}
+en: Cobaya {sampler}, cores: {processes}, folder: {folder}
+
+[summary.source]
+ru: Источник {name}: {papers}
+kk: {name} дереккөзі: {papers}
+en: Source of {name}: {papers}
+
+[summary.all_sources]
+ru: Все авторы измерений: REFERENCES.md
+kk: Өлшеулердің барлық авторлары: REFERENCES.kk.md
+en: All authors of the measurements: REFERENCES.en.md
+
+[summary.attention]
+ru: Внимание: {0}
+kk: Назар аударыңыз: {0}
+en: Note: {0}
+
+[summary.transition]
+ru: переход к ускорению (q = 0): z = {value}
+kk: үдемелі ұлғаюға өту (q = 0): z = {value}
+en: transition to acceleration (q = 0): z = {value}
+
+[summary.today]
+ru: сегодня: q = {deceleration}, j = {jerk}, ω_eff = {state}
+kk: бүгін: q = {deceleration}, j = {jerk}, ω_eff = {state}
+en: today: q = {deceleration}, j = {jerk}, ω_eff = {state}
+
+[summary.difference]
+ru: {name}, модель минус ΛCDM: {value}, {verdict}
+kk: {name}, модель минус ΛCDM: {value}, {verdict}
+en: {name}, model minus ΛCDM: {value}, {verdict}
+
+# ----- Сообщения в блокноте -----
+
+[notebook.error]
+ru: Ошибка: {0}
+kk: Қате: {0}
+en: Error: {0}
+
+[notebook.fix_formula]
+ru: Сначала исправьте формулу в первой ячейке.
+kk: Алдымен бірінші ұяшықтағы формуланы түзетіңіз.
+en: First correct the formula in the first cell.
+
+[notebook.best_point]
+ru: Внимание, в лучшей точке: {0}
+kk: Назар аударыңыз, ең жақсы нүктеде: {0}
+en: Note, at the best-fit point: {0}
+
+[notebook.report]
+ru: Отчет: {0}
+kk: Есеп: {0}
+en: Report: {0}
+
+[notebook.no_fits]
+ru: Нет ни одного готового расчета.
+kk: Дайын есептеу жоқ.
+en: There are no finished runs.
+
+[notebook.same_data]
+ru: Сравнивать можно только расчеты на одних и тех же данных.
+kk: Тек бірдей деректермен жасалған есептеулерді салыстыруға болады.
+en: Only runs on the same data can be compared.

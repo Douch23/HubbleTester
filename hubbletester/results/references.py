@@ -1,30 +1,34 @@
-"""Список литературы для отчёта: берётся из REFERENCES.md, чтобы он хранился в одном месте.
+"""Список литературы для отчета: берется из REFERENCES.md (русский), REFERENCES.kk.md и REFERENCES.en.md.
 
-Разметка в REFERENCES.md простая: заголовки «# », абзацы, списки «- », таблицы, **жирный**, *курсив* и ссылки.
+Список статей во всех трех файлах один и тот же, различаются только пояснения.
+Разметка простая: заголовки «# », абзацы, списки «- », таблицы, **жирный**, *курсив* и ссылки.
 """
 import re
 from html import escape
 from pathlib import Path
 
-FILE = Path(__file__).resolve().parents[2] / "REFERENCES.md"
-SKIP = {"mcmc": "**PolyChord**", "polychord": "**MCMC в Cobaya**"}     # чем этот расчёт не пользовался
+from ..sampling.cobaya_run import DATASETS
+from ..texts import get_language
+
+FOLDER = Path(__file__).resolve().parents[2]
+SKIP = {"mcmc": "1502.01856", "polychord": "1304.4473"}     # статья о том, чем этот расчет не пользовался
 
 
 def sections():
     """{заголовок: текст}"""
-    parts = re.split(r"^# (.+)\n", FILE.read_text(encoding="utf-8"), flags=re.M)
+    name = {"ru": "REFERENCES.md"}.get(get_language(), f"REFERENCES.{get_language()}.md")
+    parts = re.split(r"^# (.+)\n", (FOLDER / name).read_text(encoding="utf-8"), flags=re.M)
     return dict(zip(parts[1::2], parts[2::2]))
 
 
 def used(datasets, sampler):
-    """Разделы, которые относятся к этому расчёту: [(заголовок, блоки)]."""
+    """Разделы, которые относятся к этому расчету: [(заголовок, блоки)]."""
     out = []
-    for title, body in sections().items():
-        if title.split(":")[0] in datasets:
-            out.append((title, blocks(body)))
-        elif title in ("Программы", "Критерии сравнения моделей"):
+    for title, body in list(sections().items())[1:]:        # первый раздел это вступление
+        name = title.split(":")[0]
+        if name in datasets or name not in DATASETS:        # остальные разделы: программы и критерии
             out.append((title, [block for block in blocks(body)
-                                if not (block[0] == "item" and block[2].startswith(SKIP[sampler]))]))
+                                if not (block[0] == "item" and SKIP[sampler] in block[2])]))
     return out
 
 
