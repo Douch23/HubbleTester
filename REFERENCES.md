@@ -103,3 +103,14 @@
 - **PolyChord**: W. Handley, M. Hobson, A. Lasenby, [arXiv:1502.01856](https://arxiv.org/abs/1502.01856) и
   [arXiv:1506.00171](https://arxiv.org/abs/1506.00171). Лицензия разрешает только некоммерческое использование
   (наука, обучение); его кода в этом репозитории нет.
+- **GetDist**, рисует треугольные графики: A. Lewis, JCAP 08 (2025) 025,
+  [arXiv:1910.13970](https://arxiv.org/abs/1910.13970).
+
+# Критерии сравнения моделей
+
+- **AIC**: H. Akaike, [IEEE Trans. Autom. Control 19, 716 (1974)](https://doi.org/10.1109/TAC.1974.1100705).
+- **BIC**: G. Schwarz, [Ann. Statist. 6, 461 (1978)](https://doi.org/10.1214/aos/1176344136).
+- **DIC**: D. J. Spiegelhalter et al., [J. R. Statist. Soc. B 64, 583 (2002)](https://doi.org/10.1111/1467-9868.00353).
+- **Шкала для BIC**: R. E. Kass, A. E. Raftery,
+  [J. Am. Stat. Assoc. 90, 773 (1995)](https://doi.org/10.1080/01621459.1995.10476572).
+- **Шкала для LogZ**: R. Trotta, Contemp. Phys. 49, 71 (2008), [arXiv:0803.4089](https://arxiv.org/abs/0803.4089).

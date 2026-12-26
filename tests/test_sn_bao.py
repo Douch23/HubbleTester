@@ -7,6 +7,7 @@ from scipy.constants import c
 from scipy.integrate import quad
 
 from hubbletester.formula import parse_hubble
+from hubbletester.results import criteria
 from hubbletester.sampling import FitError, RunSettings, cobaya_run, compare, run_cobaya
 
 LCDM = parse_hubble(r"H_0\sqrt{\Omega_m(1+z)^3 + 1 - \Omega_m}", ["H_0", r"\Omega_m"])
@@ -131,5 +132,6 @@ def test_bao_agree_with_paper(tmp_path):
     result = run_cobaya(LCDM, PRIORS, ["BAO"], tmp_path, RunSettings("polychord", live=50))
     assert result.interval("Omega_m") == pytest.approx((0.2975, 0.0086, 0.0086), abs=0.003)
     assert result.hubble_rdrag() == pytest.approx((10154, 73, 73), abs=25)
+    assert criteria(result).p_d == pytest.approx(2, abs=0.3)      # параметров 3, но определяются Omega_m и H_0·r_d
     table = compare({"первый": result, "второй": result}).splitlines()
     assert len(table) == 3 and "rdrag" in table[0]

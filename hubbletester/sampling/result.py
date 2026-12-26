@@ -14,6 +14,7 @@ class Fit:
     samples   значения параметров, по строке на точку цепочки (порядок столбцов как в names)
     weights   вес каждой строки
     best      параметры с наименьшим chi2
+    chi2      наименьший chi2, chi2_mean средний по цепочке (нужен для DIC)
     """
     formula: object
     priors: dict
@@ -22,6 +23,7 @@ class Fit:
     weights: np.ndarray
     best: dict
     chi2: float
+    chi2_mean: float
     n_data: int
     converged: bool
 
@@ -31,12 +33,7 @@ class Fit:
 
     def interval(self, name):
         """(медиана, ошибка вверх, ошибка вниз): 68% вероятности вокруг медианы."""
-        values = self.samples[:, self.names.index(name)]
-        order = np.argsort(values, kind="stable")
-        weights = self.weights[order]
-        position = (np.cumsum(weights) - weights / 2) / weights.sum()
-        low, middle, high = np.interp([0.15865, 0.5, 0.84135], position, values[order])
-        return middle, high - middle, middle - low
+        return weighted_interval(self.samples[:, self.names.index(name)], self.weights)
 
     def draw(self, count):
         """count точек цепочки, выбранных равномерно с учётом весов (для графиков)."""
@@ -66,6 +63,15 @@ class Fit:
             middle, up, down = self.interval(name)
             lines.append(f"{name:<12}{middle:>10.4g}{up:>9.3g}{down:>9.3g}{self.best[name]:>15.4g}")
         return "\n".join([*lines, *self.summary(), *("Внимание: " + w for w in self.warnings())])
+
+
+def weighted_interval(values, weights):
+    """(медиана, ошибка вверх, ошибка вниз) для значений с весами."""
+    order = np.argsort(values, kind="stable")
+    weights = weights[order]
+    position = (np.cumsum(weights) - weights / 2) / weights.sum()
+    low, middle, high = np.interp([0.15865, 0.5, 0.84135], position, values[order])
+    return middle, high - middle, middle - low
 
 
 def compare(results):

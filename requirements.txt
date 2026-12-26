@@ -2,10 +2,12 @@ numpy
 scipy
 emcee
 cobaya==3.6.2
+getdist
 mpi4py
 psutil
 setuptools
 sympy
 matplotlib
+reportlab
 jupyter
 pytest

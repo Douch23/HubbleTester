@@ -62,6 +62,16 @@ class HubbleTheory(Theory):
         return self.current_state["distance"][np.searchsorted(self.edges, z)] / (1 + z)
 
 
+def comoving_distance(formula, values, z):
+    """Сопутствующее расстояние в Мпк для готовой формулы: тот же интеграл, что и в расчёте (для графиков)."""
+    theory = HubbleTheory({"formula": formula.source, "parameters": list(formula.params.values())})
+    theory.must_provide(angular_diameter_distance={"z": z})
+    state = {}
+    if theory.calculate(state, **values) is False:
+        return np.full(len(z), np.nan)
+    return state["distance"][np.searchsorted(theory.edges, z)]
+
+
 class Chronometers(Likelihood):
     def initialize(self):
         self.data = ChronometerLikelihood(chronometers_33())
