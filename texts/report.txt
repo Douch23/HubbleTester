@@ -449,9 +449,9 @@ KZ: Бұл кімдердің еңбегімен алынды
 EN: The people behind these results
 
 [report.sources_help]
-RU: Публикуя результат, сошлитесь на авторов данных и программ, которые здесь использованы.
-KZ: Нәтижені жариялағанда осында қолданылған деректер мен бағдарламалардың авторларына сілтеме жасаңыз.
-EN: When you publish the result, please cite the authors of the data and software used here.
+RU: Публикуя результат, сошлитесь на авторов данных и программ, которые здесь использованы. В тексте статьи напишите: «Вычисления проведены на HubbleTester».
+KZ: Нәтижені жариялағанда осында қолданылған деректер мен бағдарламалардың авторларына сілтеме жасаңыз. Мақала мәтінінде былай жазыңыз: «Есептеулер HubbleTester бағдарламасында жүргізілді».
+EN: When you publish the result, please cite the authors of the data and software used here. In the text of the paper, please write: "The calculations were performed with HubbleTester".
 
 [report.about]
 RU: О программе

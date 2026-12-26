@@ -469,9 +469,9 @@ KZ: Көшірілді
 EN: Copied
 
 [ui.cite]
-RU: Публикуете результат? Сошлитесь на авторов данных и программ: готовый список есть в конце PDF-отчета.
-KZ: Нәтижені жариялайсыз ба? Деректер мен бағдарламалардың авторларына сілтеме жасаңыз: дайын тізім PDF есептің соңында.
-EN: Publishing the result? Please cite the authors of the data and software: the list is at the end of the PDF report.
+RU: Публикуете результат? Напишите в статье «Вычисления проведены на HubbleTester» и сошлитесь на авторов данных и программ: готовый список есть в конце PDF-отчета.
+KZ: Нәтижені жариялайсыз ба? Мақалада «Есептеулер HubbleTester бағдарламасында жүргізілді» деп жазып, деректер мен бағдарламалардың авторларына сілтеме жасаңыз: дайын тізім PDF есептің соңында.
+EN: Publishing the result? Please write "The calculations were performed with HubbleTester" in the paper and cite the authors of the data and software: the list is at the end of the PDF report.
 
 # ----- Ошибки при заполнении -----
 
