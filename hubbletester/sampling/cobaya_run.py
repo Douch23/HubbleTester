@@ -65,9 +65,17 @@ def count_cores():
     return max(1, min(available, psutil.cpu_count(logical=False) or available))
 
 
+# уровни точности для RunSettings.accurate: R-1 Гелмана-Рубина для MCMC, живых точек на параметр для PolyChord
+ACCURACY = {
+    "high": {"precision": 0.003, "live": 100},
+    "medium": {"precision": 0.01, "live": 50},
+    "low": {"precision": 0.03, "live": 25},
+}
+
+
 @dataclass(frozen=True)
 class RunSettings:
-    """Настройки расчета.
+    """Настройки расчета. Готовые уровни точности: RunSettings.accurate("medium", sampler="polychord").
 
     processes   сколько ядер занять; None: определить автоматически
     precision   mcmc: на каком R-1 остановиться (меньше: точнее и дольше)
@@ -85,6 +93,11 @@ class RunSettings:
         check_seed(self.seed, 2**32 - 1 if self.sampler == "mcmc" else 2**31 - 1)
         if self.processes is not None and not (isinstance(self.processes, int) and self.processes >= 1):
             raise FitError("processes")
+
+    @classmethod
+    def accurate(cls, level, **settings):
+        """level: "high", "medium" или "low" из ACCURACY; остальные настройки как обычно."""
+        return cls(**{**ACCURACY[level], **settings})
 
     def for_cobaya(self):
         # measure_speeds: иначе ход расчета зависел бы от того, насколько занят компьютер
@@ -130,6 +143,18 @@ class CobayaFit(Fit):
         return [*lines, say("summary.all_sources")]
 
 
+def check_ready(datasets, settings):
+    """Все ли установлено для такого расчета: данные, MPI, PolyChord."""
+    absent = [name for name in datasets
+              if DATASETS[name].folder and not (PACKAGES_PATH / "data" / DATASETS[name].folder).is_dir()]
+    if absent:
+        raise FitError("no_data", ", ".join(absent), command(INSTALL))
+    if (settings.processes or count_cores()) > 1 and not shutil.which("mpirun"):
+        raise FitError("no_mpi", command(PACKAGES))
+    if settings.sampler == "polychord" and not (PACKAGES_PATH / "code" / "PolyChordLite").is_dir():
+        raise FitError("no_polychord", command(INSTALL))
+
+
 def run_cobaya(formula, priors, datasets, folder, settings=RunSettings(), overwrite=False, nuisance=None):
     """Считает апостериорное распределение: по одному набору данных или по нескольким вместе.
 
@@ -149,15 +174,8 @@ def run_cobaya(formula, priors, datasets, folder, settings=RunSettings(), overwr
              for dataset in datasets for name, (_, default) in DATASETS[dataset].nuisance.items()}
     priors = check_priors(formula, priors, extra)
     latex = {**formula.params, **{name: known[name][0] for name in extra}}
-    absent = [name for name in datasets
-              if DATASETS[name].folder and not (PACKAGES_PATH / "data" / DATASETS[name].folder).is_dir()]
-    if absent:
-        raise FitError("no_data", ", ".join(absent), command(INSTALL))
+    check_ready(datasets, settings)
     processes = settings.processes or count_cores()
-    if processes > 1 and not shutil.which("mpirun"):
-        raise FitError("no_mpi", command(PACKAGES))
-    if settings.sampler == "polychord" and not (PACKAGES_PATH / "code" / "PolyChordLite").is_dir():
-        raise FitError("no_polychord", command(INSTALL))
     folder = Path(folder).resolve()
     if (folder / "run.yaml").exists() and not overwrite:
         raise FitError("exists", folder)

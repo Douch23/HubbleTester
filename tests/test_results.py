@@ -15,7 +15,7 @@ from hubbletester.results import criteria, differences, kinematics, make_report,
 from hubbletester.results.criteria import Difference
 from hubbletester.results.kinematics import quantities, transition_redshift
 from hubbletester.results.plots import binned
-from hubbletester.results.report import _formula_picture
+from hubbletester.results.report import formula_picture
 from hubbletester.results.text import latex_number, plain_number
 from hubbletester.sampling import CobayaFit, Fit, RunSettings, cobaya_run, is_lcdm, run_cobaya, run_lcdm
 from hubbletester.sampling.components import comoving_distance
@@ -124,8 +124,8 @@ def test_numbers():
 
 @pytest.mark.parametrize("latex", [r"H_0 \operatorname{arsinh}(1+z)", r"H_0 \mathrm{W}_{-1}(-\frac{0.1}{1+z})",
                                    r"H_0 \sqrt[3]{\left|1 + z\right|} \log_{10}(3+z)"])
-def test_formula_picture(latex):
-    assert len(_formula_picture(parse_hubble(latex, ["H_0"])).getvalue()) > 1000
+def testformula_picture(latex):
+    assert len(formula_picture(parse_hubble(latex, ["H_0"])).getvalue()) > 1000
 
 
 # --- графики и отчет ------------------------------------------------------------

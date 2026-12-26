@@ -7,13 +7,14 @@ fits и reference это словари {подпись: результат run_
 """
 import io
 import itertools
+from dataclasses import dataclass
 from datetime import datetime
 from html import escape
 from importlib.metadata import version
 from pathlib import Path
 
-import matplotlib.pyplot as plt
 from matplotlib import get_data_path
+from matplotlib.figure import Figure
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_JUSTIFY
 from reportlab.lib.pagesizes import A4
@@ -24,11 +25,10 @@ from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import Image, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from ..texts import get_language, markup, say, using
-from . import plots, references
-from .criteria import criteria, differences
+from . import plots, references, tables
 from .figures import save_figures
-from .kinematics import Z_MAX
-from .text import latex_name, plain_number
+from .tables import minus, rich
+from .text import latex_name
 
 WIDTH = A4[0] - 4 * cm
 LOGO = Path(__file__).resolve().parents[2] / "assets" / "h0-icon.ico"
@@ -36,11 +36,24 @@ PDF_LANGUAGE = {"RU": "ru", "KZ": "kk", "EN": "en"}      # в PDF нужны к�
 LINE = colors.HexColor("#BBBBBB")
 
 
+@dataclass(frozen=True)
+class Report:
+    """Готовый отчет: папка с файлами, рисунки с подписями и кривые q, j, ω_eff (их показывает интерфейс)."""
+    folder: Path
+    pictures: list
+    curves: dict
+
+
 def make_report(fits, folder="reports", reference=None, language=None):
     """Сохраняет отчет, графики и подписи. Возвращает папку, в которую они легли.
 
     language    "RU", "KZ" или "EN"; None: язык, выбранный в set_language
     """
+    return build_report(fits, folder, reference, language).folder
+
+
+def build_report(fits, folder="reports", reference=None, language=None):
+    """То же, что make_report, но возвращает Report."""
     with using(language):
         if not fits:
             raise ValueError(say("notebook.no_fits"))
@@ -49,7 +62,7 @@ def make_report(fits, folder="reports", reference=None, language=None):
         folder = _new_folder(Path(folder).expanduser().resolve())
         pictures = save_figures(fits, reference, curves, folder)
         _Pdf(fits, reference, curves, pictures).save(folder / "report.pdf")
-    return folder
+    return Report(folder, pictures, curves)
 
 
 def _new_folder(parent):
@@ -64,18 +77,17 @@ def _new_folder(parent):
             pass
 
 
-def _formula_picture(formula):
-    """Формула картинкой; None, если matplotlib не умеет ее рисовать."""
+def formula_picture(formula, kind="png"):
+    """Формула картинкой (png или svg); None, если matplotlib не умеет ее рисовать."""
     picture = io.BytesIO()
-    figure = plt.figure(figsize=(0.1, 0.1))
+    figure = Figure(figsize=(0.1, 0.1))
     try:
         latex = formula.readback.replace(r"\operatorname", r"\mathrm")
         figure.text(0, 0, f"$H(z) = {latex}$", fontsize=13)
-        figure.savefig(picture, format="png", dpi=300, bbox_inches="tight", pad_inches=0.03)
+        figure.savefig(picture, format=kind, dpi=300, bbox_inches="tight", pad_inches=0.03,
+                       transparent=True)
     except ValueError:
         return None
-    finally:
-        plt.close(figure)
     return picture
 
 
@@ -172,70 +184,40 @@ class _Pdf:
                              style=[("VALIGN", (0, 0), (-1, -1), "MIDDLE"), ("LEFTPADDING", (0, 0), (-1, -1), 6)]),
                        Spacer(1, 6)]
         self.text("report.formula", "subhead")
-        if formula := _formula_picture(self.first.formula):
+        if formula := formula_picture(self.first.formula):
             self.story += [self.image(formula), Spacer(1, 8)]
         else:
             self.add(escape(self.first.formula.source))
-        warnings = [f"{label}: {warning}" for label, fit in self.fits.items()
-                    for warning in fit.warnings({name: f"${latex_name(fit, name)}$" for name in fit.names})]
-        if warnings:
+        if warnings := tables.warnings(self.fits):
             self.text("report.attention", "subhead")
             for warning in warnings:
-                self.add(markup(warning), "item", bulletText="•")
+                self.add(warning, "item", bulletText="•")
 
     def parameters(self):
         self.text("report.parameters", "head")
-        fits = self.fits.values()
-        latex = {name: latex_name(fit, name) for fit in fits for name in fit.names}
-        rows = [[rich("common.parameter"), *map(escape, self.fits)]]
-        for name, symbol in latex.items():
-            rows.append([markup(f"${symbol}$"),
-                         *(plain_number(fit.interval(name)) if name in fit.names else "" for fit in fits)])
-        if any("rdrag" in fit.names for fit in fits):
-            rows.append([rich("report.hubble_rdrag"),
-                         *(plain_number(fit.hubble_rdrag()) if "rdrag" in fit.names else "" for fit in fits)])
-        self.table(rows, [1.1, *[1.3] * len(fits)])
+        self.table(tables.parameters(self.fits), [1.1, *[1.3] * len(self.fits)])
         self.text("common.median_note")
         if "BAO" in self.fits and set(self.fits["BAO"].chi2_parts) == {"BAO"}:
             self.text("report.bao_only")
 
     def expansion(self):
         self.text("report.expansion", "head")
-        rows = [[rich("common.data"), rich("report.transition"), "q(0)", "j(0)", "ω<sub>eff</sub>(0)"]]
-        rows += [[escape(label), plain_number(item.transition()), *(plain_number(item.now(name)) for name in "qjw")]
-                 for label, item in self.curves.items()]
-        self.table(rows, [1.1, 1.3, 1.4, 1.2, 1.4])
+        self.table(tables.expansion(self.curves), [1.1, 1.3, 1.4, 1.2, 1.4])
         self.text("report.transition_help")
         self.text("common.median_note")
-        for label, item in self.curves.items():
-            if item.transition_share < 0.99:
-                self.text("report.transition_share" if item.transition() else "report.transition_none", "item",
-                          label=label, zmax=f"{Z_MAX:g}", share=f"{100 * item.transition_share:.0f}")
+        for note in tables.expansion_notes(self.curves):
+            self.add(note, "item", bulletText="•")
         self.text("report.definitions")
         self.images("kinematics")
 
     def comparison(self):
         self.text("report.criteria", "head")
-        rows = [[rich("common.data"), rich("report.model_column"), "χ²<sub>min</sub>", "χ²/(N−k)", "k", "N", "AIC", "BIC",
-                 "DIC", "LogZ"]]
-        for label, fit in self.fits.items():
-            for name, item in ((rich("common.model"), fit), ("ΛCDM", self.reference.get(label))):
-                if item:
-                    c = criteria(item)
-                    log_z = "" if c.log_z is None else f"{_minus(c.log_z)} ± {c.log_z_error:.2f}"
-                    rows.append([escape(label), name, *(f"{x:.2f}" for x in (c.chi2, c.chi2_per_dof)), str(c.k),
-                                 str(c.n), *(f"{x:.2f}" for x in (c.aic, c.bic, c.dic)), log_z])
-        self.table(rows, [1.7, 1.25, 1.2, 1.15, 0.45, 0.8, 1.2, 1.2, 1.2, 1.9])
+        self.table(tables.criteria_values(self.fits, self.reference),
+                   [1.7, 1.25, 1.2, 1.15, 0.45, 0.8, 1.2, 1.2, 1.2, 1.9])
         self.text("report.criteria_help")
         if self.reference:
             self.text("report.comparison", "subhead")
-            rows = [[rich(f"report.{name}") for name in ("criterion", "difference", "meaning")]]
-            rows[0].insert(0, rich("common.data"))
-            for label, lcdm in self.reference.items():
-                for item in differences(self.fits[label], lcdm):
-                    error = f" ± {item.error:.2f}" if item.error is not None else ""
-                    rows.append([escape(label), item.name, _minus(item.value) + error, escape(item.verdict())])
-            self.table(rows, [1.2, 0.9, 1.3, 2.8])
+            self.table(tables.comparison(self.fits, self.reference), [1.2, 0.9, 1.3, 2.8])
             self.text("report.scales")
             self.text("report.not_a_proof", "item")
             if any(fit.log_z is not None for fit in self.reference.values()):
@@ -249,7 +231,7 @@ class _Pdf:
         for title, fits in (("report.prior", self.fits), ("report.prior_lcdm", self.reference)):
             priors = {name: (latex_name(fit, name), low, high) for fit in fits.values()
                       for name, (low, high) in fit.priors.items()}
-            rows += [[rich(title, name=f"${latex}$"), rich("report.flat", low=_minus(low, "g"), high=_minus(high, "g"))]
+            rows += [[rich(title, name=f"${latex}$"), rich("report.flat", low=minus(low, "g"), high=minus(high, "g"))]
                      for latex, low, high in priors.values()]
         accuracy = (f"R−1 &lt; {settings.precision:g}" if settings.sampler == "mcmc"
                     else rich("report.live", live=settings.live))
@@ -271,11 +253,3 @@ class _Pdf:
                 else:
                     self.add(content, kind, **({"bulletText": "•"} if kind == "item" else {}))
 
-
-def rich(name, /, **values):
-    """Текст из texts/report.txt в разметке reportlab."""
-    return markup(say(name, **values))
-
-
-def _minus(value, form=".2f"):
-    return f"{value:{form}}".replace("-", "−")

@@ -48,7 +48,7 @@ def test_every_used_text_exists():
                      [*(ROOT / "hubbletester").rglob("*.py"), ROOT / "hubbletester.ipynb"])
     names = set(re.findall(r"""["']((?:%s)\.[a-z_A-Z.]+)["']""" % "|".join({n.split(".")[0] for n in TEXTS}),
                            code.replace("\\", "")))
-    names -= {"report.pdf", "report.txt"}
+    names -= {"report.pdf", "report.txt", "ui.error"}
     assert names <= TEXTS.keys()
     # ошибки: класс задает раздел, код стоит в raise
     for section, error in (("formula", "FormulaError"), ("fit", "FitError"), ("data", "DataError")):
