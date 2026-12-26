@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HubbleTester</title>
+<link rel="icon" href="/logo.ico">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<!-- data-text: имя текста в texts/interface.txt без "ui." -->
+<header>
+  <div class="column">
+    <img src="/logo.ico" alt="" width="56" height="56">
+    <div class="brand">
+      <h1>HubbleTester</h1>
+      <p data-text="subtitle"></p>
+    </div>
+    <div id="languages" role="group" data-label="language"></div>
+  </div>
+</header>
+
+<main class="column">
+<form id="form" novalidate autocomplete="off">
+  <section>
+    <h2 data-text="formula"></h2>
+    <p class="help" data-text="formula_help"></p>
+    <div class="examples"><span data-text="examples"></span> <span id="examples"></span></div>
+    <textarea id="formula" data-field="formula" data-label="formula" rows="2" spellcheck="false"></textarea>
+    <div id="readback" aria-live="polite"></div>
+    <details>
+      <summary data-text="how_to_write"></summary>
+      <table class="guide">
+        <tr><td><code>\frac{a}{b}</code></td><td data-text="write_fraction"></td></tr>
+        <tr><td><code>\sqrt{x}</code></td><td data-text="write_root"></td></tr>
+        <tr><td><code>(1+z)^{3}</code></td><td data-text="write_power"></td></tr>
+        <tr><td><code>H_0</code>, <code>\Omega_m</code>, <code>\Omega_{m0}</code></td><td data-text="write_index"></td></tr>
+        <tr><td><code>a \cdot b</code>, <code>2 z</code></td><td data-text="write_product"></td></tr>
+        <tr><td><code>\exp(x)</code>, <code>\ln(x)</code>, <code>\sin(x)</code>, <code>\tanh(x)</code></td><td data-text="write_functions"></td></tr>
+        <tr><td><code>\mathrm{W}(x)</code>, <code>W_{-1}(x)</code></td><td data-text="write_lambert"></td></tr>
+      </table>
+    </details>
+  </section>
+
+  <section>
+    <h2 data-text="parameters"></h2>
+    <p class="help" data-text="parameters_help"></p>
+    <div data-field="parameters">
+      <div class="parameter titles" aria-hidden="true">
+        <span data-text="name"></span><span data-text="from"></span><span data-text="to"></span>
+      </div>
+      <div id="parameters"></div>
+      <button type="button" class="plain" id="add" data-text="add_parameter"></button>
+    </div>
+  </section>
+
+  <section>
+    <h2 data-text="data"></h2>
+    <div class="cards" data-field="datasets">
+      <label class="card"><input type="checkbox" name="datasets" value="CC"><b data-text="data_CC"></b><small data-text="data_CC_help"></small></label>
+      <label class="card"><input type="checkbox" name="datasets" value="SN"><b data-text="data_SN"></b><small data-text="data_SN_help"></small></label>
+      <label class="card"><input type="checkbox" name="datasets" value="BAO"><b data-text="data_BAO"></b><small data-text="data_BAO_help"></small></label>
+    </div>
+    <label class="check"><input type="checkbox" id="separate"><span data-text="separate"></span></label>
+    <label class="check"><input type="checkbox" id="joint"><span data-text="joint"></span></label>
+    <label class="check"><input type="checkbox" id="lcdm"><span><span data-text="lcdm"></span><small id="lcdm_help"></small></span></label>
+  </section>
+
+  <section>
+    <h2 data-text="method"></h2>
+    <h3 data-text="method_name"></h3>
+    <div class="cards two" role="radiogroup" data-label="method_name">
+      <label class="card"><input type="radio" name="sampler" value="mcmc"><b>MCMC</b><small data-text="mcmc_help"></small></label>
+      <label class="card"><input type="radio" name="sampler" value="polychord"><b>PolyChord</b><small data-text="polychord_help"></small></label>
+    </div>
+    <h3 data-text="accuracy"></h3>
+    <div class="cards" id="accuracy" role="radiogroup" data-label="accuracy">
+      <label class="card"><input type="radio" name="accuracy" value="high"><b data-text="high"></b><small data-text="high_help"></small><small class="level"></small></label>
+      <label class="card"><input type="radio" name="accuracy" value="medium"><b data-text="medium"></b><small data-text="medium_help"></small><small class="level"></small></label>
+      <label class="card"><input type="radio" name="accuracy" value="low"><b data-text="low"></b><small data-text="low_help"></small><small class="level"></small></label>
+    </div>
+    <details id="more">
+      <summary data-text="more"></summary>
+      <p class="help" data-text="more_help"></p>
+      <div class="setting" data-field="seed">
+        <label for="seed" data-text="seed"></label><input id="seed" inputmode="numeric">
+        <small data-text="seed_help"></small>
+      </div>
+      <div class="setting" data-field="processes">
+        <label for="processes" data-text="cores"></label><input id="processes" inputmode="numeric">
+        <small id="cores_help"></small>
+      </div>
+      <div class="setting">
+        <span data-text="Mb"></span>
+        <span class="range"><input id="Mb_low" data-field="nuisance:Mb:low" data-label="from"><input id="Mb_high" data-field="nuisance:Mb:high" data-label="to"></span>
+      </div>
+      <div class="setting">
+        <span data-text="rdrag"></span>
+        <span class="range"><input id="rdrag_low" data-field="nuisance:rdrag:low" data-label="from"><input id="rdrag_high" data-field="nuisance:rdrag:high" data-label="to"></span>
+      </div>
+    </details>
+  </section>
+
+  <section>
+    <h2 data-text="save"></h2>
+    <p class="help" data-text="save_help"></p>
+    <input id="folder" data-field="folder" data-label="save" spellcheck="false">
+  </section>
+
+  <div id="problems" class="alert" role="alert" hidden></div>
+  <button type="submit" id="start"></button>
+</form>
+
+<section id="progress" hidden>
+  <h2 data-text="progress"></h2>
+  <p class="help" id="progress_help" data-text="progress_help"></p>
+  <ol id="steps"></ol>
+  <div id="failure" class="alert" role="alert" hidden></div>
+  <button type="button" class="plain danger" id="stop"></button>
+  <div id="quick"></div>
+</section>
+
+<section id="results" hidden>
+  <h2 data-text="results"></h2>
+  <div id="other_language" class="notice" hidden>
+    <p data-text="other_language"></p>
+    <button type="button" class="blue" id="translate" data-text="translate"></button>
+  </div>
+  <p class="actions">
+    <a class="blue" id="open_report" target="_blank" data-text="open_report"></a>
+    <button type="button" class="blue" id="open_folder" data-text="open_folder"></button>
+  </p>
+  <p class="help"><span data-text="saved"></span> <code id="saved_folder"></code></p>
+  <div id="contents"></div>
+  <p class="notice" data-text="cite"></p>
+</section>
+</main>
+<div id="connection" class="alert" role="alert" data-text="connection_lost" hidden></div>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,521 @@
+# Тексты страницы HubbleTester в браузере.
+#
+# Как править:
+#   меняйте только текст после RU:, KZ: и EN:. Названия в квадратных скобках не трогайте.
+#   {number}, {0} и подобное: сюда программа сама подставит число или название. Их можно переставлять,
+#   но не удалять и не переводить.
+#   $...$ это формула, например $H_0$. Внутри знаков доллара ничего менять не нужно.
+# Проверить файл после правки: python -m hubbletester.texts
+# Чтобы увидеть правки, закройте программу и запустите ее снова.
+
+# ----- Верх страницы -----
+
+[ui.subtitle]
+RU: Проверьте свою модель расширения Вселенной на данных наблюдений
+KZ: Ғаламның ұлғаю моделін бақылау деректерімен тексеріңіз
+EN: Test your model of the expanding Universe against observations
+
+[ui.language]
+RU: Язык
+KZ: Тіл
+EN: Language
+
+# ----- 1. Формула -----
+
+[ui.formula]
+RU: Формула H(z)
+KZ: H(z) формуласы
+EN: The H(z) formula
+
+[ui.formula_help]
+RU: Напишите формулу в LaTeX. Ниже сразу появится то, как ее поняла программа.
+KZ: Формуланы LaTeX түрінде жазыңыз. Бағдарлама оны қалай түсінгені бірден төменде көрінеді.
+EN: Write the formula in LaTeX. What the program understood appears right below.
+
+[ui.examples]
+RU: Готовые примеры:
+KZ: Дайын мысалдар:
+EN: Ready examples:
+
+[ui.readback]
+RU: Программа поняла формулу так:
+KZ: Бағдарлама формуланы былай түсінді:
+EN: The program reads the formula as:
+
+[ui.at_zero]
+RU: Проверка: если взять середины всех границ, то сегодня H(0) = {value} км/с/Мпк.
+KZ: Тексеру: барлық шектердің ортасын алсақ, бүгінгі мән H(0) = {value} км/с/Мпк.
+EN: Check: with all parameters in the middle of their ranges, today H(0) = {value} km/s/Mpc.
+
+[ui.middle_problem]
+RU: Если взять середины всех границ: {0}
+KZ: Барлық шектердің ортасын алсақ: {0}
+EN: With all parameters in the middle of their ranges: {0}
+
+[ui.add_symbol]
+RU: Добавить {name} в параметры
+KZ: {name} символын параметрлерге қосу
+EN: Add {name} to the parameters
+
+[ui.how_to_write]
+RU: Как писать формулу
+KZ: Формуланы қалай жазу керек
+EN: How to write a formula
+
+[ui.write_fraction]
+RU: дробь
+KZ: бөлшек
+EN: fraction
+
+[ui.write_root]
+RU: корень
+KZ: түбір
+EN: square root
+
+[ui.write_power]
+RU: степень
+KZ: дәреже
+EN: power
+
+[ui.write_index]
+RU: буква с индексом
+KZ: индексі бар әріп
+EN: letter with a subscript
+
+[ui.write_product]
+RU: умножение
+KZ: көбейту
+EN: multiplication
+
+[ui.write_functions]
+RU: функции, аргумент всегда в скобках
+KZ: функциялар, аргументі әрқашан жақшада
+EN: functions, the argument is always in brackets
+
+[ui.write_lambert]
+RU: функция Ламберта
+KZ: Ламберт функциясы
+EN: Lambert function
+
+# ----- 2. Параметры -----
+
+[ui.parameters]
+RU: Параметры и их границы
+KZ: Параметрлер және олардың шектері
+EN: Parameters and their ranges
+
+[ui.parameters_help]
+RU: Перечислите все буквы формулы, кроме z. Для каждой укажите, от какого и до какого значения ее искать (приор).
+KZ: Формуладағы z-тен басқа барлық әріптерді тізіп шығыңыз. Әрқайсысын қай мәннен қай мәнге дейін іздеу керегін көрсетіңіз (приор).
+EN: List every letter of the formula except z. For each one, give the range of values to search (the prior).
+
+[ui.name]
+RU: Параметр (LaTeX)
+KZ: Параметр (LaTeX)
+EN: Parameter (LaTeX)
+
+[ui.from]
+RU: От
+KZ: Бастап
+EN: From
+
+[ui.to]
+RU: До
+KZ: Дейін
+EN: To
+
+[ui.add_parameter]
+RU: Добавить параметр
+KZ: Параметр қосу
+EN: Add a parameter
+
+[ui.remove]
+RU: Удалить параметр
+KZ: Параметрді жою
+EN: Remove the parameter
+
+# ----- 3. Данные -----
+
+[ui.data]
+RU: Данные наблюдений
+KZ: Бақылау деректері
+EN: Observational data
+
+[ui.data_CC]
+RU: Космические хронометры
+KZ: Ғарыштық хронометрлер
+EN: Cosmic chronometers
+
+[ui.data_CC_help]
+RU: 33 измерения H(z)
+KZ: H(z) шамасының 33 өлшемі
+EN: 33 measurements of H(z)
+
+[ui.data_SN]
+RU: Сверхновые Pantheon+SH0ES
+KZ: Pantheon+SH0ES аса жаңа жұлдыздары
+EN: Pantheon+SH0ES supernovae
+
+[ui.data_SN_help]
+RU: 1657 измерений яркости
+KZ: жарқыраудың 1657 өлшемі
+EN: 1657 brightness measurements
+
+[ui.data_BAO]
+RU: BAO из DESI DR2
+KZ: DESI DR2 жинағындағы BAO
+EN: BAO from DESI DR2
+
+[ui.data_BAO_help]
+RU: 13 измерений расстояний
+KZ: қашықтықтың 13 өлшемі
+EN: 13 distance measurements
+
+[ui.separate]
+RU: Посчитать каждый набор отдельно
+KZ: Әр жинақты жеке есептеу
+EN: Compute each data set separately
+
+[ui.joint]
+RU: Посчитать выбранные наборы вместе
+KZ: Таңдалған жинақтарды бірге есептеу
+EN: Compute the selected data sets together
+
+[ui.lcdm]
+RU: Сравнить с ΛCDM
+KZ: ΛCDM моделімен салыстыру
+EN: Compare with ΛCDM
+
+[ui.lcdm_help]
+RU: Программа посчитает на тех же данных еще и стандартную модель. Это примерно вдвое дольше.
+KZ: Бағдарлама сол деректермен стандартты модельді де есептейді. Бұл шамамен екі есе ұзағырақ.
+EN: The program also computes the standard model on the same data. This takes about twice as long.
+
+[ui.is_lcdm]
+RU: Ваша формула и есть ΛCDM, поэтому сравнения не будет.
+KZ: Сіздің формулаңыз ΛCDM моделінің өзі, сондықтан салыстыру болмайды.
+EN: Your formula is ΛCDM itself, so there will be no comparison.
+
+# ----- 4. Расчет -----
+
+[ui.method]
+RU: Метод и точность
+KZ: Әдіс және дәлдік
+EN: Method and accuracy
+
+[ui.method_name]
+RU: Метод
+KZ: Әдіс
+EN: Method
+
+[ui.mcmc_help]
+RU: Находит параметры и их ошибки
+KZ: Параметрлерді және олардың қателіктерін табады
+EN: Finds the parameters and their errors
+
+[ui.polychord_help]
+RU: Находит еще и LogZ, чтобы сравнивать модели. Обычно дольше
+KZ: Модельдерді салыстыру үшін LogZ мәнін де табады. Әдетте ұзағырақ
+EN: Also finds LogZ for comparing models. Usually slower
+
+[ui.accuracy]
+RU: Точность
+KZ: Дәлдік
+EN: Accuracy
+
+[ui.high]
+RU: Высокая
+KZ: Жоғары
+EN: High
+
+[ui.high_help]
+RU: Для публикаций
+KZ: Жарияланымдар үшін
+EN: For publications
+
+[ui.medium]
+RU: Средняя
+KZ: Орташа
+EN: Medium
+
+[ui.medium_help]
+RU: Для обычной работы
+KZ: Күнделікті жұмыс үшін
+EN: For everyday work
+
+[ui.low]
+RU: Низкая
+KZ: Төмен
+EN: Low
+
+[ui.low_help]
+RU: Чтобы быстро попробовать
+KZ: Тез байқап көру үшін
+EN: For a quick try
+
+[ui.gelman_rubin]
+RU: Гелман-Рубин: R−1 < {value}
+KZ: Гелман-Рубин: R−1 < {value}
+EN: Gelman-Rubin: R−1 < {value}
+
+[ui.live_points]
+RU: живых точек на параметр: {value}
+KZ: бір параметрге тірі нүктелер: {value}
+EN: live points per parameter: {value}
+
+# ----- Дополнительные настройки -----
+
+[ui.more]
+RU: Дополнительные настройки
+KZ: Қосымша баптаулар
+EN: More settings
+
+[ui.more_help]
+RU: Если не уверены, оставьте все как есть.
+KZ: Сенімді болмасаңыз, бәрін сол күйінде қалдырыңыз.
+EN: If you are not sure, leave everything as it is.
+
+[ui.seed]
+RU: Seed (начальное число)
+KZ: Seed (бастапқы сан)
+EN: Seed (starting number)
+
+[ui.seed_help]
+RU: Одно и то же число помогает повторить расчет.
+KZ: Бір санды қолдану есептеуді қайталауға көмектеседі.
+EN: Using the same number helps to repeat the run.
+
+[ui.cores]
+RU: Сколько ядер процессора занять
+KZ: Процессордың неше ядросын қолдану керек
+EN: Processor cores to use
+
+[ui.cores_help]
+RU: На этом компьютере ядер: {count}. На одном ядре расчет дольше, зато повторяется до последней цифры.
+KZ: Бұл компьютердегі ядролар: {count}. Бір ядрода есептеу ұзағырақ, бірақ соңғы цифрына дейін қайталанады.
+EN: Cores on this computer: {count}. One core is slower, but the result repeats to the last digit.
+
+[ui.Mb]
+RU: Границы $M_B$, абсолютная звездная величина сверхновых
+KZ: $M_B$ шектері, аса жаңа жұлдыздардың абсолют жұлдыздық шамасы
+EN: Range of $M_B$, the absolute magnitude of supernovae
+
+[ui.rdrag]
+RU: Границы $r_d$, звуковой горизонт в Мпк (для BAO)
+KZ: $r_d$ шектері, Мпк өлшеміндегі дыбыс горизонты (BAO үшін)
+EN: Range of $r_d$, the sound horizon in Mpc (for BAO)
+
+# ----- 5. Куда сохранить -----
+
+[ui.save]
+RU: Куда сохранить отчет
+KZ: Есепті қайда сақтау керек
+EN: Where to save the report
+
+[ui.save_help]
+RU: Для каждого расчета здесь появится новая папка: PDF-отчет, графики в высоком разрешении и готовые подписи к ним.
+KZ: Әр есептеу үшін мұнда жаңа папка пайда болады: PDF есеп, жоғары сапалы графиктер және олардың дайын жазулары.
+EN: Every run creates a new folder here with the PDF report, high-resolution plots and ready captions.
+
+# ----- Запуск -----
+
+[ui.start]
+RU: ЗАПУСТИТЬ
+KZ: ІСКЕ ҚОСУ
+EN: RUN
+
+[ui.running]
+RU: ИДЕТ РАСЧЕТ
+KZ: ЕСЕПТЕУ ЖҮРІП ЖАТЫР
+EN: RUNNING
+
+[ui.fix]
+RU: Расчет не запущен. Исправьте, пожалуйста:
+KZ: Есептеу іске қосылмады. Мыналарды түзетіңіз:
+EN: The run has not started. Please correct:
+
+[ui.stop]
+RU: Остановить
+KZ: Тоқтату
+EN: Stop
+
+[ui.stop_sure]
+RU: Нажмите еще раз, чтобы остановить
+KZ: Тоқтату үшін тағы бір рет басыңыз
+EN: Press again to stop
+
+[ui.progress]
+RU: Ход расчета
+KZ: Есептеу барысы
+EN: Progress
+
+[ui.progress_help]
+RU: Эту вкладку можно закрыть и открыть снова, расчет не прервется. Окно терминала закрывать нельзя.
+KZ: Бұл қойындыны жауып, қайта ашуға болады, есептеу үзілмейді. Терминал терезесін жабуға болмайды.
+EN: You can close this tab and open it again, the run will go on. Do not close the terminal window.
+
+[ui.step_quick]
+RU: Быстрая проба по хронометрам
+KZ: Хронометрлер бойынша жылдам сынақ
+EN: Quick try with chronometers
+
+[ui.step_model]
+RU: {label}: ваша модель
+KZ: {label}: сіздің модель
+EN: {label}: your model
+
+[ui.step_lcdm]
+RU: {label}: ΛCDM
+KZ: {label}: ΛCDM
+EN: {label}: ΛCDM
+
+[ui.step_report]
+RU: Графики и PDF-отчет
+KZ: Графиктер және PDF есеп
+EN: Plots and the PDF report
+
+[ui.convergence]
+RU: сходимость R−1 = {value}, нужно меньше {target}
+KZ: жинақталу R−1 = {value}, {target} мәнінен аз болуы керек
+EN: convergence R−1 = {value}, it should fall below {target}
+
+[ui.quick_result]
+RU: Предварительный результат, только по хронометрам
+KZ: Алдын ала нәтиже, тек хронометрлер бойынша
+EN: Preliminary result, chronometers only
+
+[ui.stopped]
+RU: Расчет остановлен.
+KZ: Есептеу тоқтатылды.
+EN: The run was stopped.
+
+[ui.failed]
+RU: Расчет не получился
+KZ: Есептеу сәтсіз аяқталды
+EN: The run failed
+
+[ui.connection_lost]
+RU: Программа не отвечает. Проверьте, открыто ли окно терминала, и запустите ее снова.
+KZ: Бағдарлама жауап бермейді. Терминал терезесі ашық па, тексеріп, бағдарламаны қайта іске қосыңыз.
+EN: The program does not respond. Check that the terminal window is open and start the program again.
+
+[ui.seconds]
+RU: {seconds} с
+KZ: {seconds} с
+EN: {seconds} s
+
+[ui.minutes]
+RU: {minutes} мин {seconds} с
+KZ: {minutes} мин {seconds} с
+EN: {minutes} min {seconds} s
+
+# ----- Результаты -----
+
+[ui.results]
+RU: Результаты
+KZ: Нәтижелер
+EN: Results
+
+[ui.open_report]
+RU: Открыть PDF-отчет
+KZ: PDF есепті ашу
+EN: Open the PDF report
+
+[ui.open_folder]
+RU: Открыть папку с графиками
+KZ: Графиктер папкасын ашу
+EN: Open the folder with the plots
+
+[ui.saved]
+RU: Все сохранено в папке:
+KZ: Барлығы мына папкада сақталды:
+EN: Everything is saved in the folder:
+
+[ui.other_language]
+RU: Результаты ниже на другом языке. Можно сделать такой же отчет на русском, считать заново не придется.
+KZ: Төмендегі нәтижелер басқа тілде. Дәл осындай есепті қазақ тілінде жасауға болады, қайта есептеудің қажеті жоқ.
+EN: The results below are in another language. The same report can be made in English without a new run.
+
+[ui.translate]
+RU: Сделать отчет на русском
+KZ: Есепті қазақ тілінде жасау
+EN: Make the report in English
+
+[ui.copy_caption]
+RU: Скопировать подпись
+KZ: Жазуды көшіру
+EN: Copy the caption
+
+[ui.copied]
+RU: Скопировано
+KZ: Көшірілді
+EN: Copied
+
+[ui.cite]
+RU: Публикуете результат? Сошлитесь на авторов данных и программ: готовый список есть в конце PDF-отчета.
+KZ: Нәтижені жариялайсыз ба? Деректер мен бағдарламалардың авторларына сілтеме жасаңыз: дайын тізім PDF есептің соңында.
+EN: Publishing the result? Please cite the authors of the data and software: the list is at the end of the PDF report.
+
+# ----- Ошибки при заполнении -----
+
+[ui.error.number]
+RU: Здесь нужно число, а написано «{0}».
+KZ: Мұнда сан керек, ал «{0}» деп жазылған.
+EN: A number is needed here, not '{0}'.
+
+[ui.error.empty]
+RU: Заполните это поле.
+KZ: Бұл өрісті толтырыңыз.
+EN: Please fill in this field.
+
+[ui.error.no_parameters]
+RU: Добавьте хотя бы один параметр.
+KZ: Кемінде бір параметр қосыңыз.
+EN: Add at least one parameter.
+
+[ui.error.low_high]
+RU: Число «от» должно быть меньше числа «до».
+KZ: «Бастап» саны «дейін» санынан кіші болуы керек.
+EN: 'From' must be smaller than 'to'.
+
+[ui.error.name_taken]
+RU: Имя {0} уже занято самой программой, назовите параметр иначе.
+KZ: {0} атауын бағдарламаның өзі қолданады, параметрді басқаша атаңыз.
+EN: The program itself uses the name {0}, please choose another one.
+
+[ui.error.no_datasets]
+RU: Выберите хотя бы один набор данных.
+KZ: Кемінде бір деректер жинағын таңдаңыз.
+EN: Choose at least one data set.
+
+[ui.error.no_runs]
+RU: Отметьте, как считать: каждый набор отдельно, все вместе или и то и другое.
+KZ: Қалай есептеу керегін белгілеңіз: әр жинақты жеке, барлығын бірге немесе екеуін де.
+EN: Choose how to compute: separately, together or both.
+
+[ui.error.cores]
+RU: Укажите целое число от 1 до {0}.
+KZ: 1 мен {0} аралығындағы бүтін санды көрсетіңіз.
+EN: Enter a whole number from 1 to {0}.
+
+[ui.error.folder]
+RU: В папку {0} не получается ничего записать. Укажите другую.
+KZ: {0} папкасына ештеңе жазу мүмкін емес. Басқасын көрсетіңіз.
+EN: Nothing can be written to the folder {0}. Choose another one.
+
+[ui.error.busy]
+RU: Один расчет уже идет. Дождитесь его конца или остановите его.
+KZ: Бір есептеу жүріп жатыр. Оның аяқталуын күтіңіз немесе оны тоқтатыңыз.
+EN: A run is already in progress. Wait until it ends or stop it.
+
+[ui.error.unexpected]
+RU: Неожиданная ошибка. Пришлите разработчику файл {0}
+KZ: Күтпеген қате. Әзірлеушіге мына файлды жіберіңіз: {0}
+EN: Unexpected error. Please send this file to the developer: {0}
+
+# ----- Окно терминала -----
+
+[ui.terminal]
+RU: HubbleTester работает. Если страница не открылась сама, откройте в браузере {address}. Не закрывайте это окно, пока пользуетесь программой. Чтобы выйти, нажмите Ctrl+C.
+KZ: HubbleTester жұмыс істеп тұр. Егер бет өзі ашылмаса, браузерде {address} мекенжайын ашыңыз. Бағдарламаны қолданып жатқанда бұл терезені жаппаңыз. Шығу үшін Ctrl+C басыңыз.
+EN: HubbleTester is running. If the page did not open by itself, open {address} in your browser. Keep this window open while you use the program. Press Ctrl+C to quit.

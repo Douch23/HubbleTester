@@ -12,7 +12,40 @@ plots and messages are available in three languages: Russian, Kazakh and English
 **When you publish a result, please cite the authors of the data and software.** Full list with the original sources:
 [REFERENCES.md](REFERENCES.md).
 
-# Installation (Linux or WSL)
+# Installation and start (Linux or WSL)
+
+Open a terminal in this folder and enter one command:
+
+```bash
+bash start.sh
+```
+
+The first time it installs everything it needs (Ubuntu or Debian, this takes a few minutes) and may ask for your password; the password
+is not shown while you type, this is normal. After that the program opens in your browser. Next time use the same command,
+and it starts right away. If the page did not open by itself, open the address printed in the terminal, usually
+`http://localhost:8765`.
+
+On the page:
+
+1. Choose the language: RU, KZ or EN.
+2. Write the formula H(z) in LaTeX and check how the program understood it.
+3. List the parameters and their ranges, choose the data, the method and the accuracy.
+4. Press the big green button **RUN**.
+
+Do not close the terminal window during a run. The report is saved in the folder you chose, at first this is `HubbleTester` on the
+desktop. In WSL this is the Windows desktop. Everything runs on your computer, nothing is sent to the internet.
+
+**Accuracy**
+
+| Level | MCMC: Gelman-Rubin R−1 below | PolyChord: live points per parameter | What for |
+|---|---|---|---|
+| High | 0.003 | 100 | publications |
+| Medium | 0.01 | 50 | everyday work |
+| Low | 0.03 | 25 | a quick try |
+
+## Installing step by step
+
+These steps are for those who work with the notebook or from code. `start.sh` does steps 1-3 by itself.
 
 Open a terminal in this folder.
 
@@ -48,6 +81,17 @@ jupyter lab hubbletester.ipynb
 
 You need Python 3.10 or newer. Next time, just activate the environment and run the last command. The explanations inside
 the notebook are in Russian for now; the report, plots and messages follow the language you choose in its first cell.
+
+## Page files
+
+| File | What it does |
+|---|---|
+| `start.sh` | installs what is missing and starts the program |
+| `ui/server.py` | the local server of the page, visible only from this computer |
+| `ui/form.py` | checks what was filled in |
+| `ui/job.py`, `ui/worker.py` | the run in a separate process |
+| `ui/desktop.py` | the desktop, the browser and folders, including Windows for WSL |
+| `ui/page/` | the page itself |
 
 # H(z) formula parser
 
@@ -221,6 +265,7 @@ means do not fall on it.
 | `results/figures.py` | saves the plots in high resolution and their captions |
 | `results/report.py` | the report folder and the PDF itself |
 | `results/overview.py` | the short text summary |
+| `results/tables.py` | the tables, the same for the PDF and the page |
 | `results/references.py` | takes the needed papers from `REFERENCES.md` (or `.RU.md`, `.KZ.md`) |
 | `results/text.py` | rounding of numbers and parameter names |
 
@@ -240,6 +285,7 @@ editor, no programming is needed:
 |---|---|
 | `texts/report.txt` | the report, labels on the plots, figure captions, short summaries |
 | `texts/messages.txt` | error messages and warnings |
+| `texts/interface.txt` | the page in the browser |
 
 ```
 [plot.model_median]
