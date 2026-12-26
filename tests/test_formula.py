@@ -200,7 +200,7 @@ def test_error_points_to_place():
     with pytest.raises(FormulaError) as e:
         parse_hubble(r"H_0 + \foo z", [H])
     assert e.value.pos == 6
-    assert "не поддерживается" in str(e.value) and "not supported" in e.value.localize("en")
+    assert "не поддерживается" in str(e.value) and "not supported" in e.value.localize("EN")
 
 
 # --- показ прочитанной формулы -------------------------------------------------------------

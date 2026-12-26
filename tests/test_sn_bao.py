@@ -99,20 +99,20 @@ def test_rdrag_prior_is_flat(tmp_path, monkeypatch):
 def test_rdrag_prior_must_be_positive(tmp_path):
     with pytest.raises(FitError) as error:
         run_cobaya(LCDM, PRIORS, ["BAO"], tmp_path, RunSettings(processes=1), nuisance={"rdrag": (0, 200)})
-    assert error.value.code in ("positive_prior", "no_data") and error.value.message("en")
+    assert error.value.code in ("positive_prior", "no_data") and error.value.message("EN")
 
 
 def test_unknown_nuisance(tmp_path):
     with pytest.raises(FitError) as error:
         run_cobaya(LCDM, PRIORS, ["CC"], tmp_path, nuisance={"r_d": (140, 150)})
-    assert error.value.code == "nuisance" and "rdrag" in error.value.message("en")
+    assert error.value.code == "nuisance" and "rdrag" in error.value.message("EN")
 
 
 def test_missing_data_message(tmp_path, monkeypatch):
     monkeypatch.setattr(cobaya_run, "PACKAGES_PATH", tmp_path)
     with pytest.raises(FitError, match="hubbletester.install") as error:
         run_cobaya(LCDM, PRIORS, ["CC", "SN"], tmp_path / "run", RunSettings(processes=1))
-    assert error.value.code == "no_data" and "SN" in error.value.message("en")
+    assert error.value.code == "no_data" and "SN" in error.value.message("EN")
 
 
 @needs_data

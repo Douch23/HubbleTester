@@ -1,4 +1,4 @@
-"""Список литературы для отчета: берется из REFERENCES.md (русский), REFERENCES.kk.md и REFERENCES.en.md.
+"""Список литературы для отчета: берется из REFERENCES.md (английский), REFERENCES.RU.md и REFERENCES.KZ.md.
 
 Список статей во всех трех файлах один и тот же, различаются только пояснения.
 Разметка простая: заголовки «# », абзацы, списки «- », таблицы, **жирный**, *курсив* и ссылки.
@@ -16,7 +16,7 @@ SKIP = {"mcmc": "1502.01856", "polychord": "1304.4473"}     # статья о т
 
 def sections():
     """{заголовок: текст}"""
-    name = {"ru": "REFERENCES.md"}.get(get_language(), f"REFERENCES.{get_language()}.md")
+    name = {"EN": "REFERENCES.md"}.get(get_language(), f"REFERENCES.{get_language()}.md")
     parts = re.split(r"^# (.+)\n", (FOLDER / name).read_text(encoding="utf-8"), flags=re.M)
     return dict(zip(parts[1::2], parts[2::2]))
 

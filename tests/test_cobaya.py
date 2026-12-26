@@ -97,7 +97,7 @@ def test_bad_run(code, change, tmp_path):
     arguments = {"priors": PRIORS, "datasets": ["CC"], "settings": RunSettings(processes=1), **change}
     with pytest.raises(FitError) as error:
         run_cobaya(LCDM, folder=tmp_path / "run", **arguments)
-    assert error.value.code == code and error.value.message("en")
+    assert error.value.code == code and error.value.message("EN")
     assert not (tmp_path / "run").exists()
 
 

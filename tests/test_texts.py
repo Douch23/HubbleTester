@@ -15,14 +15,14 @@ from hubbletester.texts import LANGUAGES, TEXTS, get_language, latex, markup, pl
 
 matplotlib.use("Agg")
 ROOT = Path(__file__).resolve().parents[1]
-OTHER = [language for language in LANGUAGES if language != "ru"]
+OTHER = [language for language in LANGUAGES if language != "RU"]
 
 
 @pytest.fixture(autouse=True)
 def russian():
-    set_language("ru")
+    set_language("RU")
     yield
-    set_language("ru")
+    set_language("RU")
 
 
 def fake_fit():
@@ -37,9 +37,9 @@ def test_all_texts_are_complete():
 
 
 def test_problems_are_found():
-    good = {"ru": "от {low}", "kk": "{low}", "en": "from {low}"}
+    good = {"RU": "от {low}", "KZ": "{low}", "EN": "from {low}"}
     assert problems({"a": good}) == []
-    for change in ({"en": ""}, {"kk": "low"}, {"ru": "$z от {low}"}, {"ru": "всё {low}"}, {"ru": "это \u2014 {low}"}):
+    for change in ({"EN": ""}, {"KZ": "low"}, {"RU": "$z от {low}"}, {"RU": "всё {low}"}, {"RU": "это \u2014 {low}"}):
         assert len(problems({"a": {**good, **change}})) == 1
 
 
@@ -62,19 +62,23 @@ def test_every_used_text_exists():
 def test_file_format(tmp_path):
     path = tmp_path / "a.txt"
     path.write_bytes("\ufeff# пояснение\r\n[a.b]\r\nru: первая\r\n   вторая: строка\r\nen: one\r\n".encode())
-    assert read(path) == {"a.b": {"ru": "первая вторая: строка", "en": "one"}}
-    for broken in ("ru: без имени", "[a]\nru: x\n[a]", "[a]\nru: x\nru: y"):
+    assert read(path) == {"a.b": {"RU": "первая вторая: строка", "EN": "one"}}
+    path.write_text("[a]\nru: да\nkk: иә\nEn: yes", encoding="utf-8")      # регистр не важен, KK это прежнее KZ
+    assert read(path) == {"a": {"RU": "да", "KZ": "иә", "EN": "yes"}}
+    for broken in ("RU: без имени", "[a]\nru: x\n[a]", "[a]\nru: x\nru: y"):
         path.write_text(broken, encoding="utf-8")
         with pytest.raises(ValueError, match="строка"):
             read(path)
 
 
 def test_language_choice():
-    with using("kk"):
-        assert get_language() == "kk" and say("report.settings") == TEXTS["report.settings"]["kk"]
-    assert get_language() == "ru"
+    with using("KZ"):
+        assert get_language() == "KZ" and say("report.settings") == TEXTS["report.settings"]["KZ"]
+    assert get_language() == "RU"
+    set_language("kz")
+    assert get_language() == "KZ" and say("common.none", lang="en") == "none"
     with pytest.raises(ValueError):
-        set_language("de")
+        set_language("DE")
 
 
 def test_errors_speak_the_chosen_language():
@@ -112,11 +116,11 @@ def test_plots_and_captions_are_translated(language, tmp_path):
     fit = fake_fit()
     set_language(language)
     assert say("plot.transition") in visible(plot_kinematics("q", {"CC": kinematics(fit)}))
-    set_language("ru")
+    set_language("RU")
     folder = make_report({"CC": fit}, tmp_path, language=language)
     captions = (folder / "captions.txt").read_text(encoding="utf-8")
-    assert plain(TEXTS["caption.j"][language]) in captions and plain(TEXTS["caption.j"]["ru"]) not in captions
-    assert get_language() == "ru"
+    assert plain(TEXTS["caption.j"][language]) in captions and plain(TEXTS["caption.j"]["RU"]) not in captions
+    assert get_language() == "RU"
 
 
 @pytest.mark.parametrize("language", OTHER)
@@ -124,7 +128,7 @@ def test_references_are_the_same_in_all_languages(language):
     def links(lang):
         with using(lang):
             return [re.findall(r"\]\((https?://[^)]+)\)", body) for body in references.sections().values()]
-    assert links(language) == links("ru")
+    assert links(language) == links("RU")
     with using(language):
         titles = [title for title, _ in references.used(set(DATASETS), "mcmc")]
     assert len(titles) == 5

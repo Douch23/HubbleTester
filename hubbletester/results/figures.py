@@ -15,7 +15,7 @@ from ..texts import get_language, latex, plain, say
 from . import plots
 
 DPI = 600
-BABEL = {"ru": "russian", "en": "english"}      # для казахского в LaTeX хватает шрифтов T2A
+BABEL = {"RU": "russian", "EN": "english"}      # для казахского в LaTeX хватает шрифтов T2A
 
 
 @dataclass(frozen=True)

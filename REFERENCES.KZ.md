@@ -1,4 +1,4 @@
-[Русский](REFERENCES.md) | Қазақша | [English](REFERENCES.en.md)
+[English](REFERENCES.md) | [Русский](REFERENCES.RU.md) | Қазақша
 
 # HubbleTester кімдердің деректерімен жұмыс істейді
 

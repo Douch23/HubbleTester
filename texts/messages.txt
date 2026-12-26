@@ -1,5 +1,5 @@
 # Сообщения об ошибках и предупреждения HubbleTester.
-# Как править: меняйте только текст после ru:, kk: и en:. Названия в квадратных скобках не трогайте.
+# Как править: меняйте только текст после RU:, KZ: и EN:. Названия в квадратных скобках не трогайте.
 # {0} и {1}: сюда программа сама подставит число, имя или команду. Их можно переставлять, но не удалять.
 # Записи с обратной косой чертой, например \frac{a}{b}, это формулы LaTeX, их не переводят.
 # Проверить файл после правки: python -m hubbletester.texts
@@ -7,412 +7,412 @@
 # ----- Ошибки в формуле -----
 
 [formula.empty]
-ru: Формула пустая.
-kk: Формула бос.
-en: The formula is empty.
+RU: Формула пустая.
+KZ: Формула бос.
+EN: The formula is empty.
 
 [formula.too_long]
-ru: Формула длиннее {0} символов.
-kk: Формула {0} таңбадан ұзын.
-en: The formula is longer than {0} characters.
+RU: Формула длиннее {0} символов.
+KZ: Формула {0} таңбадан ұзын.
+EN: The formula is longer than {0} characters.
 
 [formula.too_deep]
-ru: Слишком много вложенных скобок.
-kk: Бірінің ішіне бірі салынған жақшалар тым көп.
-en: Too many nested brackets.
+RU: Слишком много вложенных скобок.
+KZ: Бірінің ішіне бірі салынған жақшалар тым көп.
+EN: Too many nested brackets.
 
 [formula.bad_char]
-ru: Непонятный символ «{0}».
-kk: Түсініксіз таңба «{0}».
-en: Unexpected character '{0}'.
+RU: Непонятный символ «{0}».
+KZ: Түсініксіз таңба «{0}».
+EN: Unexpected character '{0}'.
 
 [formula.cyrillic]
-ru: Буква «{0}» из кириллицы. Переключите раскладку и введите латинскую.
-kk: «{0}» кирилл әрпі. Пернетақтаны ауыстырып, латын әрпін енгізіңіз.
-en: Cyrillic letter '{0}'. Switch the keyboard layout and type a Latin one.
+RU: Буква «{0}» из кириллицы. Переключите раскладку и введите латинскую.
+KZ: «{0}» кирилл әрпі. Пернетақтаны ауыстырып, латын әрпін енгізіңіз.
+EN: Cyrillic letter '{0}'. Switch the keyboard layout and type a Latin one.
 
 [formula.decimal_comma]
-ru: Дробная часть отделяется точкой: 0.3, а не 0,3.
-kk: Бөлшек бөлігі нүктемен бөлінеді: 0,3 емес, 0.3.
-en: Use a decimal point: 0.3, not 0,3.
+RU: Дробная часть отделяется точкой: 0.3, а не 0,3.
+KZ: Бөлшек бөлігі нүктемен бөлінеді: 0,3 емес, 0.3.
+EN: Use a decimal point: 0.3, not 0,3.
 
 [formula.sci]
-ru: Запись вида 1e-3 не поддерживается. Напишите 10^{-3}.
-kk: 1e-3 түріндегі жазба қолданылмайды. 10^{-3} деп жазыңыз.
-en: Notation like 1e-3 is not supported. Write 10^{-3}.
+RU: Запись вида 1e-3 не поддерживается. Напишите 10^{-3}.
+KZ: 1e-3 түріндегі жазба қолданылмайды. 10^{-3} деп жазыңыз.
+EN: Notation like 1e-3 is not supported. Write 10^{-3}.
 
 [formula.unknown_command]
-ru: Команда «\{0}» не поддерживается.
-kk: «\{0}» командасына қолдау жоқ.
-en: Command '\{0}' is not supported.
+RU: Команда «\{0}» не поддерживается.
+KZ: «\{0}» командасына қолдау жоқ.
+EN: Command '\{0}' is not supported.
 
 [formula.delimiter]
-ru: После «\{0}» должна стоять скобка.
-kk: «\{0}» командасынан кейін жақша тұруы керек.
-en: '\{0}' must be followed by a bracket.
+RU: После «\{0}» должна стоять скобка.
+KZ: «\{0}» командасынан кейін жақша тұруы керек.
+EN: '\{0}' must be followed by a bracket.
 
 [formula.lhs]
-ru: Слева от «=» можно написать только H(z) или H^2(z).
-kk: «=» белгісінің сол жағына тек H(z) немесе H^2(z) жазуға болады.
-en: Only H(z) or H^2(z) may stand to the left of '='.
+RU: Слева от «=» можно написать только H(z) или H^2(z).
+KZ: «=» белгісінің сол жағына тек H(z) немесе H^2(z) жазуға болады.
+EN: Only H(z) or H^2(z) may stand to the left of '='.
 
 [formula.unexpected]
-ru: Здесь не ожидалось «{0}».
-kk: Бұл жерде «{0}» күтілмеген.
-en: Unexpected '{0}' here.
+RU: Здесь не ожидалось «{0}».
+KZ: Бұл жерде «{0}» күтілмеген.
+EN: Unexpected '{0}' here.
 
 [formula.truncated]
-ru: Формула обрывается: дальше должно быть число, символ или скобка.
-kk: Формула аяқталмай қалған: әрі қарай сан, символ немесе жақша болуы керек.
-en: The formula ends too early: a number, symbol or bracket is expected.
+RU: Формула обрывается: дальше должно быть число, символ или скобка.
+KZ: Формула аяқталмай қалған: әрі қарай сан, символ немесе жақша болуы керек.
+EN: The formula ends too early: a number, symbol or bracket is expected.
 
 [formula.unclosed]
-ru: Скобка «{0}» не закрыта, ожидалась «{1}».
-kk: «{0}» жақшасы жабылмаған, «{1}» күтілген еді.
-en: Bracket '{0}' is not closed, expected '{1}'.
+RU: Скобка «{0}» не закрыта, ожидалась «{1}».
+KZ: «{0}» жақшасы жабылмаған, «{1}» күтілген еді.
+EN: Bracket '{0}' is not closed, expected '{1}'.
 
 [formula.sign]
-ru: Два знака подряд. Возьмите отрицательное число в скобки: a \cdot (-b).
-kk: Екі таңба қатар тұр. Теріс санды жақшаға алыңыз: a \cdot (-b).
-en: Two operators in a row. Put the negative number in brackets: a \cdot (-b).
+RU: Два знака подряд. Возьмите отрицательное число в скобки: a \cdot (-b).
+KZ: Екі таңба қатар тұр. Теріс санды жақшаға алыңыз: a \cdot (-b).
+EN: Two operators in a row. Put the negative number in brackets: a \cdot (-b).
 
 [formula.slash]
-ru: Непонятно, что входит в знаменатель. Напишите \frac{a}{b} или поставьте скобки.
-kk: Бөлімге не кіретіні түсініксіз. \frac{a}{b} деп жазыңыз немесе жақша қойыңыз.
-en: It is unclear what belongs to the denominator. Use \frac{a}{b} or brackets.
+RU: Непонятно, что входит в знаменатель. Напишите \frac{a}{b} или поставьте скобки.
+KZ: Бөлімге не кіретіні түсініксіз. \frac{a}{b} деп жазыңыз немесе жақша қойыңыз.
+EN: It is unclear what belongs to the denominator. Use \frac{a}{b} or brackets.
 
 [formula.slash_twice]
-ru: Два деления подряд читаются по-разному. Используйте \frac{a}{b} или скобки.
-kk: Қатар тұрған екі бөлу әртүрлі оқылады. \frac{a}{b} немесе жақша қолданыңыз.
-en: Two divisions in one term are ambiguous. Use \frac{a}{b} or brackets.
+RU: Два деления подряд читаются по-разному. Используйте \frac{a}{b} или скобки.
+KZ: Қатар тұрған екі бөлу әртүрлі оқылады. \frac{a}{b} немесе жақша қолданыңыз.
+EN: Two divisions in one term are ambiguous. Use \frac{a}{b} or brackets.
 
 [formula.number_right]
-ru: Число стоит сразу после множителя. Это умножение (\cdot), степень (^) или индекс (_)?
-kk: Сан көбейткіштен кейін бірден тұр. Бұл көбейту (\cdot), дәреже (^) әлде индекс (_) пе?
-en: A number directly follows a factor. Is it a product (\cdot), a power (^) or an index (_)?
+RU: Число стоит сразу после множителя. Это умножение (\cdot), степень (^) или индекс (_)?
+KZ: Сан көбейткіштен кейін бірден тұр. Бұл көбейту (\cdot), дәреже (^) әлде индекс (_) пе?
+EN: A number directly follows a factor. Is it a product (\cdot), a power (^) or an index (_)?
 
 [formula.power_digits]
-ru: Степень из нескольких цифр берется в фигурные скобки: ^{{0}}.
-kk: Бірнеше цифрдан тұратын дәреже фигуралы жақшаға алынады: ^{{0}}.
-en: Put a multi-digit power in braces: ^{{0}}.
+RU: Степень из нескольких цифр берется в фигурные скобки: ^{{0}}.
+KZ: Бірнеше цифрдан тұратын дәреже фигуралы жақшаға алынады: ^{{0}}.
+EN: Put a multi-digit power in braces: ^{{0}}.
 
 [formula.power_braces]
-ru: Возьмите степень в фигурные скобки: x^{...}.
-kk: Дәрежені фигуралы жақшаға алыңыз: x^{...}.
-en: Put the power in braces: x^{...}.
+RU: Возьмите степень в фигурные скобки: x^{...}.
+KZ: Дәрежені фигуралы жақшаға алыңыз: x^{...}.
+EN: Put the power in braces: x^{...}.
 
 [formula.power_twice]
-ru: Двойная степень. Напишите x^{a^b} или (x^a)^b.
-kk: Қос дәреже. x^{a^b} немесе (x^a)^b деп жазыңыз.
-en: Double power. Write x^{a^b} or (x^a)^b.
+RU: Двойная степень. Напишите x^{a^b} или (x^a)^b.
+KZ: Қос дәреже. x^{a^b} немесе (x^a)^b деп жазыңыз.
+EN: Double power. Write x^{a^b} or (x^a)^b.
 
 [formula.power_zero]
-ru: Степень 0 всегда дает 1. Если это индекс, напишите его снизу: {0}.
-kk: 0 дәрежесі әрқашан 1 береді. Егер бұл индекс болса, оны төменге жазыңыз: {0}.
-en: Power 0 always gives 1. If it is a label, write it as a subscript: {0}.
+RU: Степень 0 всегда дает 1. Если это индекс, напишите его снизу: {0}.
+KZ: 0 дәрежесі әрқашан 1 береді. Егер бұл индекс болса, оны төменге жазыңыз: {0}.
+EN: Power 0 always gives 1. If it is a label, write it as a subscript: {0}.
 
 [formula.index_after_power]
-ru: Сначала пишется индекс, потом степень: H_0^2.
-kk: Алдымен индекс, содан кейін дәреже жазылады: H_0^2.
-en: Write the subscript before the power: H_0^2.
+RU: Сначала пишется индекс, потом степень: H_0^2.
+KZ: Алдымен индекс, содан кейін дәреже жазылады: H_0^2.
+EN: Write the subscript before the power: H_0^2.
 
 [formula.func_power]
-ru: Непонятно, что возводится в степень. Напишите \{0}^{n}(x) или \{0}((x)^n).
-kk: Нені дәрежеге шығару керегі түсініксіз. \{0}^{n}(x) немесе \{0}((x)^n) деп жазыңыз.
-en: It is unclear what is raised to the power. Write \{0}^{n}(x) or \{0}((x)^n).
+RU: Непонятно, что возводится в степень. Напишите \{0}^{n}(x) или \{0}((x)^n).
+KZ: Нені дәрежеге шығару керегі түсініксіз. \{0}^{n}(x) немесе \{0}((x)^n) деп жазыңыз.
+EN: It is unclear what is raised to the power. Write \{0}^{n}(x) or \{0}((x)^n).
 
 [formula.func_inverse]
-ru: Степень −1 у функции можно понять двояко. Напишите 1/\{0}(x) или обратную функцию.
-kk: Функцияның −1 дәрежесін екі түрлі түсінуге болады. 1/\{0}(x) немесе кері функцияны жазыңыз.
-en: Power −1 of a function is ambiguous. Write 1/\{0}(x) or the inverse function.
+RU: Степень −1 у функции можно понять двояко. Напишите 1/\{0}(x) или обратную функцию.
+KZ: Функцияның −1 дәрежесін екі түрлі түсінуге болады. 1/\{0}(x) немесе кері функцияны жазыңыз.
+EN: Power −1 of a function is ambiguous. Write 1/\{0}(x) or the inverse function.
 
 [formula.func_bare]
-ru: Непонятно, где кончается аргумент \{0}. Возьмите его в скобки.
-kk: \{0} аргументі қай жерде аяқталатыны түсініксіз. Оны жақшаға алыңыз.
-en: It is unclear where the argument of \{0} ends. Put it in brackets.
+RU: Непонятно, где кончается аргумент \{0}. Возьмите его в скобки.
+KZ: \{0} аргументі қай жерде аяқталатыны түсініксіз. Оны жақшаға алыңыз.
+EN: It is unclear where the argument of \{0} ends. Put it in brackets.
 
 [formula.func_arg]
-ru: После \{0} нужен аргумент в скобках.
-kk: \{0} командасынан кейін жақшадағы аргумент керек.
-en: \{0} needs an argument in brackets.
+RU: После \{0} нужен аргумент в скобках.
+KZ: \{0} командасынан кейін жақшадағы аргумент керек.
+EN: \{0} needs an argument in brackets.
 
 [formula.log_base]
-ru: У \log укажите основание: \log_{10}(x). Натуральный логарифм пишется \ln(x).
-kk: \log үшін негізін көрсетіңіз: \log_{10}(x). Натурал логарифм \ln(x) деп жазылады.
-en: Give \log a base: \log_{10}(x). The natural logarithm is \ln(x).
+RU: У \log укажите основание: \log_{10}(x). Натуральный логарифм пишется \ln(x).
+KZ: \log үшін негізін көрсетіңіз: \log_{10}(x). Натурал логарифм \ln(x) деп жазылады.
+EN: Give \log a base: \log_{10}(x). The natural logarithm is \ln(x).
 
 [formula.like_function]
-ru: {0}(z) выглядит как функция, но {0} объявлен параметром. Для умножения напишите {0} \cdot z.
-kk: {0}(z) функцияға ұқсайды, бірақ {0} параметр ретінде берілген. Көбейту үшін {0} \cdot z деп жазыңыз.
-en: {0}(z) looks like a function, but {0} is a parameter. For a product write {0} \cdot z.
+RU: {0}(z) выглядит как функция, но {0} объявлен параметром. Для умножения напишите {0} \cdot z.
+KZ: {0}(z) функцияға ұқсайды, бірақ {0} параметр ретінде берілген. Көбейту үшін {0} \cdot z деп жазыңыз.
+EN: {0}(z) looks like a function, but {0} is a parameter. For a product write {0} \cdot z.
 
 [formula.lambert_plain]
-ru: Если это функция Ламберта, напишите \mathrm{W}(x) или W_0(x). Если это параметр, добавьте W в список параметров.
-kk: Егер бұл Ламберт функциясы болса, \mathrm{W}(x) немесе W_0(x) деп жазыңыз. Егер бұл параметр болса, W әрпін параметрлер тізіміне қосыңыз.
-en: If this is the Lambert function, write \mathrm{W}(x) or W_0(x). If it is a parameter, add W to the parameter list.
+RU: Если это функция Ламберта, напишите \mathrm{W}(x) или W_0(x). Если это параметр, добавьте W в список параметров.
+KZ: Егер бұл Ламберт функциясы болса, \mathrm{W}(x) немесе W_0(x) деп жазыңыз. Егер бұл параметр болса, W әрпін параметрлер тізіміне қосыңыз.
+EN: If this is the Lambert function, write \mathrm{W}(x) or W_0(x). If it is a parameter, add W to the parameter list.
 
 [formula.lambert_branch]
-ru: У функции Ламберта есть только ветви W_0 и W_{-1}.
-kk: Ламберт функциясының тек W_0 және W_{-1} тармақтары бар.
-en: The Lambert function has only the real branches W_0 and W_{-1}.
+RU: У функции Ламберта есть только ветви W_0 и W_{-1}.
+KZ: Ламберт функциясының тек W_0 және W_{-1} тармақтары бар.
+EN: The Lambert function has only the real branches W_0 and W_{-1}.
 
 [formula.unknown_symbol]
-ru: Символ {0} не объявлен. Известны: {1}.
-kk: {0} символы жарияланбаған. Белгілі символдар: {1}.
-en: Symbol {0} is not declared. Known: {1}.
+RU: Символ {0} не объявлен. Известны: {1}.
+KZ: {0} символы жарияланбаған. Белгілі символдар: {1}.
+EN: Symbol {0} is not declared. Known: {1}.
 
 [formula.forgot_backslash]
-ru: Возможно, пропущена косая черта: \{0}.
-kk: Кері қиғаш сызық қалып қойған болуы мүмкін: \{0}.
-en: A backslash may be missing: \{0}.
+RU: Возможно, пропущена косая черта: \{0}.
+KZ: Кері қиғаш сызық қалып қойған болуы мүмкін: \{0}.
+EN: A backslash may be missing: \{0}.
 
 [formula.index]
-ru: Индекс записан неверно. Примеры: H_0, \Omega_{m0}, \Omega_{\Lambda}.
-kk: Индекс қате жазылған. Мысалдар: H_0, \Omega_{m0}, \Omega_{\Lambda}.
-en: Bad subscript. Examples: H_0, \Omega_{m0}, \Omega_{\Lambda}.
+RU: Индекс записан неверно. Примеры: H_0, \Omega_{m0}, \Omega_{\Lambda}.
+KZ: Индекс қате жазылған. Мысалдар: H_0, \Omega_{m0}, \Omega_{\Lambda}.
+EN: Bad subscript. Examples: H_0, \Omega_{m0}, \Omega_{\Lambda}.
 
 [formula.index_digits]
-ru: Индекс из нескольких цифр берется в фигурные скобки: _{{0}}.
-kk: Бірнеше цифрдан тұратын индекс фигуралы жақшаға алынады: _{{0}}.
-en: Put a multi-digit subscript in braces: _{{0}}.
+RU: Индекс из нескольких цифр берется в фигурные скобки: _{{0}}.
+KZ: Бірнеше цифрдан тұратын индекс фигуралы жақшаға алынады: _{{0}}.
+EN: Put a multi-digit subscript in braces: _{{0}}.
 
 [formula.param_name]
-ru: Имя параметра должно быть одним символом с индексом или без: H_0, \alpha, \mathrm{Om}.
-kk: Параметр атауы индексі бар немесе индексі жоқ бір символ болуы керек: H_0, \alpha, \mathrm{Om}.
-en: A parameter name must be one symbol, optionally with a subscript: H_0, \alpha, \mathrm{Om}.
+RU: Имя параметра должно быть одним символом с индексом или без: H_0, \alpha, \mathrm{Om}.
+KZ: Параметр атауы индексі бар немесе индексі жоқ бір символ болуы керек: H_0, \alpha, \mathrm{Om}.
+EN: A parameter name must be one symbol, optionally with a subscript: H_0, \alpha, \mathrm{Om}.
 
 [formula.param_reserved]
-ru: Имя {0} занято, выберите другое.
-kk: {0} атауы бос емес, басқасын таңдаңыз.
-en: The name {0} is reserved, choose another one.
+RU: Имя {0} занято, выберите другое.
+KZ: {0} атауы бос емес, басқасын таңдаңыз.
+EN: The name {0} is reserved, choose another one.
 
 [formula.param_twice]
-ru: Параметр {0} указан дважды.
-kk: {0} параметрі екі рет көрсетілген.
-en: Parameter {0} is listed twice.
+RU: Параметр {0} указан дважды.
+KZ: {0} параметрі екі рет көрсетілген.
+EN: Parameter {0} is listed twice.
 
 [formula.param_unused]
-ru: Параметры не входят в формулу: {0}.
-kk: Формулаға кірмейтін параметрлер: {0}.
-en: Parameters not used in the formula: {0}.
+RU: Параметры не входят в формулу: {0}.
+KZ: Формулаға кірмейтін параметрлер: {0}.
+EN: Parameters not used in the formula: {0}.
 
 [formula.no_z]
-ru: В формуле нет переменной z.
-kk: Формулада z айнымалысы жоқ.
-en: The formula does not contain z.
+RU: В формуле нет переменной z.
+KZ: Формулада z айнымалысы жоқ.
+EN: The formula does not contain z.
 
 [formula.div_zero]
-ru: Деление на ноль.
-kk: Нөлге бөлу.
-en: Division by zero.
+RU: Деление на ноль.
+KZ: Нөлге бөлу.
+EN: Division by zero.
 
 [formula.dom_log]
-ru: Логарифм определен только для положительных чисел.
-kk: Логарифм тек оң сандар үшін анықталған.
-en: The logarithm is defined only for positive numbers.
+RU: Логарифм определен только для положительных чисел.
+KZ: Логарифм тек оң сандар үшін анықталған.
+EN: The logarithm is defined only for positive numbers.
 
 [formula.dom_pow]
-ru: Корень или дробная степень отрицательного числа.
-kk: Теріс санның түбірі немесе бөлшек дәрежесі.
-en: A root or a fractional power of a negative number.
+RU: Корень или дробная степень отрицательного числа.
+KZ: Теріс санның түбірі немесе бөлшек дәрежесі.
+EN: A root or a fractional power of a negative number.
 
 [formula.dom_arc]
-ru: Аргумент обратной функции вне области определения.
-kk: Кері функцияның аргументі анықталу облысынан тыс.
-en: The argument of the inverse function is outside its domain.
+RU: Аргумент обратной функции вне области определения.
+KZ: Кері функцияның аргументі анықталу облысынан тыс.
+EN: The argument of the inverse function is outside its domain.
 
 [formula.dom_w0]
-ru: Ветвь Ламберта W_0(x) определена при x ≥ −1/e ≈ −0.3679.
-kk: Ламберттің W_0(x) тармағы x ≥ −1/e ≈ −0.3679 болғанда анықталған.
-en: The Lambert branch W_0(x) is defined for x ≥ −1/e ≈ −0.3679.
+RU: Ветвь Ламберта W_0(x) определена при x ≥ −1/e ≈ −0.3679.
+KZ: Ламберттің W_0(x) тармағы x ≥ −1/e ≈ −0.3679 болғанда анықталған.
+EN: The Lambert branch W_0(x) is defined for x ≥ −1/e ≈ −0.3679.
 
 [formula.dom_wm1]
-ru: Ветвь Ламберта W_{-1}(x) определена при −1/e ≤ x < 0.
-kk: Ламберттің W_{-1}(x) тармағы −1/e ≤ x < 0 болғанда анықталған.
-en: The Lambert branch W_{-1}(x) is defined for −1/e ≤ x < 0.
+RU: Ветвь Ламберта W_{-1}(x) определена при −1/e ≤ x < 0.
+KZ: Ламберттің W_{-1}(x) тармағы −1/e ≤ x < 0 болғанда анықталған.
+EN: The Lambert branch W_{-1}(x) is defined for −1/e ≤ x < 0.
 
 [formula.overflow]
-ru: Число получилось слишком большим.
-kk: Сан тым үлкен болып шықты.
-en: The number is too large.
+RU: Число получилось слишком большим.
+KZ: Сан тым үлкен болып шықты.
+EN: The number is too large.
 
 [formula.not_positive]
-ru: H(z) получилась не положительной.
-kk: H(z) оң болмай шықты.
-en: H(z) is not positive.
+RU: H(z) получилась не положительной.
+KZ: H(z) оң болмай шықты.
+EN: H(z) is not positive.
 
 [formula.mismatch]
-ru: Внутренняя проверка не сошлась: два способа вычисления дали разный результат. Пожалуйста, сообщите об этом разработчику.
-kk: Ішкі тексеру сәйкес келмеді: есептеудің екі тәсілі әртүрлі нәтиже берді. Бұл туралы әзірлеушіге хабарлаңыз.
-en: Internal check failed: two ways of computing the formula disagree. Please report this to the developer.
+RU: Внутренняя проверка не сошлась: два способа вычисления дали разный результат. Пожалуйста, сообщите об этом разработчику.
+KZ: Ішкі тексеру сәйкес келмеді: есептеудің екі тәсілі әртүрлі нәтиже берді. Бұл туралы әзірлеушіге хабарлаңыз.
+EN: Internal check failed: two ways of computing the formula disagree. Please report this to the developer.
 
 [formula.values]
-ru: Нет значений параметров: {0}.
-kk: Параметрлердің мәндері жоқ: {0}.
-en: Missing parameter values: {0}.
+RU: Нет значений параметров: {0}.
+KZ: Параметрлердің мәндері жоқ: {0}.
+EN: Missing parameter values: {0}.
 
 [formula.note_lambert]
-ru: {0} прочитана как функция Ламберта.
-kk: {0} Ламберт функциясы ретінде оқылды.
-en: {0} is read as the Lambert function.
+RU: {0} прочитана как функция Ламберта.
+KZ: {0} Ламберт функциясы ретінде оқылды.
+EN: {0} is read as the Lambert function.
 
 [formula.first_at]
-ru: Впервые при z = {0}.
-kk: Алғаш рет z = {0} болғанда.
-en: First at z = {0}.
+RU: Впервые при z = {0}.
+KZ: Алғаш рет z = {0} болғанда.
+EN: First at z = {0}.
 
 # ----- Файлы с данными -----
 
 [data.no_file]
-ru: Не найден файл {0}.
-kk: {0} файлы табылмады.
-en: File {0} is not found.
+RU: Не найден файл {0}.
+KZ: {0} файлы табылмады.
+EN: File {0} is not found.
 
 [data.columns]
-ru: В файле {0} нет столбцов: {1}.
-kk: {0} файлында мына бағандар жоқ: {1}.
-en: File {0} has no columns: {1}.
+RU: В файле {0} нет столбцов: {1}.
+KZ: {0} файлында мына бағандар жоқ: {1}.
+EN: File {0} has no columns: {1}.
 
 [data.bad_row]
-ru: Файл {0}, строка {1}: в столбце {2} не число.
-kk: {0} файлы, {1}-жол: {2} бағанында сан емес.
-en: File {0}, line {1}: column {2} is not a number.
+RU: Файл {0}, строка {1}: в столбце {2} не число.
+KZ: {0} файлы, {1}-жол: {2} бағанында сан емес.
+EN: File {0}, line {1}: column {2} is not a number.
 
 [data.values]
-ru: В файле {0} должны быть z ≥ 0, H > 0 и sigma_total > 0.
-kk: {0} файлында z ≥ 0, H > 0 және sigma_total > 0 болуы керек.
-en: File {0} must have z ≥ 0, H > 0 and sigma_total > 0.
+RU: В файле {0} должны быть z ≥ 0, H > 0 и sigma_total > 0.
+KZ: {0} файлында z ≥ 0, H > 0 және sigma_total > 0 болуы керек.
+EN: File {0} must have z ≥ 0, H > 0 and sigma_total > 0.
 
 [data.cov_read]
-ru: Файл {0} не читается как таблица чисел.
-kk: {0} файлы сандар кестесі ретінде оқылмайды.
-en: File {0} is not a table of numbers.
+RU: Файл {0} не читается как таблица чисел.
+KZ: {0} файлы сандар кестесі ретінде оқылмайды.
+EN: File {0} is not a table of numbers.
 
 [data.cov_shape]
-ru: Ковариация имеет размер {0}, а точек {1}.
-kk: Коварианция өлшемі {0}, ал нүктелер саны {1}.
-en: The covariance has shape {0} for {1} points.
+RU: Ковариация имеет размер {0}, а точек {1}.
+KZ: Коварианция өлшемі {0}, ал нүктелер саны {1}.
+EN: The covariance has shape {0} for {1} points.
 
 [data.cov_symmetric]
-ru: Ковариационная матрица не симметрична.
-kk: Коварианциялық матрица симметриялы емес.
-en: The covariance matrix is not symmetric.
+RU: Ковариационная матрица не симметрична.
+KZ: Коварианциялық матрица симметриялы емес.
+EN: The covariance matrix is not symmetric.
 
 [data.cov_positive]
-ru: Ковариационная матрица не положительно определена.
-kk: Коварианциялық матрица оң анықталған емес.
-en: The covariance matrix is not positive definite.
+RU: Ковариационная матрица не положительно определена.
+KZ: Коварианциялық матрица оң анықталған емес.
+EN: The covariance matrix is not positive definite.
 
 [data.cov_diagonal]
-ru: Диагональ ковариации не совпадает с sigma_total при z = {0}. Возможно, файлы от разных наборов или строки идут в разном порядке.
-kk: z = {0} болғанда коварианция диагоналі sigma_total мәніне сәйкес келмейді. Файлдар әртүрлі жинақтан алынған немесе жолдардың реті басқа болуы мүмкін.
-en: The covariance diagonal disagrees with sigma_total at z = {0}. The files may belong to different sets or be ordered differently.
+RU: Диагональ ковариации не совпадает с sigma_total при z = {0}. Возможно, файлы от разных наборов или строки идут в разном порядке.
+KZ: z = {0} болғанда коварианция диагоналі sigma_total мәніне сәйкес келмейді. Файлдар әртүрлі жинақтан алынған немесе жолдардың реті басқа болуы мүмкін.
+EN: The covariance diagonal disagrees with sigma_total at z = {0}. The files may belong to different sets or be ordered differently.
 
 # ----- Настройки и запуск расчета -----
 
 [fit.no_prior]
-ru: Не заданы приоры (границы значений) для параметров: {0}.
-kk: Мына параметрлерге приор (мәндер шегі) берілмеген: {0}.
-en: Priors (value ranges) are missing for: {0}.
+RU: Не заданы приоры (границы значений) для параметров: {0}.
+KZ: Мына параметрлерге приор (мәндер шегі) берілмеген: {0}.
+EN: Priors (value ranges) are missing for: {0}.
 
 [fit.extra_prior]
-ru: Приоры заданы для параметров, которых нет в формуле: {0}. В формуле есть: {1}.
-kk: Формулада жоқ параметрлерге приор берілген: {0}. Формулада бары: {1}.
-en: Priors are given for parameters not in the formula: {0}. The formula has: {1}.
+RU: Приоры заданы для параметров, которых нет в формуле: {0}. В формуле есть: {1}.
+KZ: Формулада жоқ параметрлерге приор берілген: {0}. Формулада бары: {1}.
+EN: Priors are given for parameters not in the formula: {0}. The formula has: {1}.
 
 [fit.bad_prior]
-ru: Приор {0}: нижняя граница должна быть меньше верхней.
-kk: {0} приоры: төменгі шек жоғарғы шектен кіші болуы керек.
-en: Prior of {0}: the lower bound must be below the upper one.
+RU: Приор {0}: нижняя граница должна быть меньше верхней.
+KZ: {0} приоры: төменгі шек жоғарғы шектен кіші болуы керек.
+EN: Prior of {0}: the lower bound must be below the upper one.
 
 [fit.positive_prior]
-ru: Приор {0}: границы должны быть больше нуля.
-kk: {0} приоры: шектер нөлден үлкен болуы керек.
-en: Prior of {0}: the bounds must be positive.
+RU: Приор {0}: границы должны быть больше нуля.
+KZ: {0} приоры: шектер нөлден үлкен болуы керек.
+EN: Prior of {0}: the bounds must be positive.
 
 [fit.undefined]
-ru: Во всей области приоров H(z) не определена или не положительна на красных смещениях данных. Проверьте формулу и приоры.
-kk: Приорлардың бүкіл аймағында H(z) деректердің қызыл ығысуларында анықталмаған немесе оң емес. Формула мен приорларды тексеріңіз.
-en: H(z) is undefined or not positive at the data redshifts everywhere within the priors. Check the formula and the priors.
+RU: Во всей области приоров H(z) не определена или не положительна на красных смещениях данных. Проверьте формулу и приоры.
+KZ: Приорлардың бүкіл аймағында H(z) деректердің қызыл ығысуларында анықталмаған немесе оң емес. Формула мен приорларды тексеріңіз.
+EN: H(z) is undefined or not positive at the data redshifts everywhere within the priors. Check the formula and the priors.
 
 [fit.seed]
-ru: Seed должен быть целым числом от 0 до {0}.
-kk: Seed 0 мен {0} аралығындағы бүтін сан болуы керек.
-en: The seed must be an integer from 0 to {0}.
+RU: Seed должен быть целым числом от 0 до {0}.
+KZ: Seed 0 мен {0} аралығындағы бүтін сан болуы керек.
+EN: The seed must be an integer from 0 to {0}.
 
 [fit.not_converged]
-ru: Цепочка не успела сойтись: увеличьте max_steps. Числам пока не доверяйте.
-kk: Тізбек жинақталып үлгермеді: max_steps мәнін арттырыңыз. Әзірге бұл сандарға сенбеңіз.
-en: The chain has not converged: increase max_steps. Do not trust the numbers yet.
+RU: Цепочка не успела сойтись: увеличьте max_steps. Числам пока не доверяйте.
+KZ: Тізбек жинақталып үлгермеді: max_steps мәнін арттырыңыз. Әзірге бұл сандарға сенбеңіз.
+EN: The chain has not converged: increase max_steps. Do not trust the numbers yet.
 
 [fit.sampler]
-ru: Неизвестный сэмплер {0}. Есть: mcmc, polychord.
-kk: Белгісіз сэмплер: {0}. Бар сэмплерлер: mcmc, polychord.
-en: Unknown sampler {0}. Available: mcmc, polychord.
+RU: Неизвестный сэмплер {0}. Есть: mcmc, polychord.
+KZ: Белгісіз сэмплер: {0}. Бар сэмплерлер: mcmc, polychord.
+EN: Unknown sampler {0}. Available: mcmc, polychord.
 
 [fit.processes]
-ru: Число процессов должно быть целым и не меньше 1.
-kk: Процестер саны 1-ден кем емес бүтін сан болуы керек.
-en: The number of processes must be an integer of at least 1.
+RU: Число процессов должно быть целым и не меньше 1.
+KZ: Процестер саны 1-ден кем емес бүтін сан болуы керек.
+EN: The number of processes must be an integer of at least 1.
 
 [fit.dataset]
-ru: Неизвестный набор данных: {0}. Есть: {1}.
-kk: Белгісіз деректер жинағы: {0}. Бар жинақтар: {1}.
-en: Unknown dataset: {0}. Available: {1}.
+RU: Неизвестный набор данных: {0}. Есть: {1}.
+KZ: Белгісіз деректер жинағы: {0}. Бар жинақтар: {1}.
+EN: Unknown dataset: {0}. Available: {1}.
 
 [fit.nuisance]
-ru: Неизвестный дополнительный параметр: {0}. Есть: {1}.
-kk: Белгісіз қосымша параметр: {0}. Бар параметрлер: {1}.
-en: Unknown nuisance parameter: {0}. Available: {1}.
+RU: Неизвестный дополнительный параметр: {0}. Есть: {1}.
+KZ: Белгісіз қосымша параметр: {0}. Бар параметрлер: {1}.
+EN: Unknown nuisance parameter: {0}. Available: {1}.
 
 [fit.no_data]
-ru: Не скачаны данные: {0}. Выполните команду: {1}
-kk: Деректер жүктелмеген: {0}. Мына команданы орындаңыз: {1}
-en: The data are not downloaded: {0}. Run this command: {1}
+RU: Не скачаны данные: {0}. Выполните команду: {1}
+KZ: Деректер жүктелмеген: {0}. Мына команданы орындаңыз: {1}
+EN: The data are not downloaded: {0}. Run this command: {1}
 
 [fit.no_mpi]
-ru: Не найдена программа mpirun, без нее расчет идет только на одном ядре. Укажите processes=1 или установите ее командой: {0}
-kk: mpirun бағдарламасы табылмады, онсыз есептеу тек бір ядрода жүреді. processes=1 деп көрсетіңіз немесе оны мына командамен орнатыңыз: {0}
-en: mpirun is not found, and without it only one core can be used. Set processes=1 or install it with this command: {0}
+RU: Не найдена программа mpirun, без нее расчет идет только на одном ядре. Укажите processes=1 или установите ее командой: {0}
+KZ: mpirun бағдарламасы табылмады, онсыз есептеу тек бір ядрода жүреді. processes=1 деп көрсетіңіз немесе оны мына командамен орнатыңыз: {0}
+EN: mpirun is not found, and without it only one core can be used. Set processes=1 or install it with this command: {0}
 
 [fit.no_polychord]
-ru: PolyChord не установлен. Выполните команду: {0}
-kk: PolyChord орнатылмаған. Мына команданы орындаңыз: {0}
-en: PolyChord is not installed. Run this command: {0}
+RU: PolyChord не установлен. Выполните команду: {0}
+KZ: PolyChord орнатылмаған. Мына команданы орындаңыз: {0}
+EN: PolyChord is not installed. Run this command: {0}
 
 [fit.exists]
-ru: В папке {0} уже есть результат. Укажите другую папку или overwrite=True, чтобы заменить его.
-kk: {0} папкасында нәтиже бұрыннан бар. Басқа папканы көрсетіңіз немесе оны ауыстыру үшін overwrite=True деп жазыңыз.
-en: Folder {0} already has a result. Choose another folder or set overwrite=True to replace it.
+RU: В папке {0} уже есть результат. Укажите другую папку или overwrite=True, чтобы заменить его.
+KZ: {0} папкасында нәтиже бұрыннан бар. Басқа папканы көрсетіңіз немесе оны ауыстыру үшін overwrite=True деп жазыңыз.
+EN: Folder {0} already has a result. Choose another folder or set overwrite=True to replace it.
 
 [fit.failed]
-ru: Расчет Cobaya остановился с ошибкой. Весь вывод в файле {0}, последние строки: {1}
-kk: Cobaya есептеуі қатемен тоқтады. Толық шығысы {0} файлында, соңғы жолдары: {1}
-en: The Cobaya run failed. The full output is in {0}, the last lines are: {1}
+RU: Расчет Cobaya остановился с ошибкой. Весь вывод в файле {0}, последние строки: {1}
+KZ: Cobaya есептеуі қатемен тоқтады. Толық шығысы {0} файлында, соңғы жолдары: {1}
+EN: The Cobaya run failed. The full output is in {0}, the last lines are: {1}
 
 [fit.edge_low]
-ru: {0}: распределение упирается в нижнюю границу приора ({1}). Интервал зависит от приора.
-kk: {0}: үлестірім приордың төменгі шегіне тіреледі ({1}). Интервал приорға тәуелді.
-en: {0}: the distribution reaches the lower prior bound ({1}). The interval depends on the prior.
+RU: {0}: распределение упирается в нижнюю границу приора ({1}). Интервал зависит от приора.
+KZ: {0}: үлестірім приордың төменгі шегіне тіреледі ({1}). Интервал приорға тәуелді.
+EN: {0}: the distribution reaches the lower prior bound ({1}). The interval depends on the prior.
 
 [fit.edge_high]
-ru: {0}: распределение упирается в верхнюю границу приора ({1}). Интервал зависит от приора.
-kk: {0}: үлестірім приордың жоғарғы шегіне тіреледі ({1}). Интервал приорға тәуелді.
-en: {0}: the distribution reaches the upper prior bound ({1}). The interval depends on the prior.
+RU: {0}: распределение упирается в верхнюю границу приора ({1}). Интервал зависит от приора.
+KZ: {0}: үлестірім приордың жоғарғы шегіне тіреледі ({1}). Интервал приорға тәуелді.
+EN: {0}: the distribution reaches the upper prior bound ({1}). The interval depends on the prior.
 
 # ----- Установка -----
 
 [install.missing]
-ru: Не хватает программ: {0}. Установите их командой ниже и повторите. {1}
-kk: Бағдарламалар жетіспейді: {0}. Оларды төмендегі командамен орнатып, қайталаңыз. {1}
-en: Some programs are missing: {0}. Install them with the command below and try again. {1}
+RU: Не хватает программ: {0}. Установите их командой ниже и повторите. {1}
+KZ: Бағдарламалар жетіспейді: {0}. Оларды төмендегі командамен орнатып, қайталаңыз. {1}
+EN: Some programs are missing: {0}. Install them with the command below and try again. {1}
 
 [install.done]
-ru: Готово.
-kk: Дайын.
-en: Done.
+RU: Готово.
+KZ: Дайын.
+EN: Done.
 
 [install.failed]
-ru: Установка не удалась. Скопируйте весь вывод выше и пришлите его разработчику.
-kk: Орнату сәтсіз аяқталды. Жоғарыдағы барлық шығысты көшіріп, әзірлеушіге жіберіңіз.
-en: The installation failed. Copy all the output above and send it to the developer.
+RU: Установка не удалась. Скопируйте весь вывод выше и пришлите его разработчику.
+KZ: Орнату сәтсіз аяқталды. Жоғарыдағы барлық шығысты көшіріп, әзірлеушіге жіберіңіз.
+EN: The installation failed. Copy all the output above and send it to the developer.

@@ -1,6 +1,6 @@
 """Отчет: PDF, каждый график отдельным файлом и подписи к ним.
 
-    folder = make_report(fits, "reports", reference, language="kk")
+    folder = make_report(fits, "reports", reference, language="KZ")
 
 fits и reference это словари {подпись: результат run_cobaya}: модель пользователя и ΛCDM на тех же данных. Каждый
 отчет ложится в новую папку с датой и временем, поэтому старые не затираются. Все тексты берутся из папки texts.
@@ -32,13 +32,14 @@ from .text import latex_name, plain_number
 
 WIDTH = A4[0] - 4 * cm
 LOGO = Path(__file__).resolve().parents[2] / "assets" / "h0-icon.ico"
+PDF_LANGUAGE = {"RU": "ru", "KZ": "kk", "EN": "en"}      # в PDF нужны коды языков по ISO 639, их читают экранные дикторы
 LINE = colors.HexColor("#BBBBBB")
 
 
 def make_report(fits, folder="reports", reference=None, language=None):
     """Сохраняет отчет, графики и подписи. Возвращает папку, в которую они легли.
 
-    language    "ru", "kk" или "en"; None: язык, выбранный в set_language
+    language    "RU", "KZ" или "EN"; None: язык, выбранный в set_language
     """
     with using(language):
         if not fits:
@@ -153,7 +154,7 @@ class _Pdf:
         self.text("report.authors")
         document = SimpleDocTemplate(str(path), pagesize=A4, leftMargin=2 * cm, rightMargin=2 * cm,
                                      topMargin=1.8 * cm, bottomMargin=1.8 * cm, title=say("report.title"),
-                                     author="HubbleTester", lang=get_language())
+                                     author="HubbleTester", lang=PDF_LANGUAGE[get_language()])
         document.build(self.story, onFirstPage=self.footer, onLaterPages=self.footer)
 
     @staticmethod
@@ -164,7 +165,7 @@ class _Pdf:
 
     def header(self):
         size = 1.5 * cm
-        date = "%Y-%m-%d %H:%M" if get_language() == "en" else "%d.%m.%Y %H:%M"
+        date = "%Y-%m-%d %H:%M" if get_language() == "EN" else "%d.%m.%Y %H:%M"
         title = [Paragraph(rich("report.title"), self.styles["title"]),
                  Paragraph(f"{datetime.now():{date}}", self.styles["text"])]
         self.story += [Table([[Image(str(LOGO), size, size), title]], [size + 0.4 * cm, WIDTH - size - 0.4 * cm],

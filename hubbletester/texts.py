@@ -1,6 +1,6 @@
-"""Все тексты программы на трех языках: русский (ru), казахский (kk), английский (en).
+"""Все тексты программы на трех языках: русский (RU), казахский (KZ), английский (EN).
 
-    set_language("kk")              # язык всего, что программа выводит дальше
+    set_language("KZ")              # язык всего, что программа выводит дальше
     say("report.title")             # текст из папки texts на выбранном языке
 
 Сами тексты лежат в папке texts в обычных текстовых файлах, их можно править без знания программирования.
@@ -14,13 +14,15 @@ from html import escape
 from pathlib import Path
 
 FOLDER = Path(__file__).resolve().parents[1] / "texts"
-LANGUAGES = {"ru": "Русский", "kk": "Қазақша", "en": "English"}
-_current = "ru"
+LANGUAGES = {"RU": "Русский", "KZ": "Қазақша", "EN": "English"}
+_current = "RU"
 
 
 # --- выбор языка ----------------------------------------------------------------
 def set_language(language):
+    """language: "RU", "KZ" или "EN", регистр букв не важен."""
     global _current
+    language = str(language).upper()
     if language not in LANGUAGES:
         raise ValueError(f"Unknown language: {language}. " + ", ".join(f"{k}: {v}" for k, v in LANGUAGES.items()))
     _current = language
@@ -43,27 +45,27 @@ def using(language=None):
 
 # --- чтение файлов ----------------------------------------------------------------
 def read(path):
-    """{имя: {язык: текст}}. Строка без «ru:», «kk:», «en:» в начале продолжает предыдущую."""
+    """{имя: {язык: текст}}. Строка без «RU:», «KZ:», «EN:» в начале продолжает предыдущую."""
     out, entry, language = {}, None, None
     for number, line in enumerate(path.read_text(encoding="utf-8-sig").splitlines(), 1):
         line = line.strip()
         if not line or line.startswith("#"):
             continue
-        name, start = re.fullmatch(r"\[([\w.]+)\]", line), re.match(rf"({'|'.join(LANGUAGES)}):\s*", line)
+        name, start = re.fullmatch(r"\[([\w.]+)\]", line), re.match(rf"({'|'.join(LANGUAGES)}|KK):\s*", line, re.I)
         if name:
             if name[1] in out:
                 raise ValueError(f"{path.name}, строка {number}: [{name[1]}] уже есть выше.")
             entry = out[name[1]] = {}
             language = None
         elif start and entry is not None:
-            language = start[1]
+            language = start[1].upper().replace("KK", "KZ")      # KK: прежнее обозначение казахского
             if language in entry:
                 raise ValueError(f"{path.name}, строка {number}: второй раз {language}:.")
             entry[language] = line[start.end():]
         elif language:
             entry[language] = f"{entry[language]} {line}".strip()
         else:
-            raise ValueError(f"{path.name}, строка {number}: перед текстом нужны [имя] и язык, например ru:")
+            raise ValueError(f"{path.name}, строка {number}: перед текстом нужны [имя] и язык, например RU:")
     return out
 
 
@@ -83,7 +85,7 @@ TEXTS = load()
 def say(name, /, *args, lang=None, **named):
     """Текст с подставленными значениями. Если перевода нет, берется английский, потом русский."""
     entry = TEXTS[name]
-    text = entry.get(lang or _current) or entry.get("en") or entry["ru"]
+    text = entry.get((lang or _current).upper()) or entry.get("EN") or entry["RU"]
     values = {**{str(i): value for i, value in enumerate(args)}, **named}
     # не str.format: в текстах есть LaTeX, и его фигурные скобки должны остаться как есть
     return re.sub(r"\{(\w+)\}", lambda m: str(values.get(m[1], m[0])), text)
@@ -168,8 +170,8 @@ def problems(texts):
         for language, text in entry.items():
             if text.count("$") % 2:
                 out.append(f"[{name}] {language}: знак $ без пары")
-            if language == "ru" and re.search("[ёЁ—–]", text):
-                out.append(f"[{name}] ru: буква «ё» или длинное тире")
+            if language == "RU" and re.search("[ёЁ—–]", text):
+                out.append(f"[{name}] RU: буква «ё» или длинное тире")
     return out
 
 
