@@ -1,4 +1,4 @@
-"""Полный расчёт через Cobaya на настоящих хронометрах.
+"""Полный расчет через Cobaya на настоящих хронометрах.
 
 Эталон для MCMC и PolyChord это прямое суммирование по сетке параметров, без случайных чисел.
 """
@@ -78,8 +78,8 @@ def test_seed_repeats_the_run_on_one_core(sampler, tmp_path):
 def test_existing_result_is_kept_unless_asked(tmp_path):
     settings = RunSettings(processes=1, precision=0.05)
     run_cobaya(LCDM, PRIORS, ["CC"], tmp_path, settings)
-    (tmp_path / "chain.9.txt").write_text("остаток старого расчёта")
-    (tmp_path / "notes.txt").write_text("моё")
+    (tmp_path / "chain.9.txt").write_text("остаток старого расчета")
+    (tmp_path / "notes.txt").write_text("мое")
     with pytest.raises(FitError) as error:
         run_cobaya(LCDM, PRIORS, ["CC"], tmp_path, settings)
     assert error.value.code == "exists"
@@ -97,7 +97,7 @@ def test_bad_run(code, change, tmp_path):
     arguments = {"priors": PRIORS, "datasets": ["CC"], "settings": RunSettings(processes=1), **change}
     with pytest.raises(FitError) as error:
         run_cobaya(LCDM, folder=tmp_path / "run", **arguments)
-    assert error.value.code == code and error.value.message("en")
+    assert error.value.code == code and error.value.message("EN")
     assert not (tmp_path / "run").exists()
 
 

@@ -7,15 +7,17 @@ k: число всех параметров вместе с Mb и rdrag, N: чи
 
 В DIC за точечную оценку взята лучшая точка, а не средние параметры: при плоских приорах это мода апостериорного
 распределения, такой выбор допускают и авторы DIC, Spiegelhalter et al. (2002), раздел 2.6. Средние не годятся для одних BAO: H_0 и r_d там
-лежат на гиперболе, и их средние на неё не попадают.
+лежат на гиперболе, и их средние на нее не попадают.
 """
 from dataclasses import dataclass
 
 import numpy as np
 
-# |разность| меньше порога -> слово; последнее слово для всего, что больше
-SCALE_IC = ((2, "различие несущественно"), (6, "умеренное"), (10, "сильное"), (np.inf, "очень сильное"))
-SCALE_LOG_Z = ((1, "различие несущественно"), (2.5, "слабое"), (5, "умеренное"), (np.inf, "сильное"))
+from ..texts import say
+
+# |разность| меньше порога -> имя вывода (verdict...) в texts/report.txt; последнее для всего, что больше
+SCALE_IC = ((2, "none"), (6, "moderate"), (10, "strong"), (np.inf, "very_strong"))
+SCALE_LOG_Z = ((1, "none"), (2.5, "weak"), (5, "moderate"), (np.inf, "strong"))
 
 
 @dataclass(frozen=True)
@@ -63,17 +65,15 @@ class Difference:
 
     def verdict(self):
         scale = SCALE_LOG_Z if self.name == "LogZ" else SCALE_IC
-        index = next(i for i, (limit, _) in enumerate(scale) if abs(self.value) < limit)
-        word = scale[index][1]
-        if index:
-            word += " преимущество " + ("модели" if self.for_model else "ΛCDM")
-        return word
+        strength = next(word for limit, word in scale if abs(self.value) < limit)
+        side = "" if strength == "none" else ".model" if self.for_model else ".lcdm"
+        return say(f"verdict.{strength}{side}")
 
 
 def differences(fit, reference):
     """Список Difference: AIC, BIC, DIC и LogZ, если его считали для обеих моделей."""
     if set(fit.chi2_parts) != set(reference.chi2_parts):
-        raise ValueError("Сравнивать можно только расчёты на одних и тех же данных.")
+        raise ValueError(say("notebook.same_data"))
     model, lcdm = criteria(fit), criteria(reference)
     out = [Difference(name.upper(), getattr(model, name) - getattr(lcdm, name)) for name in ("aic", "bic", "dic")]
     if model.log_z is not None and lcdm.log_z is not None:

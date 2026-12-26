@@ -1,4 +1,4 @@
-"""Графики и отчёты."""
+"""Графики, подписи к ним и отчеты."""
 from .criteria import criteria, differences
 from .kinematics import kinematics
 from .overview import overview

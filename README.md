@@ -1,27 +1,30 @@
-<img src="assets/h0-icon.svg" width="96" alt="Логотип HubbleTester">
+<img src="assets/h0-icon.svg" width="96" alt="HubbleTester logo">
+
+English | [Русский](README.RU.md) | [Қазақша](README.KZ.md)
 
 # HubbleTester
 
-Проверка космологических моделей H(z) на данных наблюдений: космических хронометрах, сверхновых Pantheon+SH0ES
-и BAO из DESI DR2, по отдельности и вместе. Параметры считает Cobaya (MCMC и PolyChord), итог собирается
-в PDF-отчёт с графиками, переходом к ускоренному расширению и сравнением с ΛCDM.
+HubbleTester tests cosmological models H(z) against observations: cosmic chronometers, Pantheon+SH0ES supernovae and
+BAO from DESI DR2, separately and together. Cobaya computes the parameters (MCMC and PolyChord), and the result is
+collected in a PDF report with plots, the transition to accelerated expansion and a comparison with ΛCDM. The report,
+plots and messages are available in three languages: Russian, Kazakh and English.
 
-**Публикуя результат, сошлитесь на авторов данных и программ.** Полный список с первоисточниками:
+**When you publish a result, please cite the authors of the data and software.** Full list with the original sources:
 [REFERENCES.md](REFERENCES.md).
 
-# Установка (Linux или WSL)
+# Installation (Linux or WSL)
 
-Откройте терминал в этой папке.
+Open a terminal in this folder.
 
-**1. Системные программы.** Компиляторы собирают PolyChord, OpenMPI позволяет считать на нескольких ядрах.
-Команда спросит ваш пароль; при вводе он не виден, это нормально.
+**1. System programs.** The compilers build PolyChord, and OpenMPI lets the program use several cores. The command asks
+for your password; it is not shown while you type, this is normal.
 
 ```bash
 sudo apt update
 sudo apt install -y python3-venv build-essential gfortran python3-dev openmpi-bin libopenmpi-dev
 ```
 
-**2. Окружение и библиотеки.** Если окружение уже есть, создавать его не нужно, только включить (вторая строка).
+**2. Environment and libraries.** If the environment already exists, you only need to activate it (the second line).
 
 ```bash
 python3 -m venv ~/.hubbletester
@@ -29,27 +32,28 @@ source ~/.hubbletester/bin/activate
 pip install -r requirements.txt
 ```
 
-**3. PolyChord и данные.** PolyChord скачивается с официальной страницы на GitHub и собирается на вашем
-компьютере. Данные сверхновых и BAO скачивает Cobaya, на диске они занимают около 220 МБ.
+**3. PolyChord and data.** PolyChord is downloaded from its official GitHub page and built on your computer. Cobaya
+downloads the supernova and BAO data, they take about 220 MB on disk.
 
 ```bash
 python -m hubbletester.install
 ```
 
-**4. Проверка и запуск.** Тесты идут 3-6 минут; в конце должно быть `passed` и ни одного `failed`.
+**4. Check and start.** The tests take 3-6 minutes; at the end you should see `passed` and no `failed`.
 
 ```bash
 python -m pytest
 jupyter lab hubbletester.ipynb
 ```
 
-Нужен Python 3.10 или новее. В следующий раз достаточно включить окружение и запустить последнюю команду.
+You need Python 3.10 or newer. Next time, just activate the environment and run the last command. The explanations inside
+the notebook are in Russian for now; the report, plots and messages follow the language you choose in its first cell.
 
-# Парсер формул H(z)
+# H(z) formula parser
 
-Читает формулу H(z) в LaTeX, показывает, как она понята, и превращает её в быструю функцию numpy.
+Reads an H(z) formula in LaTeX, shows how it was understood and turns it into a fast numpy function.
 
-## Как пользоваться из кода
+## Use from code
 
 ```python
 import numpy as np
@@ -59,57 +63,57 @@ f = parse_hubble(r"H_0\sqrt{\Omega_m(1+z)^3 + 1 - \Omega_m}", ["H_0", r"\Omega_m
 z = np.linspace(0, 2, 50)
 values = {"H_0": 70, "Omega_m": 0.3}
 
-f.readback              # LaTeX: как программа поняла формулу
+f.readback              # LaTeX: how the program understood the formula
 f(z, values)            # H(z)
-f.function(1)(z, values)  # первая производная по z; 2, 3 - следующие
-f.check(z, values)      # список проблем: где и при каком z формула не определена
+f.function(1)(z, values)  # first derivative in z; 2, 3 are the next ones
+f.check(z, values)      # list of problems: where and at which z the formula is undefined
 ```
 
-Имена в `values` смотрите в `f.params`: `\Omega_{m0}` становится `Omega_m0`, `\lambda` становится `lambda_`
-(слово `lambda` в Python занято).
+See `f.params` for the names used in `values`: `\Omega_{m0}` becomes `Omega_m0`, and `\lambda` becomes `lambda_` (the word
+`lambda` is reserved in Python).
 
-## Что можно писать
+## What you can write
 
-| Что | Примеры |
+| What | Examples |
 |---|---|
-| Левая часть (необязательна) | `H(z) = ...`, `H^2(z) = ...` |
-| Умножение | `H_0 z`, `2 \cdot z`, `a \times b`, `a*b` |
-| Дроби, корни, степени | `\frac{a}{b}`, `\sqrt{x}`, `\sqrt[3]{x}`, `x^{3(1+w)}` |
-| Функции | `\exp \ln \lg \log_{10} \sin \cos \tan \cot \sinh \cosh \tanh \coth \arcsin \arccos \arctan` |
-| Обратные гиперболические | `\operatorname{arsinh}(x)`, `arcosh`, `artanh` |
-| Модуль и числа | `\left\|x\right\|`, `\pi`, `e` (если `e` не объявлен параметром) |
-| Ламберт, ветвь W₀ | `\mathrm{W}(x)`, `\mathrm{W}_0(x)`, `W_0(x)` |
-| Ламберт, ветвь W₋₁ | `\mathrm{W}_{-1}(x)`, `W_{-1}(x)` |
+| Left-hand side (optional) | `H(z) = ...`, `H^2(z) = ...` |
+| Multiplication | `H_0 z`, `2 \cdot z`, `a \times b`, `a*b` |
+| Fractions, roots, powers | `\frac{a}{b}`, `\sqrt{x}`, `\sqrt[3]{x}`, `x^{3(1+w)}` |
+| Functions | `\exp \ln \lg \log_{10} \sin \cos \tan \cot \sinh \cosh \tanh \coth \arcsin \arccos \arctan` |
+| Inverse hyperbolic | `\operatorname{arsinh}(x)`, `arcosh`, `artanh` |
+| Absolute value and numbers | `\left\|x\right\|`, `\pi`, `e` (unless `e` is declared as a parameter) |
+| Lambert, branch W₀ | `\mathrm{W}(x)`, `\mathrm{W}_0(x)`, `W_0(x)` |
+| Lambert, branch W₋₁ | `\mathrm{W}_{-1}(x)`, `W_{-1}(x)` |
 
-## Что считается ошибкой, потому что читается двояко
+## What is an error because it is ambiguous
 
-| Запись | Как написать |
+| Input | Write instead |
 |---|---|
-| `1/2(1+z)` | `\frac{1}{2}(1+z)` или `\frac{1}{2(1+z)}` |
-| `\ln(1+z)^2` | `\ln^2(1+z)` или `\ln((1+z)^2)` |
+| `1/2(1+z)` | `\frac{1}{2}(1+z)` or `\frac{1}{2(1+z)}` |
+| `\ln(1+z)^2` | `\ln^2(1+z)` or `\ln((1+z)^2)` |
 | `\ln 2z` | `\ln(2z)` |
-| `z2` | `z^2`, `z_2` или `2z` |
-| `w(z)`, если `w` параметр | `w \cdot z` |
-| `W(x)`, если `W` не объявлен | `\mathrm{W}(x)` |
+| `z2` | `z^2`, `z_2` or `2z` |
+| `w(z)`, if `w` is a parameter | `w \cdot z` |
+| `W(x)`, if `W` is not declared | `\mathrm{W}(x)` |
 
-## Чего пока нет
+## What is not supported yet
 
-Интегралов, производных, сумм, условий вида «если z < z_t» и формул, где H(z) задана неявно уравнением.
+Integrals, derivatives, sums, conditions such as "if z < z_t", and formulas where H(z) is given implicitly by an equation.
 
-## Устройство
+## Files
 
-| Файл | Что делает |
+| File | What it does |
 |---|---|
-| `errors.py` | тексты всех сообщений, русский и английский |
-| `lexer.py` | режет строку на числа, буквы, команды |
-| `parser.py` | собирает дерево формулы, ловит неоднозначности |
-| `nodes.py` | показ формулы, перевод в sympy, прямое вычисление |
-| `lambert.py` | вещественные ветви функции Ламберта |
-| `model.py` | `parse_hubble` и готовая формула |
+| `errors.py` | an error in the formula and the arrow under its place |
+| `lexer.py` | splits the string into numbers, letters and commands |
+| `parser.py` | builds the formula tree, catches ambiguities |
+| `nodes.py` | shows the formula, converts it to sympy, evaluates it directly |
+| `lambert.py` | real branches of the Lambert function |
+| `model.py` | `parse_hubble` and the finished formula |
 
-# Космические хронометры
+# Cosmic chronometers
 
-33 измерения H(z). На них же идёт быстрый пробный фит; из кода:
+33 measurements of H(z). The quick trial fit also uses them; from code:
 
 ```python
 from hubbletester.data import chronometers_33
@@ -124,185 +128,230 @@ result = quick_fit(f, {"H_0": (50, 90), "Omega_m": (0.1, 0.5)}, [ChronometerLike
 print(result.table())
 ```
 
-## Данные
+## Data
 
-Файлы лежат в папке `data`. Источник каждой точки указан в столбце `reference`, сами статьи в
+The files are in the `data` folder. The source of each point is given in the `reference` column, the papers themselves in
 [REFERENCES.md](REFERENCES.md).
 
-- `cc33.csv`: 33 точки из таблицы 1.1 в arXiv:2307.09501, без двух точек z = 0.75.
-- `cc33_cov.txt`: ковариация C_ij = δ_ij σ_i² + H_i H_j (a_i a_j + b_i b_j). Здесь σ это `sigma_quoted`,
-  a и b это доли ошибки от модели звёздного населения (столбец Odd One Out) и от начальной функции масс (IMF)
-  из таблицы 3 в arXiv:2003.07362, линейно интерполированные по z. Вклад звёздной библиотеки не включён.
-- В [примерах Moresco](https://gitlab.com/mmoresco/CCcovariance) этот рецепт применён к 15 точкам, и там же
-  сказано, что его можно распространить на всю подборку. Здесь он применён ко всем 33 точкам.
+- `cc33.csv`: 33 points from Table 1.1 of arXiv:2307.09501, without the two points at z = 0.75.
+- `cc33_cov.txt`: the covariance C_ij = δ_ij σ_i² + H_i H_j (a_i a_j + b_i b_j). Here σ is `sigma_quoted`, and a and b are
+  the fractional errors from the stellar population model (the Odd One Out column) and from the initial mass function
+  (IMF) in Table 3 of arXiv:2003.07362, linearly interpolated in z. The stellar library contribution is not included.
+- In the [examples by Moresco](https://gitlab.com/mmoresco/CCcovariance) this recipe is applied to 15 points, and it is
+  stated there that it can be extended to the whole compilation. Here it is applied to all 33 points.
 
-Как выбор ковариации меняет H₀ для ΛCDM (приоры 50-90 и 0.1-0.5):
+How the choice of covariance changes H₀ for ΛCDM (priors 50-90 and 0.1-0.5):
 
-| Ковариация | H₀ |
+| Covariance | H₀ |
 |---|---|
-| эта матрица | 66.8 ± 5.2 |
-| корреляции только у 15 точек Moresco | 69.0 ± 4.1 |
-| все 33 точки и вклад звёздной библиотеки | 62.6 +7.1 −6.4 |
+| this matrix | 66.8 ± 5.2 |
+| correlations only for the 15 points of Moresco | 69.0 ± 4.1 |
+| all 33 points and the stellar library contribution | 62.6 +7.1 −6.4 |
 
-## Устройство
+## Files
 
-| Файл | Что делает |
+| File | What it does |
 |---|---|
-| `data/chronometers.py` | читает таблицу и матрицу, проверяет, что они подходят друг к другу |
-| `likelihoods/chronometers.py` | chi2 с полной ковариацией |
-| `sampling/quick.py` | пробный фит (emcee) и его настройки, в том числе seed |
-| `sampling/result.py` | результат любой подгонки: интервалы, таблицы, предупреждения |
+| `data/chronometers.py` | reads the table and the matrix, checks that they match |
+| `likelihoods/chronometers.py` | chi2 with the full covariance |
+| `sampling/quick.py` | the trial fit (emcee) and its settings, including the seed |
+| `sampling/result.py` | the result of any fit: intervals, tables, warnings |
 
-# Графики, критерии и PDF-отчёт
+# Plots, criteria and the PDF report
 
 ```python
 from hubbletester.results import make_report, overview
 from hubbletester.sampling import run_lcdm
 
-fits = {"SN": one, "вместе": joint}         # результаты run_cobaya, см. следующий раздел
+fits = {"SN": one, "joint": joint}          # results of run_cobaya, see the next section
 reference = {"SN": run_lcdm(priors, ["SN"], "runs/lcdm_sn", settings),
-             "вместе": run_lcdm(priors, ["CC", "SN", "BAO"], "runs/lcdm_all", settings)}
-print(overview(fits, reference))            # коротко, текстом
-make_report(fits, "reports", reference)     # report.pdf и каждый график отдельным PNG
+             "joint": run_lcdm(priors, ["CC", "SN", "BAO"], "runs/lcdm_all", settings)}
+print(overview(fits, reference))            # a short text summary
+make_report(fits, "reports", reference, language="EN")      # "RU", "KZ" or "EN"
 ```
 
-Каждый отчёт ложится в новую папку с датой и временем, старые не затираются. Чтобы отчёты попадали на рабочий стол
-Windows, укажите в блокноте `report_folder = "/mnt/c/Users/ИМЯ/Desktop/HubbleTester"`. Без `reference` отчёт тоже
-строится, но без сравнения с ΛCDM.
+Every report goes into a new folder named by date and time, old ones are not overwritten. To get the reports on the
+Windows desktop, set `report_folder = "/mnt/c/Users/NAME/Desktop/HubbleTester"` in the notebook. Without `reference` the
+report is still made, but without the comparison with ΛCDM.
 
-**Что в отчёте**
+**What the report folder contains**
 
-- **Параметры** с ошибками ±1σ для каждого расчёта.
-- **Переход к ускоренному расширению:** красное смещение z_t, при котором q(z_t) = 0, с ошибкой ±1σ. Он есть и в
-  таблице, и на графике q(z). Если q меняет знак несколько раз, берётся ближайший к нам переход от замедления к
-  ускорению; ищется он на 0 < z < 2.5.
-- **q(z), j(z), ω_eff(z)** с полосами 68% и их значения сегодня. Производные H(z) берутся из формулы, а не численно.
-  ω_eff = (2q − 1)/3 описывает всё содержимое плоской Вселенной, а не одну тёмную энергию.
-- **Треугольные графики:** отдельно для каждого расчёта и все расчёты на одном графике.
-- **Соответствие данным:** H(z) с хронометрами, μ(z) со сверхновыми, расстояния BAO.
-- **AIC, BIC, DIC и LogZ** (LogZ только у PolyChord), их разности с ΛCDM и словесное толкование.
-- **Настройки расчёта** и список статей, на которые нужно сослаться, из [REFERENCES.md](REFERENCES.md).
+| File | What it is |
+|---|---|
+| `report.pdf` | the full report |
+| `figures/*.png` | every plot separately, 600 dots per inch (about 3900 pixels wide) |
+| `figures/*.pdf` | the same plots as vector graphics: for journals and LaTeX |
+| `captions.txt` | captions of all plots, ready to paste into Word |
+| `captions.tex` | ready `figure` blocks with captions for LaTeX |
 
-**Как считаются критерии**
+**What the report contains**
 
-| Критерий | Формула | Границы |
+- **Parameters** with ±1σ errors for every run.
+- **Transition to accelerated expansion:** the redshift z_t at which q(z_t) = 0, with its ±1σ error. It is shown both in the
+  table and on the q(z) plot. If q changes sign several times, the transition from deceleration to acceleration nearest to
+  us is taken; it is searched for at 0 < z < 2.5.
+- **q(z), j(z), ω_eff(z)** with 68% bands and their values today. The derivatives of H(z) come from the formula, not from
+  numerical differences. ω_eff = (2q − 1)/3 describes the total content of a flat Universe, not dark energy alone.
+- **Triangle plots:** one for every run and one with all runs together.
+- **Fit to the data:** H(z) with chronometers, μ(z) with supernovae, BAO distances.
+- **AIC, BIC, DIC and LogZ** (LogZ only with PolyChord), their differences from ΛCDM and what they mean in words.
+- **Settings of the run** and the list of papers to cite, taken from [REFERENCES.md](REFERENCES.md).
+
+**How the criteria are computed**
+
+| Criterion | Formula | Limits |
 |---|---|---|
 | AIC | χ²_min + 2k | 2, 6, 10 |
 | BIC | χ²_min + k ln N | 2, 6, 10 |
-| DIC | χ²_min + 2p_D, где p_D = ⟨χ²⟩ − χ²_min | 2, 6, 10 |
-| LogZ | считает PolyChord | 1, 2.5, 5 |
+| DIC | χ²_min + 2p_D, where p_D = ⟨χ²⟩ − χ²_min | 2, 6, 10 |
+| LogZ | computed by PolyChord | 1, 2.5, 5 |
 
-k это все параметры вместе с Mb и rdrag. Шкала 2, 6, 10 предложена Kass и Raftery (1995) для BIC, к AIC и DIC она
-применена по обычаю; шкала для LogZ из [Trotta (2008)](https://arxiv.org/abs/0803.4089). В DIC точечной оценкой
-служит лучшая точка, а не средние параметры: у одних BAO H₀ и r_d лежат на гиперболе, и средние на неё не попадают.
+k counts all parameters including Mb and rdrag. The scale 2, 6, 10 was proposed by Kass and Raftery (1995) for BIC, using it
+for AIC and DIC is a convention; the scale for LogZ is from [Trotta (2008)](https://arxiv.org/abs/0803.4089). The point
+estimate in DIC is the best-fit point, not the mean parameters: with BAO alone, H₀ and r_d lie on a hyperbola, and their
+means do not fall on it.
 
-## Устройство
+## Files
 
-| Файл | Что делает |
+| File | What it does |
 |---|---|
-| `results/kinematics.py` | q(z), j(z), ω_eff(z) и z перехода |
-| `results/criteria.py` | критерии и их толкование |
-| `results/plots.py` | все графики |
-| `results/report.py` | папка с отчётом: PDF и PNG |
-| `results/overview.py` | короткий текстовый итог |
-| `results/references.py` | достаёт из `REFERENCES.md` нужные статьи |
-| `results/text.py` | округление чисел и названия параметров |
+| `results/kinematics.py` | q(z), j(z), ω_eff(z) and the transition redshift |
+| `results/criteria.py` | the criteria and their interpretation |
+| `results/plots.py` | all plots |
+| `results/figures.py` | saves the plots in high resolution and their captions |
+| `results/report.py` | the report folder and the PDF itself |
+| `results/overview.py` | the short text summary |
+| `results/references.py` | takes the needed papers from `REFERENCES.md` (or `.RU.md`, `.KZ.md`) |
+| `results/text.py` | rounding of numbers and parameter names |
 
-# Полный расчёт через Cobaya
+# Languages and texts
+
+The language is chosen in the first cell of the notebook: `language = "RU"`, `"KZ"` or `"EN"`. From code:
+
+```python
+from hubbletester.texts import set_language
+set_language("EN")
+```
+
+All texts are plain text files in the `texts` folder, with the three languages side by side. You can edit them in any
+editor, no programming is needed:
+
+| File | What is in it |
+|---|---|
+| `texts/report.txt` | the report, labels on the plots, figure captions, short summaries |
+| `texts/messages.txt` | error messages and warnings |
+
+```
+[plot.model_median]
+RU: модель, медиана
+KZ: модель, медиана
+EN: model, median
+```
+
+Change only the text after `RU:`, `KZ:` and `EN:`. Leave placeholders such as `{data}` and formulas between `$` signs as they
+are. After editing, check the files; the command shows if anything is missing:
+
+```bash
+python -m hubbletester.texts
+```
+
+The notes in the reference list are kept separately: `REFERENCES.md`, `REFERENCES.RU.md`, `REFERENCES.KZ.md`.
+
+# Full run with Cobaya
 
 ```python
 from hubbletester.sampling import RunSettings, compare, run_cobaya
 
 priors = {"H_0": (50, 90), "Omega_m": (0.1, 0.5)}
 settings = RunSettings(sampler="polychord", seed=89889)
-one = run_cobaya(f, priors, ["SN"], "runs/sn", settings)                    # один набор
-joint = run_cobaya(f, priors, ["CC", "SN", "BAO"], "runs/all", settings)    # все вместе
+one = run_cobaya(f, priors, ["SN"], "runs/sn", settings)                    # one data set
+joint = run_cobaya(f, priors, ["CC", "SN", "BAO"], "runs/all", settings)    # all together
 print(joint.table())
-print(compare({"SN": one, "вместе": joint}))
+print(compare({"SN": one, "joint": joint}))
 ```
 
-`"runs/sn"` и `"runs/all"` это папки для результатов. Готовый результат в папке не затирается, пока не указано
+`"runs/sn"` and `"runs/all"` are the folders for the results. A finished result in a folder is not overwritten unless you set
 `overwrite=True`.
 
-| Набор | Что это | Точек | Дополнительный параметр |
+| Data set | What it is | Points | Extra parameter |
 |---|---|---|---|
-| `"CC"` | космические хронометры | 33 | нет |
-| `"SN"` | сверхновые Pantheon+ с цефеидами SH0ES | 1657 | `Mb`: абсолютная звёздная величина, приор от −20 до −18 |
-| `"BAO"` | DESI DR2, все объекты | 13 | `rdrag`: звуковой горизонт r_d в Мпк, приор от 100 до 200 |
+| `"CC"` | cosmic chronometers | 33 | none |
+| `"SN"` | Pantheon+ supernovae with SH0ES Cepheids | 1657 | `Mb`: absolute magnitude, prior from −20 to −18 |
+| `"BAO"` | DESI DR2, all tracers | 13 | `rdrag`: sound horizon r_d in Mpc, prior from 100 to 200 |
 
-Наборы можно сочетать как угодно. Приоры дополнительных параметров меняются так:
+The data sets can be combined in any way. The priors of the extra parameters are changed like this:
 `run_cobaya(..., nuisance={"rdrag": (140, 150)})`.
 
-**Что важно знать о данных**
+**What to know about the data**
 
-- **Вселенная считается плоской.** Сверхновые и BAO измеряют расстояния, и программа получает их интегралом от
-  1/H(z). Если в формуле есть кривизна Ω_k, расстояния будут неверны; хронометров это не касается.
-- **Одни BAO не измеряют H₀ и r_d по отдельности**, только произведение H(0)·r_d. Оно выводится отдельной строкой, а
-  интервалы H₀ и r_d в таком расчёте просто повторяют приоры. Вместе с CC или SN определяются оба.
-- **Сверхновые:** в файле 1701 точка, используются 1657: все с z > 0.01 и 77 точек в галактиках с цефеидами. H₀
-  здесь определяется цефеидами SH0ES.
+- **The Universe is assumed to be flat.** Supernovae and BAO measure distances, and the program obtains them as an integral
+  of 1/H(z). If the formula contains curvature Ω_k, the distances will be wrong; this does not affect chronometers.
+- **BAO alone do not measure H₀ and r_d separately**, only the product H(0)·r_d. It is printed on its own line, and the
+  intervals of H₀ and r_d in such a run simply repeat the priors. Together with CC or SN both are determined.
+- **Supernovae:** the file has 1701 points, 1657 are used: all with z > 0.01 and 77 points in Cepheid host galaxies. Here
+  H₀ is set by the SH0ES Cepheids.
 
-| Настройка | Что значит |
+| Setting | What it means |
 |---|---|
-| `sampler` | `"mcmc"`: параметры и ошибки. `"polychord"`: ещё и LogZ для сравнения моделей |
-| `seed` | начальное число генератора случайных чисел |
-| `processes` | сколько ядер занять; если не указано, занимаются все физические ядра |
-| `precision` | для MCMC: порог сходимости R-1, по умолчанию 0.003; меньше значит точнее и дольше |
-| `live` | для PolyChord: живых точек на параметр, по умолчанию 100; больше значит точнее и дольше |
+| `sampler` | `"mcmc"`: parameters and errors. `"polychord"`: also LogZ for comparing models |
+| `seed` | the starting number of the random number generator |
+| `processes` | how many cores to use; if not set, all physical cores are used |
+| `precision` | for MCMC: the convergence threshold R-1, 0.003 by default; smaller means more precise and slower |
+| `live` | for PolyChord: live points per parameter, 100 by default; larger means more precise and slower |
 
-ΛCDM, приоры как в примере, seed 89889, 4 ядра:
+ΛCDM, priors as in the example, seed 89889, 4 cores:
 
-| Данные | H₀ | Ω_m | H(0)·r_d, км/с | LogZ | MCMC | PolyChord |
+| Data | H₀ | Ω_m | H(0)·r_d, km/s | LogZ | MCMC | PolyChord |
 |---|---|---|---|---|---|---|
-| CC | 66.9 ± 5.2 | 0.333 +0.072 −0.060 | | −9.82 ± 0.05 | 6 с | 5 с |
-| SN | 73.5 ± 1.0 | 0.332 ± 0.018 | | −735.95 ± 0.16 | 1 мин | 2 мин |
-| BAO | не определяется | 0.298 ± 0.009 | 10153 ± 75 | −12.66 ± 0.13 | 1 мин | 1 мин |
-| CC+SN+BAO | 73.3 ± 1.0 | 0.303 ± 0.008 | 10112 ± 67 | −756.70 ± 0.18 | 2 мин | 7 мин |
+| CC | 66.9 ± 5.2 | 0.333 +0.072 −0.060 | | −9.82 ± 0.05 | 6 s | 5 s |
+| SN | 73.5 ± 1.0 | 0.332 ± 0.018 | | −735.95 ± 0.16 | 1 min | 2 min |
+| BAO | not determined | 0.298 ± 0.009 | 10153 ± 75 | −12.66 ± 0.13 | 1 min | 1 min |
+| CC+SN+BAO | 73.3 ± 1.0 | 0.303 ± 0.008 | 10112 ± 67 | −756.70 ± 0.18 | 2 min | 7 min |
 
-Параметры в таблице из MCMC, LogZ из PolyChord; параметры у обоих совпали в пределах 0.15σ. В объединённом расчёте
-M_B = −19.26 ± 0.03 и r_d = 137.9 ± 1.9 Мпк.
+The parameters in the table are from MCMC and LogZ is from PolyChord; the parameters of the two agree within 0.15σ. In the
+joint run M_B = −19.26 ± 0.03 and r_d = 137.9 ± 1.9 Mpc.
 
-С чем сверено:
+What it was checked against:
 
-- **CC:** сумма по сетке параметров даёт H₀ = 66.87 +5.31 −5.14, Ω_m = 0.332 +0.073 −0.061, LogZ = −9.76.
-- **SN:** в [arXiv:2202.04077](https://arxiv.org/abs/2202.04077) H₀ = 73.6 ± 1.1, Ω_m = 0.334 ± 0.018.
-- **BAO:** в [arXiv:2503.14738](https://arxiv.org/abs/2503.14738) Ω_m = 0.2975 ± 0.0086, H₀·r_d = 10154 ± 73 км/с.
-  Сумма по сетке даёт LogZ = −12.65.
+- **CC:** a sum over a parameter grid gives H₀ = 66.87 +5.31 −5.14, Ω_m = 0.332 +0.073 −0.061, LogZ = −9.76.
+- **SN:** [arXiv:2202.04077](https://arxiv.org/abs/2202.04077) has H₀ = 73.6 ± 1.1, Ω_m = 0.334 ± 0.018.
+- **BAO:** [arXiv:2503.14738](https://arxiv.org/abs/2503.14738) has Ω_m = 0.2975 ± 0.0086, H₀·r_d = 10154 ± 73 km/s.
+  A sum over a grid gives LogZ = −12.65.
 
-Модель с постоянным w вместо Λ (приор на w от −2 до 0) тоже совпала со статьями:
+A model with constant w instead of Λ (prior on w from −2 to 0) also agrees with the papers:
 
-| Данные | Здесь, PolyChord | В статье |
+| Data | Here, PolyChord | In the paper |
 |---|---|---|
 | SN | w = −0.91 +0.14 −0.17, Ω_m = 0.298 +0.063 −0.072 | [w = −0.90 ± 0.14, Ω_m = 0.309 +0.063 −0.069](https://arxiv.org/abs/2202.04077) |
 | BAO | w = −0.918 +0.077 −0.073, Ω_m = 0.297 ± 0.009 | [w = −0.916 ± 0.078, Ω_m = 0.2969 ± 0.0089](https://arxiv.org/abs/2503.14738) |
 
-## Повторяемость
+## Reproducibility
 
-- **Одно ядро** (`processes=1`): одинаковые настройки, seed и версии программ дают результат, одинаковый до
-  последней цифры. Проверено для MCMC и PolyChord.
-- **Несколько ядер:** результаты повторного запуска немного различаются, потому что процессы обмениваются
-  данными в непредсказуемом порядке. На хронометрах медианы расходились меньше чем на 0.1σ.
+- **One core** (`processes=1`): the same settings, seed and software versions give a result that is identical to the last
+  digit. Checked for MCMC and PolyChord.
+- **Several cores:** repeated runs differ slightly, because the processes exchange data in an unpredictable order. With
+  chronometers the medians differed by less than 0.1σ.
 
 ## LogZ
 
-Правдоподобие берётся как exp(−chi2/2), без постоянного множителя, как и в данных самой Cobaya. Поэтому отдельное
-значение LogZ ничего не говорит: сравнивайте две модели на одних и тех же данных. LogZ зависит от ширины приоров.
+The likelihood is taken as exp(−chi2/2), without a constant factor, as in Cobaya's own data. So a single LogZ value says
+nothing by itself: compare two models on the same data. LogZ depends on the width of the priors.
 
-## Что лежит в папке расчёта
+## What the run folder contains
 
-`run.yaml` это все настройки: формула, приоры, данные, seed. `log.txt` это вывод Cobaya, `chain.*` это цепочки
-в её обычном формате, их читает GetDist.
+`run.yaml` holds all settings: formula, priors, data, seed. `log.txt` is the output of Cobaya, and `chain.*` are the chains in
+its usual format, which GetDist can read.
 
-## Устройство
+## Files
 
-| Файл | Что делает |
+| File | What it does |
 |---|---|
-| `sampling/cobaya_run.py` | пишет `run.yaml`, запускает Cobaya, читает результат |
-| `sampling/lcdm.py` | такой же расчёт для ΛCDM, чтобы было с чем сравнить |
-| `sampling/components.py` | передаёт Cobaya H(z), расстояния и хронометры |
-| `sampling/messages.py` | тексты сообщений и проверка настроек |
-| `install.py` | установка PolyChord и данных SN и BAO через Cobaya |
+| `sampling/cobaya_run.py` | writes `run.yaml`, starts Cobaya, reads the result |
+| `sampling/lcdm.py` | the same run for ΛCDM, to have something to compare with |
+| `sampling/components.py` | passes H(z), distances and chronometers to Cobaya |
+| `sampling/messages.py` | errors and checks of the settings |
+| `install.py` | installs PolyChord and the SN and BAO data through Cobaya |
 
-# Авторы
+# Authors
 
-Даурен Рахатов: автор идеи и работа над реализацией, совместно с Claude (Anthropic).
+Dauren Rakhatov: author of the idea and work on the implementation, together with Claude (Anthropic).

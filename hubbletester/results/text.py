@@ -1,9 +1,8 @@
-"""Числа и названия для графиков и отчёта."""
+"""Числа и названия для графиков и отчета."""
 import math
-import re
-import unicodedata
 
 from ..sampling.cobaya_run import DATASETS
+from ..texts import say
 
 NUISANCE = {name: latex for dataset in DATASETS.values() for name, (latex, _) in dataset.nuisance.items()}
 
@@ -31,32 +30,14 @@ def latex_number(value):
 
 
 def plain_number(value):
-    """Для таблиц отчёта."""
+    """Для таблиц отчета."""
     if value is None:
-        return "нет"
+        return say("common.none")
     middle, up, down = (x.replace("-", "−") for x in rounded(value))
     if exact(value):
-        return f"{middle} (точно)"
+        return f"{middle} ({say('common.exact')})"
     return f"{middle} ± {up}" if up == down else f"{middle} +{up} −{down}"
 
 
 def latex_name(fit, name):
     return fit.formula.params.get(name) or NUISANCE[name]
-
-
-def markup_name(latex):
-    r"""\Omega_{m0} -> Ω<sub>m0</sub>: разметка reportlab."""
-    latex = re.sub(r"\\(?:mathrm|text|mathit|mathbf|operatorname|rm)\b", "", latex)
-    latex = re.sub(r"\\([A-Za-z]+)", lambda m: _greek(m[1]), latex)
-    latex = re.sub(r"[{}\s\\$]", "", latex)
-    base, _, index = latex.partition("_")
-    return f"{base}<sub>{index.replace('_', '')}</sub>" if index else base
-
-
-def _greek(word):
-    word = word.removeprefix("var")
-    case = "CAPITAL" if word[:1].isupper() else "SMALL"
-    try:
-        return unicodedata.lookup(f"GREEK {case} LETTER {'LAMDA' if word.lower() == 'lambda' else word.upper()}")
-    except KeyError:
-        return word

@@ -1,9 +1,10 @@
-"""Кинематика, информационные критерии, графики и отчёт."""
+"""Кинематика, информационные критерии, графики и отчет."""
 import re
 
 import matplotlib
 import numpy as np
 import pytest
+from PIL import Image
 from scipy.constants import c
 from scipy.integrate import quad
 
@@ -15,7 +16,7 @@ from hubbletester.results.criteria import Difference
 from hubbletester.results.kinematics import quantities, transition_redshift
 from hubbletester.results.plots import binned
 from hubbletester.results.report import _formula_picture
-from hubbletester.results.text import latex_number, markup_name, plain_number
+from hubbletester.results.text import latex_number, plain_number
 from hubbletester.sampling import CobayaFit, Fit, RunSettings, cobaya_run, is_lcdm, run_cobaya, run_lcdm
 from hubbletester.sampling.components import comoving_distance
 from hubbletester.sampling.lcdm import lcdm_priors
@@ -119,16 +120,15 @@ def test_numbers():
     assert plain_number((-0.5, 0.1, 0.1)) == "−0.50 ± 0.10"
     assert plain_number((1.0, 2e-16, 0.0)) == "1 (точно)" and plain_number(None) == "нет"
     assert latex_number((0.33, 0.07, 0.06)) == r"0.330^{+0.070}_{-0.060}"
-    assert markup_name(r"\Omega_{m0}") == "Ω<sub>m0</sub>" and markup_name(r"\lambda") == "λ"
 
 
 @pytest.mark.parametrize("latex", [r"H_0 \operatorname{arsinh}(1+z)", r"H_0 \mathrm{W}_{-1}(-\frac{0.1}{1+z})",
                                    r"H_0 \sqrt[3]{\left|1 + z\right|} \log_{10}(3+z)"])
-def test_formula_picture(latex, tmp_path):
-    assert _formula_picture(parse_hubble(latex, ["H_0"]), tmp_path).stat().st_size > 1000
+def test_formula_picture(latex):
+    assert len(_formula_picture(parse_hubble(latex, ["H_0"])).getvalue()) > 1000
 
 
-# --- графики и отчёт ------------------------------------------------------------
+# --- графики и отчет ------------------------------------------------------------
 def test_distance_equals_quad():
     values, z = {"H_0": 71.0, "Omega_m": 0.31}, np.array([0.01, 0.5, 2.3])
     expected = [quad(lambda x: c / 1e3 / LCDM(x, values), 0, end, epsrel=1e-11)[0] for end in z]
@@ -159,14 +159,19 @@ def test_report_on_chronometers(tmp_path):
     assert criteria(reference["CC"]).p_d == pytest.approx(2, abs=0.5)
 
     folder = make_report(fits, tmp_path / "reports", reference)
-    assert {path.name for path in folder.iterdir()} == {"report.pdf", "triangle_CC.png", "hubble_CC.png", "q.png",
-                                                        "j.png", "w_eff.png"}
+    names = {"triangle_CC", "hubble_CC", "q", "j", "w_eff"}
+    assert {path.name for path in folder.iterdir()} == {"report.pdf", "captions.txt", "captions.tex", "figures"}
+    assert {path.name for path in (folder / "figures").iterdir()} == {f"{n}.{kind}" for n in names for kind in ("png", "pdf")}
     assert (folder / "report.pdf").read_bytes().startswith(b"%PDF")
+    with Image.open(folder / "figures" / "hubble_CC.png") as picture:
+        assert picture.width > 3500             # 6.5 дюйма при 600 точках на дюйм
+    captions = (folder / "captions.txt").read_text(encoding="utf-8")
+    assert "Рисунок 1." in captions and "Moresco" in captions and "$" not in captions
     assert "переход к ускорению" in overview(fits, reference) and "BIC" in overview(fits, reference)
 
 
 def full_fit(formula, priors, folder, monkeypatch):
-    """Результат по всем данным с выдуманной цепочкой: сам расчёт не запускается."""
+    """Результат по всем данным с выдуманной цепочкой: сам расчет не запускается."""
     monkeypatch.setattr(cobaya_run, "_launch", lambda *_: None)
     monkeypatch.setattr(cobaya_run, "_read", lambda *arguments: arguments)
     _, priors, settings, folder, processes, model = run_cobaya(formula, priors, ["CC", "SN", "BAO"], folder,
@@ -183,8 +188,8 @@ def full_fit(formula, priors, folder, monkeypatch):
 def test_report_on_all_data(tmp_path, monkeypatch):
     fit = full_fit(WCDM, W_PRIORS, tmp_path / "w", monkeypatch)
     reference = full_fit(LCDM, PRIORS, tmp_path / "lcdm", monkeypatch)
-    folder = make_report({"все": fit, "ещё раз": fit}, tmp_path / "reports", {"все": reference})
-    names = {path.name for path in folder.iterdir()}
+    folder = make_report({"все": fit, "еще раз": fit}, tmp_path / "reports", {"все": reference})
+    names = {path.name for path in (folder / "figures").iterdir()}
     assert {"triangle_все.png", "triangle_all.png", "hubble_все.png", "supernovae_все.png", "bao_все.png"} <= names
     assert [d.name for d in differences(fit, reference)][-1] == "LogZ"
 

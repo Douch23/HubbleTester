@@ -4,7 +4,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.optimize import minimize
 
-from .messages import SIDES, text
+from ..texts import say
 
 
 @dataclass(frozen=True)
@@ -36,33 +36,35 @@ class Fit:
         return weighted_interval(self.samples[:, self.names.index(name)], self.weights)
 
     def draw(self, count):
-        """count точек цепочки, выбранных равномерно с учётом весов (для графиков)."""
+        """count точек цепочки, выбранных равномерно с учетом весов (для графиков)."""
         cumulative = np.cumsum(self.weights) / self.weights.sum()
         rows = np.searchsorted(cumulative, (np.arange(count) + 0.5) / count)
         return self.samples[np.minimum(rows, len(self.samples) - 1)]
 
-    def warnings(self, lang="ru"):
-        out = [] if self.converged else [text("not_converged", (), lang)]
+    def warnings(self, titles=None):
+        """Чему в результате не стоит доверять. titles: {имя параметра: как его показать}."""
+        out = [] if self.converged else [say("fit.not_converged")]
         for name, (low, high) in self.priors.items():
             values = self.samples[:, self.names.index(name)]
             counts, _ = np.histogram(values, bins=20, range=(low, high), weights=self.weights)
-            for side, count, bound in zip(SIDES[lang], (counts[0], counts[-1]), (low, high)):
+            for side, count, bound in (("low", counts[0], low), ("high", counts[-1], high)):
                 if count > 0.2 * counts.max():
-                    out.append(text("edge", (name, side, bound), lang))
+                    out.append(say(f"fit.edge_{side}", (titles or {}).get(name, name), f"{bound:g}".replace("-", "−")))
         return out
 
     def summary(self):
         """Строки под таблицей."""
-        return [f"chi2 = {self.chi2:.2f}, точек {self.n_data}, параметров {len(self.names)}, "
-                f"seed = {self.settings.seed}"]
+        return [say("summary.fit", chi2=f"{self.chi2:.2f}", points=self.n_data, parameters=len(self.names),
+                    seed=self.settings.seed)]
 
     def table(self):
         """Текстовая таблица с результатом."""
-        lines = [f"{'параметр':<12}{'медиана':>10}{'+1σ':>9}{'-1σ':>9}{'лучшая точка':>15}"]
+        lines = [f"{say('common.parameter'):<12}{say('summary.median'):>10}{'+1σ':>9}{'-1σ':>9}"
+                 f"{say('summary.best'):>17}"]
         for name in self.names:
             middle, up, down = self.interval(name)
-            lines.append(f"{name:<12}{middle:>10.4g}{up:>9.3g}{down:>9.3g}{self.best[name]:>15.4g}")
-        return "\n".join([*lines, *self.summary(), *("Внимание: " + w for w in self.warnings())])
+            lines.append(f"{name:<12}{middle:>10.4g}{up:>9.3g}{down:>9.3g}{self.best[name]:>17.4g}")
+        return "\n".join([*lines, *self.summary(), *(say("summary.attention", w) for w in self.warnings())])
 
 
 def weighted_interval(values, weights):
@@ -75,11 +77,11 @@ def weighted_interval(values, weights):
 
 
 def compare(results):
-    """Таблица с результатами рядом: строка на расчёт. results: {подпись: Fit}."""
+    """Таблица с результатами рядом: строка на расчет. results: {подпись: Fit}."""
     names = list(dict.fromkeys(name for fit in results.values() for name in fit.names))
-    rows = [["данные", *names]]
+    rows = [[say("common.data"), *names]]
     for label, fit in results.items():
-        cells = ["{:.4g} +{:.2g} -{:.2g}".format(*fit.interval(name)) if name in fit.names else "нет"
+        cells = ["{:.4g} +{:.2g} -{:.2g}".format(*fit.interval(name)) if name in fit.names else say("common.none")
                  for name in names]
         rows.append([label, *cells])
     widths = [max(map(len, column)) for column in zip(*rows)]

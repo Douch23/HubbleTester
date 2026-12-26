@@ -8,6 +8,7 @@ import numpy as np
 from matplotlib.lines import Line2D
 from scipy.constants import c
 
+from ..texts import say
 from .kinematics import kinematics
 from .text import latex_name, latex_number
 
@@ -15,11 +16,7 @@ MODEL, LCDM, POINTS = "#0072B2", "0.35", "0.2"
 SINGLE = {"CC": "#E69F00", "SN": "#0072B2", "BAO": "#009E73"}       # цвета различимы и при дальтонизме
 JOINT = ("0.15", "#CC79A7", "#D55E00", "#56B4E9")
 DASHES = ("-", "--", "-.", ":")
-QUANTITIES = {
-    "q": ("$q(z)$", "параметр замедления"),
-    "j": ("$j(z)$", "параметр рывка"),
-    "w": (r"$\omega_{\mathrm{eff}}(z)$", "эффективный параметр состояния"),
-}
+QUANTITIES = {"q": "$q(z)$", "j": "$j(z)$", "w": r"$\omega_{\mathrm{eff}}(z)$"}
 BAO = {     # величина в данных Cobaya: (подпись, маркер, цвет)
     "DM_over_rs": ("$D_M/r_d$", "o", "#0072B2"),
     "DH_over_rs": ("$D_H/r_d$", "s", "#D55E00"),
@@ -43,7 +40,7 @@ def styled(function):
 
 
 def colors(fits):
-    """Цвет каждого расчёта: у отдельных наборов данных он всегда один и тот же."""
+    """Цвет каждого расчета: у отдельных наборов данных он всегда один и тот же."""
     joint = iter(JOINT * len(fits))
     return {label: SINGLE.get(label) or next(joint) for label in fits}
 
@@ -75,7 +72,7 @@ def _triangle(samples, names, palette):
 
 @styled
 def plot_triangle(fit, label="", color=MODEL):
-    """Все параметры одного расчёта; над диагональю медиана и 68% интервал."""
+    """Все параметры одного расчета; над диагональю медиана и 68% интервал."""
     plotter = _triangle([_samples(fit, label, fit.names)], fit.names, [color])
     for i, name in enumerate(fit.names):
         plotter.subplots[i, i].set_title(f"${latex_name(fit, name)} = {latex_number(fit.interval(name))}$",
@@ -85,7 +82,7 @@ def plot_triangle(fit, label="", color=MODEL):
 
 @styled
 def plot_triangles(fits):
-    """Параметры формулы по всем расчётам сразу. fits: {подпись: результат}."""
+    """Параметры формулы по всем расчетам сразу. fits: {подпись: результат}."""
     names, palette = list(next(iter(fits.values())).formula.params), colors(fits)
     samples = [_samples(fit, label, names) for label, fit in fits.items()]
     return _triangle(samples, names, list(palette.values())).fig
@@ -94,20 +91,20 @@ def plot_triangles(fits):
 # --- соответствие данным ------------------------------------------------------
 @styled
 def plot_hubble(result, data, curves=300, reference=None):
-    """H(z): точки хронометров, медиана модели и полоса 68%. reference: расчёт ΛCDM для сравнения."""
+    """H(z): точки хронометров, медиана модели и полоса 68%. reference: расчет ΛCDM для сравнения."""
     z = np.linspace(0, 1.05 * data.z.max(), 200)
     models = np.array([result.formula(z, dict(zip(result.names, point))) for point in result.draw(curves)])
     low, middle, high = np.nanpercentile(models, [15.865, 50, 84.135], axis=0)
 
     fig, ax = plt.subplots(figsize=(6.5, 4.2), layout="constrained")
-    ax.fill_between(z, low, high, color=MODEL, alpha=0.25, lw=0, label="модель, 68%")
-    ax.plot(z, middle, color=MODEL, label="модель, медиана")
+    ax.fill_between(z, low, high, color=MODEL, alpha=0.25, lw=0, label=say("plot.model_band"))
+    ax.plot(z, middle, color=MODEL, label=say("plot.model_median"))
     if reference:
-        ax.plot(z, reference.formula(z, reference.best), "--", color=LCDM, label="ΛCDM, лучшая точка")
+        ax.plot(z, reference.formula(z, reference.best), "--", color=LCDM, label=say("plot.lcdm_best"))
     ax.errorbar(data.z, data.h, data.sigma, fmt="o", ms=4, color=POINTS, elinewidth=0.9, capsize=2,
-                label="хронометры, ±1σ (полная ошибка)")
+                label=say("plot.chronometers"))
     ax.set_xlabel("$z$")
-    ax.set_ylabel("$H(z)$, км/с/Мпк")
+    ax.set_ylabel(say("plot.hubble_axis"))
     ax.set_xlim(0, z[-1])
     ax.set_ylim(bottom=0)
     ax.legend(loc="upper left")
@@ -115,7 +112,7 @@ def plot_hubble(result, data, curves=300, reference=None):
 
 
 def distance_modulus(fit, z, z_helio=None):
-    """μ(z) в лучшей точке. Правдоподобие Pantheon+ берёт множитель 1+z в гелиоцентрической системе."""
+    """μ(z) в лучшей точке. Правдоподобие Pantheon+ берет множитель 1+z в гелиоцентрической системе."""
     from ..sampling.components import comoving_distance
     order = np.argsort(z)
     distance = np.empty(len(z))
@@ -124,7 +121,7 @@ def distance_modulus(fit, z, z_helio=None):
 
 
 def binned(residual, inverse_cov, groups):
-    """Среднее остатков в каждой группе и его ошибка, с полной ковариацией (обобщённый МНК)."""
+    """Среднее остатков в каждой группе и его ошибка, с полной ковариацией (обобщенный МНК)."""
     design = (groups[:, None] == np.unique(groups)).astype(float)
     cov = np.linalg.inv(design.T @ inverse_cov @ design)
     return cov @ (design.T @ (inverse_cov @ residual)), np.sqrt(np.diag(cov))
@@ -148,18 +145,18 @@ def plot_supernovae(fit, reference=None, bins=15):
                                       layout="constrained")
     for ax, y in ((top, magnitude - fit.best["Mb"]), (bottom, residual)):
         ax.errorbar(z, y, np.sqrt(np.diag(cov)), fmt=".", ms=2.5, color="0.55", elinewidth=0.4, alpha=0.45,
-                    label=f"Pantheon+, {len(z)} точек, ±1σ", zorder=1, rasterized=True)
-    top.plot(curve, distance_modulus(fit, curve), color=MODEL, label="модель, лучшая точка", zorder=3)
+                    label=say("plot.supernovae"), zorder=1, rasterized=True)
+    top.plot(curve, distance_modulus(fit, curve), color=MODEL, label=say("plot.model_best"), zorder=3)
     bottom.axhline(0, color=MODEL, zorder=2)
     if reference:
         # данные смещены на M_B модели, поэтому к ΛCDM добавляется разность двух M_B
         shifted = distance_modulus(reference, curve) + reference.best["Mb"] - fit.best["Mb"]
-        top.plot(curve, shifted, "--", color=LCDM, label="ΛCDM, лучшая точка", zorder=4)
+        top.plot(curve, shifted, "--", color=LCDM, label=say("plot.lcdm_best"), zorder=4)
         bottom.plot(curve, shifted - distance_modulus(fit, curve), "--", color=LCDM, zorder=4)
     bottom.errorbar(center, mean, error, fmt="o", ms=4, color="black", capsize=2, zorder=5,
-                    label="внизу: среднее по группам, полная ковариация")
-    top.set_ylabel(r"$\mu(z)$, зв. вел.")
-    bottom.set_ylabel(r"$\mu - \mu_{\mathrm{модель}}$")
+                    label=say("plot.binned"))
+    top.set_ylabel(say("plot.modulus_axis"))
+    bottom.set_ylabel(say("plot.modulus_residual_axis"))
     bottom.set_xlabel("$z$")
     bottom.set_xscale("log")
     ticks = [0.01, 0.03, 0.1, 0.3, 1, 2]
@@ -173,7 +170,7 @@ def plot_supernovae(fit, reference=None, bins=15):
 
 
 def bao_distance(fit, z, observable):
-    """D_M, D_H или D_V в лучшей точке, делённые на r_d."""
+    """D_M, D_H или D_V в лучшей точке, деленные на r_d."""
     from ..sampling.components import comoving_distance
     across, along = comoving_distance(fit.formula, fit.best, z), c / 1e3 / fit.formula(z, fit.best)
     value = {"DM": across, "DH": along, "DV": np.cbrt(z * across**2 * along)}[observable[:2]]
@@ -182,7 +179,7 @@ def bao_distance(fit, z, observable):
 
 @styled
 def plot_bao(fit, reference=None):
-    """Расстояния BAO, делённые на r_d√z (так все точки помещаются на одну шкалу), и отклонения от модели."""
+    """Расстояния BAO, деленные на r_d√z (так все точки помещаются на одну шкалу), и отклонения от модели."""
     like = fit.likelihoods["BAO"]
     table, sigma = like.data, np.sqrt(np.diag(like.cov))
     curve = np.linspace(0.2, 1.05 * table["z"].max(), 200)
@@ -205,11 +202,11 @@ def plot_bao(fit, reference=None):
         bottom.errorbar(z + shift, 100 * (value / model - 1), 100 * error / model, **look)
     bottom.axhline(0, color="0.5", lw=1, zorder=0)
     top.set_ylabel(r"$D\,/\,(r_d\sqrt{z})$")
-    bottom.set_ylabel("данные − модель, %")
+    bottom.set_ylabel(say("plot.bao_residual_axis"))
     bottom.set_xlabel("$z$")
-    lines = [Line2D([], [], color="0.4", label="модель, лучшая точка")]
+    lines = [Line2D([], [], color="0.4", label=say("plot.model_best"))]
     if reference:
-        lines.append(Line2D([], [], color="0.4", ls="--", label="ΛCDM, лучшая точка"))
+        lines.append(Line2D([], [], color="0.4", ls="--", label=say("plot.lcdm_best")))
     handles = top.get_legend_handles_labels()[0]
     fig.legend(handles=[*handles, *lines], loc="outside upper center", ncols=3)
     return fig
@@ -246,19 +243,17 @@ def plot_kinematics(name, curves):
                            textcoords="offset points", va="center", fontsize=8)
     level = {"q": 0, "j": 1, "w": -1 / 3}[name]
     ax.axhline(level, color="0.5", lw=0.9, zorder=0)
-    note = {"q": "выше линии $q = 0$: замедление, ниже: ускорение", "j": "линия $j = 1$: ΛCDM",
-            "w": r"ниже линии $\omega_{\mathrm{eff}} = -1/3$: ускорение"}[name]
     if found:
         strip.set_yticks(range(len(found)), found)
         strip.set_ylim(len(found) - 0.4, -0.6)
-        strip.set_title("Переход к ускорению, $q(z_t) = 0$, ±1σ", fontsize=8, loc="left")
+        strip.set_title(say("plot.transition"), fontsize=8, loc="left")
     (strip if found else ax).set_xlabel("$z$")
-    ax.set_ylabel(QUANTITIES[name][0])
+    ax.set_ylabel(QUANTITIES[name])
     ax.set_xlim(0, next(iter(curves.values())).z[-1])
     if name == "j":
         low, high = ax.get_ylim()
         ax.set_ylim(min(low, 0), max(high, 2))
-    fig.legend(handles=handles, loc="outside upper center", ncols=min(4, len(handles)), title=note, title_fontsize=8)
+    fig.legend(handles=handles, loc="outside upper center", ncols=min(4, len(handles)))
     return fig
 
 

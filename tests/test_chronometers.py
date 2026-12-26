@@ -49,7 +49,7 @@ def test_load(tmp_path):
 def test_bad_files(tmp_path, code, table, cov):
     with pytest.raises(DataError) as error:
         load_chronometers(*write(tmp_path, table, cov))
-    assert error.value.code == code and error.value.message("en")
+    assert error.value.code == code and error.value.message("EN")
 
 
 def test_missing_file(tmp_path):
@@ -143,7 +143,7 @@ def test_warns_when_prior_cuts_the_result():
 def test_bad_settings(code, priors):
     with pytest.raises(FitError) as error:
         quick_fit(LCDM, priors, [ChronometerLikelihood(fake_data())])
-    assert error.value.code == code and error.value.message("en")
+    assert error.value.code == code and error.value.message("EN")
 
 
 @pytest.mark.parametrize("seed", [-1, 2**32, 1.5])
