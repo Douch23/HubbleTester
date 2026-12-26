@@ -1,6 +1,7 @@
 """Интерфейс в браузере: проверка полей, сервер, расчет от начала до отчета, остановка."""
 import http.client
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -115,7 +116,7 @@ def test_page_texts_exist():
 def test_windows_paths(monkeypatch):
     calls = []
 
-    def output(*command):
+    def output(*command, **_):
         calls.append(command)
         return "/mnt/c/Users/Даурен/Desktop" if command[0] == "wslpath" else "C:\\Users\\Даурен\\Desktop"
     monkeypatch.setattr(desktop, "WSL", True)
@@ -126,14 +127,54 @@ def test_windows_paths(monkeypatch):
     assert desktop.local_path("/home/x") == Path("/home/x")
 
 
-def test_shortcut(monkeypatch):
+def test_shortcut(tmp_path, monkeypatch):
     sent = []
+
+    def output(*command, **_):
+        if command[0] == "wslpath":
+            return str(tmp_path)
+        sent.append(command[-1])
+        return "C:\\Users\\Даурен\\AppData\\Local\\HubbleTester" if "New-Item" in command[-1] else "done"
     monkeypatch.setattr(desktop, "WSL", True)
-    monkeypatch.setattr(desktop, "_output", lambda *command: "\\\\wsl\\h0-icon.ico" if command[0] == "wslpath"
-                        else sent.append(command[-1]) or "done")
+    monkeypatch.setattr(desktop, "_output", output)
     monkeypatch.setenv("WSL_DISTRO_NAME", "Ubuntu")
     assert desktop.create_shortcut()
-    assert "-d Ubuntu -u " in sent[0] and str(desktop.CODE / "start.sh") in sent[0] and '"' not in sent[0]
+    assert "-d Ubuntu -u " in sent[1] and str(desktop.CODE / "start.sh") in sent[1] and '"' not in "".join(sent)
+    assert (tmp_path / "h0-icon.ico").read_bytes() == server.LOGO.read_bytes()
+
+
+def test_windows_programs_do_not_start_in_the_program_folder(tmp_path, monkeypatch):
+    """Из папки программы Windows на некоторых компьютерах ничего не запускает."""
+    monkeypatch.setattr(desktop, "START_FOLDER", tmp_path)
+    assert desktop._output("pwd") == str(tmp_path)
+    assert desktop._start("touch", "started")
+    end = time.time() + 5
+    while not (tmp_path / "started").exists() and time.time() < end:
+        time.sleep(0.05)
+    assert (tmp_path / "started").exists()
+
+
+def test_lost_connection_to_windows(tmp_path, monkeypatch):
+    """Окно без переменных WSL: берется рабочий канал связи, а не самый новый, и находится имя системы."""
+    for name in ("1_interop", "2_interop"):
+        (tmp_path / name).touch()
+    os.utime(tmp_path / "1_interop", (1, 1))
+
+    def output(*command, **_):
+        if os.environ.get("WSL_INTEROP") != str(tmp_path / "1_interop"):
+            return ""
+        return "Ubuntu" if "Lxss" in command[-1] else "ok"
+    monkeypatch.setattr(desktop, "WSL", True)
+    monkeypatch.setattr(desktop, "INTEROP", tmp_path)
+    monkeypatch.setattr(desktop, "_output", output)
+    for name in ("WSL_INTEROP", "WSL_DISTRO_NAME"):
+        monkeypatch.setenv(name, "")
+    desktop.connect_windows()
+    assert os.environ["WSL_INTEROP"] == str(tmp_path / "1_interop") and os.environ["WSL_DISTRO_NAME"] == "Ubuntu"
+    (tmp_path / "1_interop").unlink()
+    os.environ.update(WSL_INTEROP="", WSL_DISTRO_NAME="")
+    desktop.connect_windows()
+    assert "WSL_INTEROP" not in os.environ and not desktop.create_shortcut()
 
 
 # --- обновление ---

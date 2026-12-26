@@ -44,9 +44,14 @@ main() {
     cmp -s requirements.txt "$environment/installed.txt" || install_needed
 
     # Ярлык создается один раз для каждой папки с программой: если его удалили, сам он не вернется
-    if [ -n "$WSL_DISTRO_NAME" ] && [ "$(cat "$environment/shortcut.txt" 2> /dev/null)" != "$PWD" ]; then
+    if grep -qi microsoft /proc/version && [ "$(cat "$environment/shortcut.txt" 2> /dev/null)" != "$PWD" ]; then
         if "$python" -m hubbletester.ui.desktop; then
             echo "$PWD" > "$environment/shortcut.txt"
+        else
+            echo "RU: Ярлык на рабочем столе создать не получилось. Закройте программу (Ctrl+C) и вставьте в PowerShell команду, которая стоит ниже."
+            echo "KZ: Жұмыс үстелінде таңбаша жасау мүмкін болмады. Бағдарламаны жауып (Ctrl+C), төмендегі команданы PowerShell терезесіне қойыңыз."
+            echo "EN: The desktop shortcut could not be created. Close the program (Ctrl+C) and paste the command below into PowerShell."
+            echo "    wsl -u $(id -un) bash \"$PWD/start.sh\""
         fi
     fi
 
