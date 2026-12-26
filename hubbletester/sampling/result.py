@@ -68,6 +68,18 @@ class Fit:
         return "\n".join([*lines, *self.summary(), *("Внимание: " + w for w in self.warnings())])
 
 
+def compare(results):
+    """Таблица с результатами рядом: строка на расчёт. results: {подпись: Fit}."""
+    names = list(dict.fromkeys(name for fit in results.values() for name in fit.names))
+    rows = [["данные", *names]]
+    for label, fit in results.items():
+        cells = ["{:.4g} +{:.2g} -{:.2g}".format(*fit.interval(name)) if name in fit.names else "нет"
+                 for name in names]
+        rows.append([label, *cells])
+    widths = [max(map(len, column)) for column in zip(*rows)]
+    return "\n".join("  ".join(cell.ljust(width) for cell, width in zip(row, widths)).rstrip() for row in rows)
+
+
 def improve_best(log_posterior, start, scale):
     """Уточняет максимум, начиная с точки start. scale: характерный шаг по каждому параметру."""
     found = minimize(lambda t: -log_posterior(start + t * scale), np.zeros(len(start)), method="Nelder-Mead",

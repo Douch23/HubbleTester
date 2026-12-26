@@ -1,17 +1,16 @@
 """Устанавливает то, чего нет в pip: python -m hubbletester.install
 
-PolyChord скачивается с его официальной страницы на GitHub и собирается на этом компьютере. Всё ложится
-внутрь окружения Python, поэтому вместе с ним и удаляется.
+PolyChord скачивается с его официальной страницы на GitHub и собирается на этом компьютере. Данные сверхновых и
+BAO скачивает Cobaya из своих хранилищ. Всё ложится внутрь окружения Python, поэтому вместе с ним и удаляется.
 """
 import shutil
 import subprocess
 import sys
 
-from .sampling.cobaya_run import PACKAGES_PATH
+from .sampling.cobaya_run import DATASETS, PACKAGES_PATH
 from .sampling.messages import PACKAGES
 
-# Сюда же добавятся данные, которые Cobaya скачивает сама (сверхновые, BAO).
-COMPONENTS = ["polychord"]
+COMPONENTS = ["polychord", *(dataset.component for dataset in DATASETS.values() if dataset.folder)]
 
 
 def main():

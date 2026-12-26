@@ -8,9 +8,10 @@ MESSAGES = {
                     "Priors are given for parameters not in the formula: {0}. The formula has: {1}."),
     "bad_prior": ("Приор {0}: нижняя граница должна быть меньше верхней.",
                   "Prior of {0}: the lower bound must be below the upper one."),
-    "undefined": ("Во всей области приоров H(z) не определена или не положительна в точках данных. "
+    "positive_prior": ("Приор {0}: границы должны быть больше нуля.", "Prior of {0}: the bounds must be positive."),
+    "undefined": ("Во всей области приоров H(z) не определена или не положительна на красных смещениях данных. "
                   "Проверьте формулу и приоры.",
-                  "H(z) is undefined or not positive at the data points everywhere within the priors. "
+                  "H(z) is undefined or not positive at the data redshifts everywhere within the priors. "
                   "Check the formula and the priors."),
     "seed": ("Seed должен быть целым числом от 0 до {0}.",
              "The seed must be an integer from 0 to {0}."),
@@ -23,6 +24,10 @@ MESSAGES = {
     "processes": ("Число процессов должно быть целым и не меньше 1.",
                   "The number of processes must be an integer of at least 1."),
     "dataset": ("Неизвестный набор данных: {0}. Есть: {1}.", "Unknown dataset: {0}. Available: {1}."),
+    "nuisance": ("Неизвестный дополнительный параметр: {0}. Есть: {1}.",
+                 "Unknown nuisance parameter: {0}. Available: {1}."),
+    "no_data": ("Не скачаны данные: {0}. Выполните\n    python -m hubbletester.install",
+                "The data are not downloaded: {0}. Run\n    python -m hubbletester.install"),
     "no_mpi": ("Не найдена программа mpirun, без неё расчёт идёт только на одном ядре. "
                "Установите её командой\n    " + PACKAGES + "\nили укажите processes=1.",
                "mpirun is not found, and without it only one core can be used. Install it with\n    "
@@ -53,15 +58,16 @@ class FitError(ValueError):
         return text(self.code, self.fmt_args, lang)
 
 
-def check_priors(formula, priors):
-    """Проверяет приоры и возвращает их в порядке параметров формулы."""
+def check_priors(formula, priors, nuisance=None):
+    """Проверяет приоры и возвращает их в порядке параметров формулы; в конце nuisance: {имя: (от, до)}."""
     missing = [name for name in formula.params if name not in priors]
     extra = [name for name in priors if name not in formula.params]
     if extra:
         raise FitError("extra_prior", ", ".join(extra), ", ".join(formula.params))
     if missing:
         raise FitError("no_prior", ", ".join(missing))
-    priors = {name: (float(priors[name][0]), float(priors[name][1])) for name in formula.params}
+    priors = {**{name: priors[name] for name in formula.params}, **(nuisance or {})}
+    priors = {name: (float(low), float(high)) for name, (low, high) in priors.items()}
     for name, (low, high) in priors.items():
         if not (abs(low) < float("inf") and abs(high) < float("inf") and low < high):
             raise FitError("bad_prior", name)
