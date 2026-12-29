@@ -17,7 +17,7 @@ SINGLE = {"CC": "#E69F00", "SN": "#0072B2", "BAO": "#009E73"}       # цвета
 JOINT = ("0.15", "#CC79A7", "#D55E00", "#56B4E9")
 MODELS = ("#0072B2", "#D55E00", "#009E73", "#CC79A7", "#E69F00")   # модели на общих графиках
 DASHES = ("-", "--", "-.", ":", (0, (5, 1, 1, 1, 1, 1)), (0, (8, 2)))
-QUANTITIES = {"q": "$q(z)$", "j": "$j(z)$", "w": r"$\omega_{\mathrm{eff}}(z)$"}
+QUANTITIES = {"q": "$q(z)$", "j": "$j(z)$", "w": r"$\omega_{\mathrm{eff}}(z)$", "Om": "$Om(z)$"}
 BAO = {     # величина в данных Cobaya: (подпись, маркер, цвет)
     "DM_over_rs": ("$D_M/r_d$", "o", "#0072B2"),
     "DH_over_rs": ("$D_H/r_d$", "s", "#D55E00"),
@@ -340,7 +340,7 @@ def plot_models_bao(group, reference, palette):
 # --- кинематика ---------------------------------------------------------------
 @styled
 def plot_kinematics(name, curves, palette=None):
-    """q(z), j(z) или ω_eff(z) (name: "q", "j", "w"): медиана и полоса 68%. curves: {подпись: Kinematics}.
+    """q(z), j(z), ω_eff(z) или Om(z) (name: "q", "j", "w", "Om"): медиана и полоса 68%. curves: {подпись: Kinematics}.
 
     На графике q(z) точками отмечен переход к ускорению, q = 0, а под ним показаны эти z с ошибками ±1σ.
     """
@@ -366,8 +366,11 @@ def plot_kinematics(name, curves, palette=None):
             strip.errorbar(middle, row, xerr=[[down], [up]], fmt="o", ms=5, color=color, elinewidth=1.6, capsize=3)
             strip.annotate(f"$z_t = {latex_number(found[label])}$", (middle + up, row), xytext=(8, 0),
                            textcoords="offset points", va="center", fontsize=SMALL)
-    level = {"q": 0, "j": 1, "w": -1 / 3}[name]
-    ax.axhline(level, color="0.5", lw=0.9, zorder=0)
+    if name == "Om":        # общего уровня нет, а с сеткой видно, горизонтальна ли кривая
+        ax.grid(axis="y", color="0.88", lw=0.8)
+        ax.set_axisbelow(True)
+    else:
+        ax.axhline({"q": 0, "j": 1, "w": -1 / 3}[name], color="0.5", lw=0.9, zorder=0)
     if found:
         strip.set_yticks(range(len(found)), found)
         strip.set_ylim(len(found) - 0.4, -0.6)

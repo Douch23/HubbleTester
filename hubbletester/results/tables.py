@@ -52,6 +52,18 @@ def _expansion_cells(item):
     return [table_number(item.transition()), *(table_number(item.now(name)) for name in "qjw")]
 
 
+def om(curves):
+    """Диагностика Om(z). curves: {подпись: Kinematics}."""
+    return [[rich("common.data"), *OM_TITLES], *([escape(label), *_om_cells(item)] for label, item in curves.items())]
+
+
+OM_TITLES = ("Om(0)", "Om(1)", "Om(0) − Om(1)")
+
+
+def _om_cells(item):
+    return [table_number(value) for value in (item.now("Om"), item.at("Om", 1), item.om_change())]
+
+
 def expansion_notes(curves):
     """Пояснения для расчетов, где переход к ускорению есть не во всех точках цепочки."""
     return [rich("report.transition_share" if item.transition() else "report.transition_none", label=label,
@@ -135,8 +147,16 @@ def models_parameters(groups, names):
 
 def models_expansion(groups, curves):
     """curves: {модель: {подпись данных: Kinematics}}."""
-    rows = [[rich("report.model_column"), *_expansion_titles()]]
+    return _models_rows(groups, curves, _expansion_titles(), _expansion_cells)
+
+
+def models_om(groups, curves):
+    return _models_rows(groups, curves, OM_TITLES, _om_cells)
+
+
+def _models_rows(groups, curves, titles, cells):
+    rows = [[rich("report.model_column"), *titles]]
     for label, group in groups.items():
         rows.append([escape(label)])
-        rows += [[escape(name), *_expansion_cells(curves[name][label])] for name in group]
+        rows += [[escape(name), *cells(curves[name][label])] for name in group]
     return rows

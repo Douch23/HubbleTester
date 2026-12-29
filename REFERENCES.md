@@ -116,3 +116,8 @@ The observations and measurements were made by the DESI collaboration itself. Co
 - **Scale for BIC**: R. E. Kass, A. E. Raftery,
   [J. Am. Stat. Assoc. 90, 773 (1995)](https://doi.org/10.1080/01621459.1995.10476572).
 - **Scale for LogZ**: R. Trotta, Contemp. Phys. 49, 71 (2008), [arXiv:0803.4089](https://arxiv.org/abs/0803.4089).
+
+# The Om(z) diagnostic
+
+- **Definition**: V. Sahni, A. Shafieloo, A. A. Starobinsky, *Two new diagnostics of dark energy*,
+  Phys. Rev. D 78, 103502 (2008), [arXiv:0807.3548](https://arxiv.org/abs/0807.3548).

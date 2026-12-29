@@ -61,6 +61,26 @@ def test_wcdm_kinematics_equals_analytic():
     np.testing.assert_allclose(got["j"], 1 + 4.5 * w * (1 + w) * dark, atol=1e-12)
 
 
+def test_om_diagnostic():
+    """В ΛCDM постоянна; при w > -1 падает с z, при w < -1 растет; без материи в формуле тоже определена."""
+    np.testing.assert_allclose(quantities(LCDM, {"H_0": 70, "Omega_m": 0.3}, Z)["Om"], 0.3, atol=1e-12)
+    for w, sign in ((-0.8, -1), (-1.2, 1)):
+        om = quantities(WCDM, {"H_0": 70, "Omega_m0": 0.3, "w": w}, Z)["Om"]
+        x = 1 + Z[1:]
+        np.testing.assert_allclose(om[1:], 0.3 + 0.7 * (x ** (3 * (1 + w)) - 1) / (x**3 - 1), atol=1e-12)
+        assert om[0] == pytest.approx(0.3 + 0.7 * (1 + w)) and (sign * np.diff(om) > 0).all()
+    power = quantities(parse_hubble(r"A(1+z)^n", ["A", "n"]), {"A": 70, "n": 1.0}, Z)["Om"]
+    assert power[0] == pytest.approx(2 / 3) and power[100] == pytest.approx(3 / 7)
+
+
+def test_om_difference():
+    item = kinematics(fake_fit())
+    assert table_number(item.om_change()) == "0 (точно)" and item.now("Om") == pytest.approx((0.3, 0.02, 0.02), abs=2e-3)
+    item = kinematics(fake_fit(WCDM, W_PRIORS, (70, 0.3, -0.8), (1, 1e-6, 1e-6)))
+    assert item.om_change()[0] == pytest.approx(0.7 * 0.2 - 0.7 * (2**0.6 - 1) / 7, abs=1e-5)
+    assert tables.om({"CC": item})[0][1:] == ["Om(0)", "Om(1)", "Om(0) − Om(1)"]
+
+
 def test_transition_redshift():
     q = quantities(LCDM, {"H_0": 70, "Omega_m": 0.3}, Z)["q"]
     assert transition_redshift(Z, q) == pytest.approx(onset(0.3), abs=1e-4)
@@ -162,7 +182,7 @@ def test_report_on_chronometers(tmp_path):
     assert criteria(reference["CC"]).p_d == pytest.approx(2, abs=0.5)
 
     folder = make_report(fits, tmp_path / "reports", reference)
-    names = {"triangle_CC", "hubble_CC", "q", "j", "w_eff"}
+    names = {"triangle_CC", "hubble_CC", "q", "j", "w_eff", "Om"}
     assert {path.name for path in folder.iterdir()} == {"report.pdf", "captions.txt", "captions.tex", "figures"}
     assert {path.name for path in (folder / "figures").iterdir()} == {f"{n}.{kind}" for n in names for kind in ("png", "pdf")}
     assert (folder / "report.pdf").read_bytes().startswith(b"%PDF")
@@ -211,7 +231,7 @@ def test_comparison_of_models(tmp_path, monkeypatch):
     assert list(item.groups) == ["все"] and item.main == "ΛCDM" and item.flat
     assert set(item.shared("все")) == {"H_0", "Omega_m", "Mb", "rdrag"} and set(item.names("все")) - set(item.shared("все")) == {"w"}
     names = {path.name for path in (report.folder / "figures").glob("*.png")}
-    assert names == {f"{name}_все.png" for name in ("q", "j", "w_eff", "triangle", "hubble", "supernovae", "bao")}
+    assert names == {f"{name}_все.png" for name in ("q", "j", "w_eff", "Om", "triangle", "hubble", "supernovae", "bao")}
     assert {path.name for path in report.folder.iterdir()} == {"comparison.pdf", "captions.txt", "captions.tex", "figures",
                                                                "1_wCDM", "2_еще"}
     assert (reports["еще"].folder / "report.pdf").is_file()
