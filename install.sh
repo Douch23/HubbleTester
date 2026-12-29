@@ -3,6 +3,10 @@
 # Скачивает программу в папку HubbleTester и запускает start.sh, который ставит все остальное.
 set -e
 
+newest() {
+    git -C "$folder" tag --list "v*" --sort=-version:refname | head -n 1
+}
+
 main() {
     folder="$HOME/HubbleTester"
     if ! command -v git > /dev/null; then
@@ -17,9 +21,16 @@ main() {
             exit 1
         fi
         git clone https://github.com/Douch23/HubbleTester.git "$folder"
-        version=$(git -C "$folder" tag --list "v*" --sort=-version:refname | head -n 1)
+        version=$(newest)
         if [ -n "$version" ]; then
             git -C "$folder" checkout --quiet --detach "$version"
+        fi
+    else
+        # повторный запуск, например после неудачной установки: в новой версии ошибка может быть уже исправлена
+        git -C "$folder" fetch --quiet --tags origin || true
+        version=$(newest)
+        if [ -n "$version" ]; then
+            git -C "$folder" merge --quiet --ff-only "$version" || true
         fi
     fi
     # вопросы и ответы идут через окно терминала: обычный ввод занят самим этим файлом
