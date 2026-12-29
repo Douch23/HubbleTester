@@ -263,6 +263,8 @@ report is still made, but without the comparison with ΛCDM.
   us is taken; it is searched for at 0 < z < 2.5.
 - **q(z), j(z), ω_eff(z)** with 68% bands and their values today. The derivatives of H(z) come from the formula, not from
   numerical differences. ω_eff = (2q − 1)/3 describes the total content of a flat Universe, not dark energy alone.
+- **The Om(z) diagnostic** with a 68% band and the difference Om(0) − Om(1) with its error. In flat ΛCDM the curve is
+  horizontal and equals Ω_m, a slope shows a departure from it. It also works for models with no matter term in the formula.
 - **Triangle plots:** one for every run and one with all runs together.
 - **Fit to the data:** H(z) with chronometers, μ(z) with supernovae, BAO distances.
 - **AIC, BIC, DIC and LogZ** (LogZ only with PolyChord), their differences from ΛCDM and what they mean in words.
@@ -286,7 +288,7 @@ means do not fall on it.
 
 You can add up to five models on the page. The program computes them on the same data and writes a joint report,
 `comparison.pdf`: differences in AIC, BIC, DIC and LogZ with a verdict in words, the parameters and the transition to
-acceleration side by side, joint plots of q(z), j(z) and ω_eff(z), joint triangle plots, H(z), supernovae and BAO. The
+acceleration side by side, joint plots of q(z), j(z), ω_eff(z) and Om(z), joint triangle plots, H(z), supernovae and BAO. The
 reference is flat ΛCDM or, if it was not computed, the first model. The usual report on each model is in a separate folder
 next to it. From code:
 
@@ -303,7 +305,7 @@ about it.
 
 | File | What it does |
 |---|---|
-| `results/kinematics.py` | q(z), j(z), ω_eff(z) and the transition redshift |
+| `results/kinematics.py` | q(z), j(z), ω_eff(z), Om(z) and the transition redshift |
 | `results/criteria.py` | the criteria and their interpretation |
 | `results/plots.py` | all plots |
 | `results/figures.py` | saves the plots in high resolution and their captions |

@@ -41,7 +41,7 @@ ORCID = "https://orcid.org/0000-0002-5318-2990"
 
 @dataclass(frozen=True)
 class Report:
-    """Готовый отчет: сам PDF, рисунки с подписями и кривые q, j, ω_eff (их показывает интерфейс)."""
+    """Готовый отчет: сам PDF, рисунки с подписями и кривые q, j, ω_eff, Om (их показывает интерфейс)."""
     file: Path
     pictures: list
     curves: dict
@@ -235,6 +235,12 @@ class Pdf:
         else:
             self.add(escape(formula.source))
 
+    def om(self, rows):
+        self.text("report.om", "subhead")
+        self.table(rows, [1.2, 1, 1, 1])
+        for name in ("report.om_help", "report.om_types", "report.om_definition"):
+            self.text(name)
+
     def warnings(self, warnings):
         if warnings:
             self.text("report.attention", "subhead")
@@ -290,6 +296,7 @@ class _ModelPdf(Pdf):
         for note in tables.expansion_notes(self.curves):
             self.add(note, "item", bulletText="•")
         self.text("report.definitions")
+        self.om(tables.om(self.curves))
         self.images("kinematics")
 
     def comparison(self):

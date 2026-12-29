@@ -188,6 +188,7 @@ class _ComparisonPdf(Pdf):
             for note in tables.expansion_notes(curves):
                 self.add(f"{escape(model)}, {note}", "item", bulletText="•")
         self.text("report.definitions")
+        self.om(tables.models_om(groups, item.curves))
         self.images("kinematics")
         self.images("triangle", "compare.triangles")
         self.images("data", "compare.fit_to_data")

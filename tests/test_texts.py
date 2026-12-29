@@ -132,4 +132,4 @@ def test_references_are_the_same_in_all_languages(language):
     assert links(language) == links("RU")
     with using(language):
         titles = [title for title, _ in references.used(set(DATASETS), "mcmc")]
-    assert len(titles) == 5
+    assert len(titles) == 6

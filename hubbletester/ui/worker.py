@@ -181,6 +181,8 @@ class Worker:
                                  rich("compare.best")]),
             ("report.parameters", [tables.models_parameters(groups, item.names), rich("common.median_note")]),
             ("report.expansion", [tables.models_expansion(groups, item.curves), rich("report.transition_help"),
+                                  tables.models_om(groups, item.curves), rich("report.om_help"), rich("report.om_types"),
+                                  rich("report.om_definition"),
                                   ("kinematics",)]),
             ("compare.triangles", [("triangle",)]), ("compare.fit_to_data", [("data",)])])
 
@@ -188,7 +190,9 @@ class Worker:
         sections = [
             ("report.parameters", [tables.parameters(fits), rich("common.median_note")]),
             ("report.expansion", [tables.expansion(report.curves), rich("report.transition_help"),
-                                  *tables.expansion_notes(report.curves), ("kinematics",)]),
+                                  *tables.expansion_notes(report.curves), tables.om(report.curves),
+                                  rich("report.om_help"), rich("report.om_types"), rich("report.om_definition"),
+                                  ("kinematics",)]),
         ]
         if reference:
             sections.append(("report.comparison", [tables.comparison(fits, reference), rich("report.not_a_proof")]))

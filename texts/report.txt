@@ -202,6 +202,14 @@ KZ: Ғаламдағы барлық материя мен энергияның �
 EN: The effective equation of state parameter $\omega_{\mathrm{eff}}(z)$ of the total content of the Universe: median
     and 68% interval. The expansion accelerates below the line $\omega_{\mathrm{eff}} = -1/3$.
 
+[caption.Om]
+RU: Диагностика $Om(z)$ (Sahni et al. 2008): медиана и интервал 68%. В плоской ΛCDM это горизонтальная линия на уровне
+    $\Omega_m$, а наклон кривой показывает отличие от ΛCDM.
+KZ: $Om(z)$ диагностикасы (Sahni et al. 2008): медиана және 68% интервал. Жазық ΛCDM моделінде бұл $\Omega_m$ деңгейіндегі
+    көлденең сызық, ал қисықтың көлбеулігі ΛCDM моделінен айырмашылықты көрсетеді.
+EN: The $Om(z)$ diagnostic (Sahni et al. 2008): median and 68% interval. In flat ΛCDM it is a horizontal line at the
+    level of $\Omega_m$, a slope of the curve shows a departure from ΛCDM.
+
 # последнее предложение подписи: по каким данным сделан рисунок
 [caption.data]
 RU: Данные: {data}.
@@ -366,6 +374,44 @@ KZ: Анықтамалар: $q = -1 + (1+z)H'/H$; $j = 1 - 2(1+z)H'/H + (1+z)^2(
 EN: Definitions: $q = -1 + (1+z)H'/H$; $j = 1 - 2(1+z)H'/H + (1+z)^2(H'^2 + H·H'')/H^2$;
     $\omega_{\mathrm{eff}} = (2q - 1)/3$. Here $\omega_{\mathrm{eff}}$ describes the total content of a flat Universe, not
     dark energy alone. In ΛCDM without radiation $j = 1$ always.
+
+[report.om]
+RU: Диагностика $Om(z)$
+KZ: $Om(z)$ диагностикасы
+EN: The $Om(z)$ diagnostic
+
+[report.om_help]
+RU: $Om(z)$ показывает, отличается ли модель от плоской ΛCDM. В плоской ΛCDM без излучения $Om(z)$ при всех z одинакова
+    и равна $\Omega_m$, поэтому разность $Om(0) - Om(1)$ равна нулю. Чем дальше разность от нуля по сравнению со своей
+    ошибкой, тем заметнее отличие.
+KZ: $Om(z)$ модельдің жазық ΛCDM моделінен өзгеше екенін не өзгеше емес екенін көрсетеді. Сәулеленуі жоқ жазық ΛCDM
+    моделінде $Om(z)$ барлық z үшін бірдей және $\Omega_m$ шамасына тең, сондықтан $Om(0) - Om(1)$ айырмасы нөлге тең.
+    Айырма өз қателігімен салыстырғанда нөлден неғұрлым алыс болса, өзгешелік соғұрлым айқын.
+EN: $Om(z)$ shows whether the model differs from flat ΛCDM. In flat ΛCDM without radiation $Om(z)$ is the same at all z
+    and equals $\Omega_m$, so the difference $Om(0) - Om(1)$ is zero. The further the difference is from zero compared
+    with its error, the clearer the departure.
+
+[report.om_types]
+RU: Если в плоской модели есть обычная материя и темная энергия с постоянным $\omega$, то положительная разность означает
+    квинтэссенцию ($\omega > -1$), а отрицательная фантомную энергию ($\omega < -1$). Если материи в формуле нет, $Om(z)$
+    тоже можно считать: она показывает, какая $\Omega_m$ понадобилась бы плоской ΛCDM, чтобы получить то же отношение
+    $H(z)/H(0)$. Но судить по ней о типе темной энергии в такой модели нельзя.
+KZ: Егер жазық модельде кәдімгі материя мен тұрақты $\omega$ параметрі бар қараңғы энергия болса, оң айырма квинтэссенцияны
+    ($\omega > -1$), ал теріс айырма фантомдық энергияны ($\omega < -1$) білдіреді. Формулада материя болмаса да, $Om(z)$
+    шамасын есептеуге болады: ол дәл сондай $H(z)/H(0)$ қатынасын алу үшін жазық ΛCDM моделіне қандай $\Omega_m$ керек
+    болатынын көрсетеді. Бірақ мұндай модельде ол бойынша қараңғы энергияның түрін анықтауға болмайды.
+EN: If a flat model contains ordinary matter and dark energy with a constant $\omega$, a positive difference means
+    quintessence ($\omega > -1$) and a negative one means phantom energy ($\omega < -1$). If the formula has no matter
+    term, $Om(z)$ can still be computed: it shows which $\Omega_m$ flat ΛCDM would need to give the same ratio
+    $H(z)/H(0)$. It does not tell the type of dark energy in such a model.
+
+[report.om_definition]
+RU: Определение (Sahni, Shafieloo, Starobinsky, 2008, arXiv:0807.3548): $Om(z) = [H^2(z)/H^2(0) - 1] / [(1+z)^3 - 1]$.
+    При z = 0 берется предел $Om(0) = 2(1 + q(0))/3$.
+KZ: Анықтама (Sahni, Shafieloo, Starobinsky, 2008, arXiv:0807.3548): $Om(z) = [H^2(z)/H^2(0) - 1] / [(1+z)^3 - 1]$.
+    z = 0 болғанда $Om(0) = 2(1 + q(0))/3$ шегі алынады.
+EN: Definition (Sahni, Shafieloo, Starobinsky, 2008, arXiv:0807.3548): $Om(z) = [H^2(z)/H^2(0) - 1] / [(1+z)^3 - 1]$.
+    At z = 0 the limit $Om(0) = 2(1 + q(0))/3$ is used.
 
 [report.criteria]
 RU: Насколько хорошо модель описывает данные
