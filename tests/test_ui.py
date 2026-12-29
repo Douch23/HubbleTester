@@ -27,11 +27,18 @@ def rows(*parameters):
     return [dict(zip(("name", "low", "high"), row)) for row in parameters]
 
 
+H0_OMEGA = rows(("H_0", "50", "90"), (r"\Omega_m", "0,1", "0.5"))
+W_ROWS = [*H0_OMEGA, *rows(("w", "-2", "0"))]
+
+
+def model(formula=LCDM, parameters=H0_OMEGA, name=""):
+    return {"model": name, "formula": formula, "parameters": parameters}
+
+
 @pytest.fixture
 def data(tmp_path):
     """Правильно заполненная страница."""
-    return {"language": "RU", "formula": LCDM, "parameters": rows(("H_0", "50", "90"), (r"\Omega_m", "0,1", "0.5")),
-            "datasets": ["CC"], "separate": True, "joint": True, "lcdm": True, "sampler": "mcmc", "accuracy": "low",
+    return {"language": "RU", "models": [model()], "datasets": ["CC"], "separate": True, "joint": True, "lcdm": True, "sampler": "mcmc", "accuracy": "low",
             "seed": "89889", "processes": "1", "nuisance": {"Mb": ["-20", "−18"], "rdrag": ["100", "200"]},
             "folder": str(tmp_path / "Мои отчеты")}
 
@@ -45,14 +52,14 @@ def wrong_fields(data):
 # --- поля ---
 def test_correct_form(data):
     form = read_form(data)
-    assert form.priors == {"H_0": (50, 90), "Omega_m": (0.1, 0.5)} and form.runs == [["CC"]]
+    assert form.models[0][1] == {"H_0": (50, 90), "Omega_m": (0.1, 0.5)} and form.runs == [["CC"]]
     assert form.settings.precision == 0.03 and form.folder.is_dir()
     assert not form.lcdm            # формула сама ΛCDM, сравнивать не с чем
 
 
 @needs_data
 def test_which_runs(data):
-    data.update(datasets=["BAO", "CC"], formula=WCDM, parameters=[*data["parameters"], *rows(("w", "-2", "0"))])
+    data.update(datasets=["BAO", "CC"], models=[model(WCDM, W_ROWS)])
     form = read_form(data)
     assert form.runs == [["CC"], ["BAO"], ["CC", "BAO"]] and form.lcdm and list(form.nuisance) == ["rdrag"]
     assert read_form({**data, "separate": False}).runs == [["CC", "BAO"]]
@@ -75,12 +82,35 @@ def test_which_runs(data):
     ({"processes": "0"}, "processes"),
     ({"processes": "100000"}, "processes"),
     ({"folder": ""}, "folder"),
-    ({"model": "$w$CDM"}, "model"),
-    ({"model": "x" * 61}, "model"),
+    ({"name": "$w$CDM"}, "name"),
+    ({"name": "x" * 61}, "name"),
     ({"folder": "/proc/reports"}, "folder"),
 ])
 def test_wrong_field_is_named(data, change, field):
+    if change.keys() & {"formula", "parameters", "name"}:
+        change, field = {"models": [model(**change)]}, f"model:0:{field}"
     assert field in wrong_fields({**data, **change})
+
+
+def test_several_models(data):
+    models = [model(WCDM, W_ROWS, "wCDM"), model(name="стандартная")]
+    form = read_form({**data, "models": models})
+    assert [formula.name for formula, _ in form.models] == ["wCDM", "стандартная"]
+    assert form.reference == "стандартная" and not form.lcdm        # ΛCDM уже есть, второй раз она не нужна
+    form = read_form({**data, "models": [models[0], model(WCDM, W_ROWS, "другая")]})
+    assert form.lcdm and not form.reference
+
+
+@pytest.mark.parametrize("names, field", [
+    (("wCDM", ""), "model:1:name"), (("", "wCDM"), "model:0:name"), (("wCDM", "wcdm "), "model:1:name"),
+    (("w", "ΛCDM"), "model:1:name"), (("w", "?!"), "model:1:name"), ("abcdef", "add_model")])
+def test_model_names(data, names, field):
+    assert wrong_fields({**data, "models": [model(WCDM, W_ROWS, name) for name in names]}) == {field}
+
+
+def test_error_in_the_second_model(data):
+    second = model(WCDM, rows(("H_0", "50", "90"), (r"\Omega_m", "0.1", "x"), ("w", "-2", "0")), "b")
+    assert wrong_fields({**data, "models": [model(name="a"), second]}) == {"model:1:parameter:1:high"}
 
 
 def test_all_errors_at_once(data):
@@ -91,7 +121,8 @@ def test_numbers():
     assert [number(text) for text in ("0,3", " −2 ", "1e-3", 5)] == [0.3, -2, 0.001, 5]
 
 
-def test_formula_preview(data):
+def test_formula_preview():
+    data = model()
     good = describe_formula(data, "RU")
     assert good["is_lcdm"] and good["at_zero"] == "70"
     unknown = describe_formula({**data, "formula": LCDM + r"+\beta z"}, "EN")
@@ -105,7 +136,7 @@ def test_page_texts_exist():
     page = "".join(path.read_text(encoding="utf-8") for path in server.PAGE.iterdir())
     used = set(re.findall(r'data-(?:text|label)="(\w+)"', page)) | set(re.findall(r'\btext\("(\w+)"[,)]', page))
     used |= {f"place_{name}" for name in ("home", "desktop", "documents", "downloads")}
-    used |= {"step_" + kind for kind in ("quick", "model", "lcdm", "report")} | {"is_lcdm", "running", "start"}
+    used |= {"step_" + kind for kind in ("quick", "model", "lcdm", "report")} | {"is_lcdm", "has_lcdm", "lcdm_help", "running", "start"}
     known = {name.removeprefix("ui.") for name in TEXTS if name.startswith("ui.")}
     assert used <= known
     errors = set(re.findall(r'InputError\("(\w+)"', "".join(
@@ -315,24 +346,25 @@ def test_errors_in_the_chosen_language(client, data):
 
 
 def test_from_start_to_report(client, data):
-    data.update(formula=WCDM, parameters=[*data["parameters"], *rows(("w", "-2", "0"))], model=" Моя <w> модель ")
+    data.update(models=[model(WCDM, W_ROWS, " Моя <w> модель ")])
     assert client.json("/api/start", data)["status"] == "running"
     assert client.json("/api/start", data)["errors"][0]["field"] == "start"        # второй сразу не запустится
     state = client.wait("done", "failed")
     assert [step["status"] for step in state["steps"]] == ["done"] * 4, state
     assert state["quick"].keys() == LANGUAGES.keys()           # предварительный результат готов на всех языках
     for language, quick in state["quick"].items():
+        quick, = quick
         assert quick["rows"][0][0] == TEXTS["common.parameter"][language]
         assert client.ask(f"/job/{state['job']}/{quick['picture']}")[0] == 200
     result = state["result"]
     assert Path(result["folder"]).parent == Path(data["folder"])
     # название модели: в имени папки, в таблицах страницы и в подписях к рисункам
     assert result["folder"].endswith("_Моя_w_модель")
-    assert "Моя &lt;w&gt; модель" in json.dumps(result["sections"], ensure_ascii=False)
+    assert "Моя &lt;w&gt; модель" in json.dumps(result["reports"], ensure_ascii=False)
     assert "Модель: Моя <w> модель." in (Path(result["folder"]) / "captions.txt").read_text(encoding="utf-8")
-    figure = next(item for section in result["sections"] for item in section["items"] if "figure" in item)
+    figure = next(item for section in result["reports"][0]["sections"] for item in section["items"] if "figure" in item)
     assert client.ask(f"/report/{state['job']}/report.pdf")[1].startswith(b"%PDF")
-    assert client.ask(f"/report/{state['job']}/figures/{figure['name']}.png")[0] == 200
+    assert client.ask(f"/report/{state['job']}/{figure['name']}.png")[0] == 200
     assert client.ask(f"/job/{state['job']}/{figure['figure']}")[0] == 200
     # тот же отчет на другом языке, без нового расчета
     client.json("/api/translate", {"language": "KZ"})
@@ -341,8 +373,30 @@ def test_from_start_to_report(client, data):
     assert other["steps"][1]["seconds"] == state["steps"][1]["seconds"]
 
 
+def test_comparison_from_start_to_report(client, data):
+    """Две модели и ΛCDM; третья формула невозможна, но остальным она не мешает."""
+    data.update(models=[model(WCDM, W_ROWS, "wCDM"), model(r"H_0 (1+z)^{n}", rows(("H_0", "50", "90"), ("n", "0", "3")), "a/b"),
+                        model(r"-H_0 (1+z)^{n}", rows(("H_0", "50", "90"), ("n", "0", "3")), "минус")])
+    client.json("/api/start", data)
+    state = client.wait("done", "failed")
+    assert [(step["kind"], step["status"]) for step in state["steps"]] == [
+        ("quick", "done"), ("quick", "done"), ("quick", "failed"), ("model", "done"), ("model", "done"),
+        ("model", "skipped"), ("lcdm", "done"), ("report", "done")], state
+    assert [item["name"] for item in state["quick"]["EN"]] == ["wCDM", "a/b"]
+    result = state["result"]
+    assert [(report["path"], report["file"]) for report in result["reports"]] == [
+        ("", "comparison.pdf"), ("1_wCDM/", "report.pdf"), ("2_a_b/", "report.pdf")]
+    for report in result["reports"]:
+        assert client.ask(f"/report/{state['job']}/{report['path']}{report['file']}")[1].startswith(b"%PDF")
+        for item in (item for section in report["sections"] for item in section["items"] if "figure" in item):
+            assert client.ask(f"/report/{state['job']}/{item['name']}.pdf")[0] == 200
+            assert client.ask(f"/job/{state['job']}/{item['figure']}")[0] == 200
+    table = result["reports"][0]["sections"][0]["items"][1]["table"]
+    assert [row[0] for row in table[1:]] == ["CC", "wCDM", "a/b"]         # точка отсчета ΛCDM сама с собой не сравнивается
+
+
 def test_impossible_formula_is_explained(client, data):
-    client.json("/api/start", {**data, "formula": r"-H_0 (1+z)^{\Omega_m}"})
+    client.json("/api/start", {**data, "models": [model(r"-H_0 (1+z)^{\Omega_m}")]})
     state = client.wait("done", "failed")
     assert state["status"] == "failed" and state["steps"][0]["error"] == TEXTS["fit.undefined"]
 

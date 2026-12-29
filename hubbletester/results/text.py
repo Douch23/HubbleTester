@@ -30,13 +30,22 @@ def latex_number(value):
 
 
 def plain_number(value):
-    """Для таблиц отчета."""
+    """Для текста в терминале."""
+    return _number(value, "{} +{} −{}")
+
+
+def table_number(value):
+    """Для таблиц: ошибки верхним и нижним индексом друг над другом, как в статьях."""
+    return _number(value, '{}<span class="errors"><super>+{}</super><sub>−{}</sub></span>')
+
+
+def _number(value, form):
     if value is None:
         return say("common.none")
     middle, up, down = (x.replace("-", "−") for x in rounded(value))
     if exact(value):
         return f"{middle} ({say('common.exact')})"
-    return f"{middle} ± {up}" if up == down else f"{middle} +{up} −{down}"
+    return f"{middle} ± {up}" if up == down else form.format(middle, up, down)
 
 
 def model_name(fit, default="common.model"):

@@ -27,37 +27,10 @@
   <p id="new_version_problem" class="message" role="alert"></p>
 </div>
 <form id="form" novalidate autocomplete="off">
-  <section>
-    <h2 data-text="formula"></h2>
-    <p class="help" data-text="formula_help"></p>
-    <label class="model"><span data-text="model"></span><input id="model" data-field="model" maxlength="60" spellcheck="false"></label>
-    <div class="examples"><span data-text="examples"></span> <span id="examples"></span></div>
-    <textarea id="formula" data-field="formula" data-label="formula" rows="2" spellcheck="false"></textarea>
-    <div id="readback" aria-live="polite"></div>
-    <details>
-      <summary data-text="how_to_write"></summary>
-      <table class="guide">
-        <tr><td><code>\frac{a}{b}</code></td><td data-text="write_fraction"></td></tr>
-        <tr><td><code>\sqrt{x}</code></td><td data-text="write_root"></td></tr>
-        <tr><td><code>(1+z)^{3}</code></td><td data-text="write_power"></td></tr>
-        <tr><td><code>H_0</code>, <code>\Omega_m</code>, <code>\Omega_{m0}</code></td><td data-text="write_index"></td></tr>
-        <tr><td><code>a \cdot b</code>, <code>2 z</code></td><td data-text="write_product"></td></tr>
-        <tr><td><code>\exp(x)</code>, <code>\ln(x)</code>, <code>\sin(x)</code>, <code>\tanh(x)</code></td><td data-text="write_functions"></td></tr>
-        <tr><td><code>\mathrm{W}(x)</code>, <code>W_{-1}(x)</code></td><td data-text="write_lambert"></td></tr>
-      </table>
-    </details>
-  </section>
-
-  <section>
-    <h2 data-text="parameters"></h2>
-    <p class="help" data-text="parameters_help"></p>
-    <div data-field="parameters">
-      <div class="parameter titles" aria-hidden="true">
-        <span data-text="name"></span><span data-text="from"></span><span data-text="to"></span>
-      </div>
-      <div id="parameters"></div>
-      <button type="button" class="plain" id="add" data-text="add_parameter"></button>
-    </div>
+  <div id="models"></div>
+  <section data-field="add_model">
+    <button type="button" class="blue" id="add_model" data-text="add_model"></button>
+    <p class="help" id="add_model_help"></p>
   </section>
 
   <section>
@@ -144,6 +117,41 @@
   <p class="notice" data-text="cite"></p>
 </section>
 </main>
+<!-- одна модель: формула и ее параметры; app.js делает столько копий, сколько моделей сравнивают -->
+<template id="model">
+  <section class="model">
+    <div class="model_head">
+      <h2><span class="number"></span><span data-text="formula"></span></h2>
+      <button type="button" class="plain danger remove_model" data-text="remove_model"></button>
+    </div>
+    <p class="help" data-text="formula_help"></p>
+    <label class="model_name"><span data-text="model"></span><input data-key="model" maxlength="60" spellcheck="false"></label>
+    <div class="examples"><span data-text="examples"></span> <span class="buttons"></span></div>
+    <textarea data-key="formula" data-label="formula" rows="2" spellcheck="false"></textarea>
+    <div class="readback" aria-live="polite"></div>
+    <details>
+      <summary data-text="how_to_write"></summary>
+      <table class="guide">
+        <tr><td><code>\frac{a}{b}</code></td><td data-text="write_fraction"></td></tr>
+        <tr><td><code>\sqrt{x}</code></td><td data-text="write_root"></td></tr>
+        <tr><td><code>(1+z)^{3}</code></td><td data-text="write_power"></td></tr>
+        <tr><td><code>H_0</code>, <code>\Omega_m</code>, <code>\Omega_{m0}</code></td><td data-text="write_index"></td></tr>
+        <tr><td><code>a \cdot b</code>, <code>2 z</code></td><td data-text="write_product"></td></tr>
+        <tr><td><code>\exp(x)</code>, <code>\ln(x)</code>, <code>\sin(x)</code>, <code>\tanh(x)</code></td><td data-text="write_functions"></td></tr>
+        <tr><td><code>\mathrm{W}(x)</code>, <code>W_{-1}(x)</code></td><td data-text="write_lambert"></td></tr>
+      </table>
+    </details>
+    <h2 class="second" data-text="parameters"></h2>
+    <p class="help" data-text="parameters_help"></p>
+    <div class="parameters">
+      <div class="parameter titles" aria-hidden="true">
+        <span data-text="name"></span><span data-text="from"></span><span data-text="to"></span>
+      </div>
+      <div class="rows"></div>
+      <button type="button" class="plain add" data-text="add_parameter"></button>
+    </div>
+  </section>
+</template>
 <dialog id="folders">
   <h2 data-text="choose_folder"></h2>
   <div class="folder_row">

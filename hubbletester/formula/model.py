@@ -106,10 +106,10 @@ def parse_hubble(latex, params, name=""):
     """
     names = {}
     for raw in params:
-        name, shown = parameter_name(raw)
-        if name in names:
+        key, shown = parameter_name(raw)
+        if key in names:
             raise FormulaError("param_twice", shown)
-        names[name] = shown
+        names[key] = shown
 
     parser = Parser(latex, names)
     tree = parser.formula()

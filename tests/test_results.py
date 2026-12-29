@@ -11,12 +11,14 @@ from scipy.integrate import quad
 from hubbletester.data import chronometers_33
 from hubbletester.formula import parse_hubble
 from hubbletester.likelihoods import ChronometerLikelihood
-from hubbletester.results import criteria, differences, kinematics, make_report, overview, references
+from hubbletester.results import criteria, differences, kinematics, make_comparison, make_report, overview, references
+from hubbletester.results import plots, tables
+from hubbletester.results.comparison import Comparison, build_comparison
 from hubbletester.results.criteria import Difference
 from hubbletester.results.kinematics import quantities, transition_redshift
 from hubbletester.results.plots import binned
 from hubbletester.results.report import formula_picture
-from hubbletester.results.text import latex_number, plain_number
+from hubbletester.results.text import latex_number, plain_number, table_number
 from hubbletester.sampling import CobayaFit, Fit, RunSettings, cobaya_run, is_lcdm, run_cobaya, run_lcdm
 from hubbletester.sampling.components import comoving_distance
 from hubbletester.sampling.lcdm import lcdm_priors
@@ -117,6 +119,7 @@ def test_reference_model():
 # --- числа и названия -----------------------------------------------------------
 def test_numbers():
     assert plain_number((73.52, 0.99, 0.95)) == "73.52 +0.99 −0.95"
+    assert table_number((73.52, 0.99, 0.95)) == '73.52<span class="errors"><super>+0.99</super><sub>−0.95</sub></span>'
     assert plain_number((-0.5, 0.1, 0.1)) == "−0.50 ± 0.10"
     assert plain_number((1.0, 2e-16, 0.0)) == "1 (точно)" and plain_number(None) == "нет"
     assert latex_number((0.33, 0.07, 0.06)) == r"0.330^{+0.070}_{-0.060}"
@@ -164,7 +167,7 @@ def test_report_on_chronometers(tmp_path):
     assert {path.name for path in (folder / "figures").iterdir()} == {f"{n}.{kind}" for n in names for kind in ("png", "pdf")}
     assert (folder / "report.pdf").read_bytes().startswith(b"%PDF")
     with Image.open(folder / "figures" / "hubble_CC.png") as picture:
-        assert picture.width > 3500             # 6.5 дюйма при 600 точках на дюйм
+        assert picture.width > 3000             # около 5.8 дюйма при 600 точках на дюйм
     captions = (folder / "captions.txt").read_text(encoding="utf-8")
     assert "Рисунок 1." in captions and "Moresco" in captions and "$" not in captions
     assert "переход к ускорению" in overview(fits, reference) and "BIC" in overview(fits, reference)
@@ -192,6 +195,66 @@ def test_report_on_all_data(tmp_path, monkeypatch):
     names = {path.name for path in (folder / "figures").iterdir()}
     assert {"triangle_все.png", "triangle_all.png", "hubble_все.png", "supernovae_все.png", "bao_все.png"} <= names
     assert [d.name for d in differences(fit, reference)][-1] == "LogZ"
+
+
+def words(figure):
+    return [text for text in figure.findobj(matplotlib.text.Text) if text.get_text().strip()]
+
+
+@needs_data
+def test_comparison_of_models(tmp_path, monkeypatch):
+    """Omega_m0 и Omega_m это один параметр; у LogZ лучше больше; ΛCDM служит точкой отсчета."""
+    fit = full_fit(WCDM, W_PRIORS, tmp_path / "w", monkeypatch)
+    lcdm = full_fit(LCDM, PRIORS, tmp_path / "lcdm", monkeypatch)
+    item, report, reports = build_comparison({"wCDM": {"все": fit}, "еще": {"все": fit, "одна": fit}}, tmp_path / "reports",
+                                             {"все": lcdm})
+    assert list(item.groups) == ["все"] and item.main == "ΛCDM" and item.flat
+    assert set(item.shared("все")) == {"H_0", "Omega_m", "Mb", "rdrag"} and set(item.names("все")) - set(item.shared("все")) == {"w"}
+    names = {path.name for path in (report.folder / "figures").glob("*.png")}
+    assert names == {f"{name}_все.png" for name in ("q", "j", "w_eff", "triangle", "hubble", "supernovae", "bao")}
+    assert {path.name for path in report.folder.iterdir()} == {"comparison.pdf", "captions.txt", "captions.tex", "figures",
+                                                               "1_wCDM", "2_еще"}
+    assert (reports["еще"].folder / "report.pdf").is_file()
+    rows = tables.criteria_values(item.groups, best=True)
+    assert rows[1] == ["все"] and rows[2][0] == "ΛCDM" and rows[2][5].startswith("<b>")      # у ΛCDM меньше параметров
+
+
+def test_comparison_needs_two_models():
+    fit = {"CC": fake_cobaya()}
+    for models in ({"a": fit}, {"a": fit, "b": {"SN": fit["CC"]}}, {}):
+        with pytest.raises(ValueError):
+            make_comparison(models)
+
+
+def fake_cobaya(**changes):
+    return CobayaFit(**{**vars(fake_fit()), "chi2_parts": {"CC": 10.0}, "likelihoods": {}, "folder": None, "processes": 1,
+                        **changes})
+
+
+def test_different_priors_are_reported():
+    """LogZ двух моделей с разными приорами у общего параметра сравнивать нельзя, об этом надо предупредить."""
+    one, other = fake_cobaya(log_z=-1, log_z_error=0.1), fake_cobaya(log_z=-2, log_z_error=0.1, priors={**PRIORS, "H_0": (0, 200)})
+    assert len(Comparison({"a": {"CC": one}, "b": {"CC": other}}, "a", {}, False).warnings()) == 1
+    assert not Comparison({"a": {"CC": one}, "b": {"CC": one}}, "a", {}, False).warnings()
+    assert not Comparison({"a": {"CC": fake_cobaya()}, "b": {"CC": fake_cobaya(priors=other.priors)}}, "a", {}, False).warnings()
+
+
+def test_letters_and_axes_are_large_enough(monkeypatch):
+    """Рисунок в статье уменьшают, поэтому надписи не мельче 12 пунктов, а оси на 30% толще обычных."""
+    fit = fake_cobaya()
+    curves = plots.all_kinematics({"CC": fit})
+    triangle = plots.plot_triangle(fit, "CC")
+    for ax in filter(lambda ax: ax.get_title(), triangle.axes):         # значения над диагональю мельче, чтобы помещались
+        assert ax.title.get_window_extent().width < ax.bbox.width
+        ax.set_title("")
+    for figure in (plots.plot_hubble(fit, chronometers_33()), triangle, plots.plot_kinematics("q", curves),
+                   plots.plot_models_hubble({"a": fit, "b": fit}, chronometers_33(), "a", plots.model_colors("ab", "a"))):
+        assert min(text.get_size() for text in words(figure)) >= 12
+    assert plots.plot_kinematics("j", curves).axes[0].spines["left"].get_linewidth() >= 1.3 * 0.8
+
+
+def test_formula_without_name():
+    assert LCDM.name == "" and parse_hubble(r"H_0 (1+z)^n", ["H_0", "n"], "степень").name == "степень"
 
 
 def test_different_data_are_not_compared(tmp_path):

@@ -8,11 +8,14 @@ import numpy as np
 
 from ..formula import FormulaError, parse_hubble
 from ..formula.parser import parameter_name
+from ..results.comparison import LCDM
+from ..results.figures import safe_name
 from ..sampling import FitError, RunSettings, count_cores, is_lcdm
 from ..sampling.cobaya_run import DATASETS, check_ready
 from ..texts import TextError, say
 from . import desktop
 
+MAX_MODELS = 5
 NUISANCE = {name: item for dataset in DATASETS.values() for name, item in dataset.nuisance.items()}
 
 
@@ -31,13 +34,18 @@ class FormError(Exception):
 
 @dataclass(frozen=True)
 class Form:
-    """Готовые настройки: ими можно запускать расчет."""
-    formula: object
-    priors: dict
+    """Готовые настройки: ими можно запускать расчет.
+
+    models      [(формула, приоры)], название модели лежит в formula.name
+    lcdm        посчитать еще и ΛCDM
+    reference   название модели, которая сама является плоской ΛCDM; пустое, если такой нет
+    """
+    models: list
     runs: list          # [["CC"], ["SN"], ["CC", "SN"]]
     settings: RunSettings
     nuisance: dict
     lcdm: bool
+    reference: str
     folder: Path
     language: str
 
@@ -100,22 +108,22 @@ def _parameter(name):
     return found
 
 
-def read_formula(data, read):
-    """(формула или None, приоры). Приоры есть только у правильно заполненных строк."""
+def read_formula(data, read, place=""):
+    """(формула или None, приоры). Приоры есть только у правильно заполненных строк. place: начало имен полей."""
     rows = [(i, row) for i, row in enumerate(data.get("parameters", []))
             if any(str(row.get(key) or "").strip() for key in ("name", "low", "high"))]
     names, priors = [], {}
     for i, row in rows:
-        name = read(f"parameter:{i}:name", _parameter, str(row.get("name") or ""))
+        name = read(f"{place}parameter:{i}:name", _parameter, str(row.get("name") or ""))
         names.append(name)
-        limits = read.limits(f"parameter:{i}", row.get("low"), row.get("high"))
+        limits = read.limits(f"{place}parameter:{i}", row.get("low"), row.get("high"))
         if name and limits:
             priors[name] = limits
     if not rows:
-        read.problems.append(("parameters", InputError("no_parameters")))
+        read.problems.append((f"{place}parameters", InputError("no_parameters")))
     formula = None
     if None not in names:
-        formula = read("formula", parse_hubble, str(data.get("formula") or ""), [row["name"] for _, row in rows])
+        formula = read(f"{place}formula", parse_hubble, str(data.get("formula") or ""), [row["name"] for _, row in rows])
     return formula, priors
 
 
@@ -146,13 +154,35 @@ def _runs(data):
     return runs
 
 
+def _models(data, read):
+    """[(формула или None, приоры)]. Если моделей несколько, у каждой должно быть свое название."""
+    found, names = [], set()
+    models = data.get("models") or [{}]
+    if len(models) > MAX_MODELS:
+        read.problems.append(("add_model", InputError("too_many_models", MAX_MODELS)))
+    for i, item in enumerate(models[:MAX_MODELS]):
+        place = f"model:{i}:"
+        formula, priors = read_formula(item, read, place)
+        name = read(f"{place}name", _model_name, str(item.get("model") or ""))
+        if name is not None and len(models) > 1:
+            key = safe_name(name).casefold()
+            if not key:
+                read.problems.append((f"{place}name", InputError("name_needed")))
+            elif key in names:
+                read.problems.append((f"{place}name", InputError("same_names", name)))
+            names.add(key)
+        if formula:
+            formula.name = name or ""
+            if name and safe_name(name) == LCDM and not is_lcdm(formula):
+                read.problems.append((f"{place}name", InputError("not_lcdm")))
+        found.append((formula, priors))
+    return found
+
+
 def read_form(data):
     """Настройки со страницы -> Form. При ошибках бросает FormError со всем списком."""
     read = _Reader()
-    formula, priors = read_formula(data, read)
-    name = read("model", _model_name, str(data.get("model") or ""))
-    if formula:
-        formula.name = name
+    models = _models(data, read)
     runs = read("datasets", _runs, data)
     used = {name for run in runs or [] for name in run}
     nuisance = {}
@@ -176,8 +206,9 @@ def read_form(data):
     folder = read("folder", _folder, str(data.get("folder") or ""))
     if read.problems:
         raise FormError(read.problems)
-    return Form(formula, priors, runs, settings, nuisance, bool(data.get("lcdm")) and not is_lcdm(formula), folder,
-                data.get("language", "RU"))
+    reference = next((formula.name for formula, _ in models if len(models) > 1 and is_lcdm(formula)), "")
+    lcdm = bool(data.get("lcdm")) and not reference and not (len(models) == 1 and is_lcdm(models[0][0]))
+    return Form(models, runs, settings, nuisance, lcdm, reference, folder, data.get("language", "RU"))
 
 
 def describe_formula(data, language):

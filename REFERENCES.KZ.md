@@ -8,14 +8,14 @@
 
 # SN: Pantheon+SH0ES
 
-Ia типті 1550 аса жаңа жұлдыздың 1701 жарқырау қисығы және цефеидтер бойынша олардың галактикаларына дейінгі қашықтықтар.
+Ia типті 1550 асқын жаңа жұлдыздың 1701 жарқырау қисығы және цефеидтер бойынша олардың галактикаларына дейінгі қашықтықтар.
 
 **Міндетті түрде сілтеме жасаңыз**
 
 - D. Brout et al., *The Pantheon+ Analysis: Cosmological Constraints*, ApJ 938, 110 (2022),
   [arXiv:2202.04077](https://arxiv.org/abs/2202.04077): шындыққа ұқсастық функциясы және коварианция.
 - D. Scolnic et al., *The Pantheon+ Analysis: The Full Data Set and Light-curve Release*, ApJ 938, 113 (2022),
-  [arXiv:2112.03863](https://arxiv.org/abs/2112.03863): аса жаңа жұлдыздар каталогы.
+  [arXiv:2112.03863](https://arxiv.org/abs/2112.03863): асқын жаңа жұлдыздар каталогы.
 - A. G. Riess et al., *A Comprehensive Measurement of the Local Value of the Hubble Constant...*, ApJL 934, L7 (2022),
   [arXiv:2112.04510](https://arxiv.org/abs/2112.04510): SH0ES цефеидтері.
 
@@ -28,7 +28,7 @@ Ia типті 1550 аса жаңа жұлдыздың 1701 жарқырау қи
 - E. R. Peterson et al., *Evaluating Peculiar Velocity Corrections...*, ApJ 938, 112 (2022),
   [arXiv:2110.03487](https://arxiv.org/abs/2110.03487): пекулярлық жылдамдықтар.
 
-**Аса жаңа жұлдыздарды кімдер бақылаған** (arXiv:2112.03863 мақаласындағы 1-кесте бойынша)
+**Асқын жаңа жұлдыздарды кімдер бақылаған** (arXiv:2112.03863 мақаласындағы 1-кесте бойынша)
 
 | Шолу | Мақалалар |
 |---|---|
@@ -50,7 +50,7 @@ Ia типті 1550 аса жаңа жұлдыздың 1701 жарқырау қи
 | SCP (Hubble) | N. Suzuki et al., [ApJ 746, 85 (2012)](https://arxiv.org/abs/1105.3470) |
 | CANDELS + CLASH (Hubble) | A. G. Riess et al., [ApJ 853, 126 (2018)](https://arxiv.org/abs/1710.00844) |
 | GOODS + PANS (Hubble) | A. G. Riess et al., [ApJ 607, 665 (2004)](https://arxiv.org/abs/astro-ph/0402512); [ApJ 659, 98 (2007)](https://arxiv.org/abs/astro-ph/0611572) |
-| Әртүрлі жұмыстардағы жақын аса жаңа жұлдыздар (LOWZ) | S. Jha et al., [ApJ 659, 122 (2007)](https://arxiv.org/abs/astro-ph/0612666); P. A. Milne et al., [ApJ 721, 1627 (2010)](https://arxiv.org/abs/1007.5279); D. Yu. Tsvetkov, L. Elenin, [arXiv:1003.2558](https://arxiv.org/abs/1003.2558); T. Zhang et al., [PASP 122, 1 (2010)](https://arxiv.org/abs/0910.1913); C. Contreras et al., [AJ 139, 519 (2010)](https://arxiv.org/abs/0910.3330); K. Krisciunas et al., [RNAAS 1, 36 (2017)](https://arxiv.org/abs/1711.10345); M. D. Stritzinger et al., [AJ 142, 156 (2011)](https://arxiv.org/abs/1108.3108); J. Wee et al., [ApJ 863, 90 (2018)](https://arxiv.org/abs/1806.08794); M. Kawabata et al., [ApJ 893, 143 (2020)](https://arxiv.org/abs/1908.03001) |
+| Әртүрлі жұмыстардағы жақын асқын жаңа жұлдыздар (LOWZ) | S. Jha et al., [ApJ 659, 122 (2007)](https://arxiv.org/abs/astro-ph/0612666); P. A. Milne et al., [ApJ 721, 1627 (2010)](https://arxiv.org/abs/1007.5279); D. Yu. Tsvetkov, L. Elenin, [arXiv:1003.2558](https://arxiv.org/abs/1003.2558); T. Zhang et al., [PASP 122, 1 (2010)](https://arxiv.org/abs/0910.1913); C. Contreras et al., [AJ 139, 519 (2010)](https://arxiv.org/abs/0910.3330); K. Krisciunas et al., [RNAAS 1, 36 (2017)](https://arxiv.org/abs/1711.10345); M. D. Stritzinger et al., [AJ 142, 156 (2011)](https://arxiv.org/abs/1108.3108); J. Wee et al., [ApJ 863, 90 (2018)](https://arxiv.org/abs/1806.08794); M. Kawabata et al., [ApJ 893, 143 (2020)](https://arxiv.org/abs/1908.03001) |
 
 Авторлардың деректері: [PantheonPlusSH0ES/DataRelease](https://github.com/PantheonPlusSH0ES/DataRelease). Cobaya
 олардың көшірмесін мына жерден жүктейді: [CobayaSampler/sn_data](https://github.com/CobayaSampler/sn_data).
