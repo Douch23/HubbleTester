@@ -19,7 +19,7 @@ const HTML_LANGUAGE = {RU: "ru", KZ: "kk", EN: "en"};       // коды ISO 639 
 const SAVED = "hubbletester";
 
 const $ = id => document.getElementById(id);
-let page, language, state = {status: "none"}, checked = {};
+let page, language, state = {status: "none"};
 
 // --- помощники ---
 function make(tag, options = {}, ...children) {
@@ -49,26 +49,74 @@ async function ask(path, data) {
 }
 
 // --- язык ---
+function translatePage(root) {
+  for (const node of root.querySelectorAll("[data-text]")) node.innerHTML = text(node.dataset.text);
+  for (const node of root.querySelectorAll("[data-label]")) {
+    node.setAttribute("aria-label", make("i", {innerHTML: text(node.dataset.label)}).textContent);
+  }
+}
+
 function setLanguage(chosen) {
   language = chosen;
   document.documentElement.lang = HTML_LANGUAGE[language];
-  for (const node of document.querySelectorAll("[data-text]")) node.innerHTML = text(node.dataset.text);
-  for (const node of document.querySelectorAll("[data-label]")) {
-    node.setAttribute("aria-label", make("i", {innerHTML: text(node.dataset.label)}).textContent);
-  }
+  translatePage(document);
   $("folder_name").placeholder = $("folder_name").getAttribute("aria-label");
   for (const button of $("languages").children) button.setAttribute("aria-pressed", button.lang === HTML_LANGUAGE[language]);
   $("cores_help").innerHTML = text("cores_help", {count: page.cores});
+  $("add_model_help").innerHTML = text("add_model_help", {count: page.max_models});
   showLevels();
   showProblems([]);
-  checkFormula();
+  showModels();
+  models().forEach(checkFormula);
   showState();
   showUpdate();
   save();
 }
 
 // --- форма ---
-function addParameter(name = "", low = "", high = "") {
+// Модели: каждая это копия заготовки из index.html. У узла модели есть checked: ответ программы о ее формуле
+const models = () => [...$("models").children];
+const inside = (model, key) => model.querySelector(`[data-key=${key}]`);
+const parameterRows = model => [...model.querySelector(".rows").children];
+
+function addModel(data) {
+  const model = $("model").content.firstElementChild.cloneNode(true);
+  model.checked = {};
+  for (const [name, example] of Object.entries(EXAMPLES)) {
+    const button = make("button", {type: "button", className: "plain", textContent: name});
+    button.onclick = () => {
+      fillModel(model, {model: name, formula: example.formula, parameters: asRows(example.parameters)});
+      changed(model);
+    };
+    model.querySelector(".buttons").append(button);
+  }
+  model.querySelector(".add").onclick = () => { addParameter(model).querySelector("input").focus(); };
+  model.querySelector(".remove_model").onclick = () => { model.remove(); showModels(); changed(); };
+  model.addEventListener("input", () => changed(model));
+  $("models").append(model);
+  translatePage(model);
+  fillModel(model, data);
+  return model;
+}
+
+function fillModel(model, data) {
+  inside(model, "model").value = data.model;
+  inside(model, "formula").value = data.formula;
+  model.querySelector(".rows").replaceChildren();
+  for (const row of data.parameters) addParameter(model, row.name, row.low, row.high);
+}
+
+// Номера и кнопки «Убрать» нужны, только когда моделей несколько
+function showModels() {
+  const all = models();
+  all.forEach((model, i) => {
+    model.querySelector(".number").innerHTML = all.length > 1 ? text("model_number", {number: i + 1}) + ". " : "";
+    model.querySelector(".remove_model").hidden = all.length === 1;
+  });
+  $("add_model").disabled = all.length >= page.max_models;
+}
+
+function addParameter(model, name = "", low = "", high = "") {
   const row = make("div", {className: "parameter"});
   for (const [key, value, label] of [["name", name, "name"], ["low", low, "from"], ["high", high, "to"]]) {
     const input = make("input", {value, spellcheck: false});
@@ -80,10 +128,19 @@ function addParameter(name = "", low = "", high = "") {
   const remove = make("button", {type: "button", className: "remove", textContent: "×"});
   remove.dataset.label = "remove";
   remove.setAttribute("aria-label", text("remove"));
-  remove.onclick = () => { row.remove(); changed(); };
+  remove.onclick = () => { row.remove(); changed(model); };
   row.append(remove);
-  $("parameters").append(row);
+  model.querySelector(".rows").append(row);
   return row;
+}
+
+function readModel(model) {
+  return {
+    model: inside(model, "model").value,
+    formula: inside(model, "formula").value,
+    parameters: parameterRows(model).map(row =>
+      Object.fromEntries([...row.querySelectorAll("input")].map(input => [input.dataset.key, input.value]))),
+  };
 }
 
 const chosen = name => [...document.querySelectorAll(`input[name=${name}]:checked`)].map(input => input.value);
@@ -92,10 +149,7 @@ function readForm() {
   const value = id => $(id).value;
   return {
     language,
-    model: value("model"),
-    formula: value("formula"),
-    parameters: [...$("parameters").children].map(row =>
-      Object.fromEntries([...row.querySelectorAll("input")].map(input => [input.dataset.key, input.value]))),
+    models: models().map(readModel),
     datasets: chosen("datasets"),
     separate: $("separate").checked,
     joint: $("joint").checked,
@@ -110,10 +164,9 @@ function readForm() {
 }
 
 function fillForm(data) {
-  $("model").value = data.model;
-  $("formula").value = data.formula;
-  $("parameters").replaceChildren();
-  for (const row of data.parameters) addParameter(row.name, row.low, row.high);
+  $("models").replaceChildren();
+  data.models.forEach(addModel);
+  showModels();
   for (const name of ["datasets", "sampler", "accuracy"]) {
     for (const input of document.querySelectorAll(`input[name=${name}]`)) input.checked = data[name].includes(input.value);
   }
@@ -129,7 +182,7 @@ const asRows = parameters => parameters.map(([name, low, high]) => ({name, low, 
 function firstForm() {
   const example = EXAMPLES["ΛCDM"];
   return {
-    model: "", formula: example.formula, parameters: asRows(example.parameters), datasets: ["CC", "SN", "BAO"], separate: true,
+    models: [{model: "ΛCDM", formula: example.formula, parameters: asRows(example.parameters)}], datasets: ["CC", "SN", "BAO"], separate: true,
     joint: true, lcdm: true, sampler: "mcmc", accuracy: "medium", seed: "89889", processes: String(page.cores),
     nuisance: page.nuisance, folder: page.folder,
   };
@@ -139,12 +192,14 @@ function save() {
   localStorage.setItem(SAVED, JSON.stringify(readForm()));
 }
 
-function changed() {
+// model: в какой модели изменилась формула или параметры; ничего, если изменились другие настройки
+function changed(model) {
   save();
   showProblems([]);
   showLevels();
-  clearTimeout(changed.timer);
-  changed.timer = setTimeout(checkFormula, 350);
+  if (!model) return;
+  clearTimeout(model.timer);
+  model.timer = setTimeout(() => checkFormula(model), 350);
 }
 
 // Рядом с каждым уровнем точности видно, что он значит для выбранного метода
@@ -155,18 +210,19 @@ function showLevels() {
     if (level) card.querySelector(".level").innerHTML = mcmc
       ? text("gelman_rubin", {value: level.precision}) : text("live_points", {value: level.live});
   }
-  $("lcdm_help").innerHTML = text(checked.is_lcdm ? "is_lcdm" : "lcdm_help");
+  const all = models(), found = all.some(model => model.checked.is_lcdm);
+  $("lcdm_help").innerHTML = text(!found ? "lcdm_help" : all.length > 1 ? "has_lcdm" : "is_lcdm");
 }
 
 // --- как программа поняла формулу ---
-async function checkFormula() {
-  const number = checkFormula.number = (checkFormula.number || 0) + 1;
-  const {formula, parameters} = readForm();
+async function checkFormula(model) {
+  const number = model.number = (model.number || 0) + 1;
+  const {formula, parameters} = readModel(model);
   const answer = await ask("formula", {language, formula, parameters});
-  if (number !== checkFormula.number) return;         // пока ждали ответ, формулу снова изменили
-  checked = answer;
+  if (number !== model.number) return;                // пока ждали ответ, формулу снова изменили
+  const checked = model.checked = answer;
   showLevels();
-  const box = $("readback"), wrong = checked.error || checked.errors;
+  const box = model.querySelector(".readback"), wrong = checked.error || checked.errors;
   box.classList.toggle("bad", Boolean(wrong));
   if (!wrong) {
     box.replaceChildren(make("p", {innerHTML: text("readback")}), checked.picture
@@ -186,11 +242,11 @@ async function checkFormula() {
   if (checked.symbol) {
     const button = make("button", {type: "button", className: "plain", innerHTML: text("add_symbol", {name: checked.symbol})});
     button.onclick = () => {
-      const empty = [...$("parameters").children].find(row => !row.querySelector("input").value.trim());
-      const row = empty || addParameter();
+      const empty = parameterRows(model).find(row => !row.querySelector("input").value.trim());
+      const row = empty || addParameter(model);
       row.children[0].value = checked.symbol;
       row.children[1].focus();
-      changed();
+      changed(model);
     };
     box.append(button);
   }
@@ -198,10 +254,12 @@ async function checkFormula() {
 
 // --- ошибки заполнения ---
 function field(name) {
-  const [kind, index, key] = name.split(":");
-  if (kind === "parameter") {
-    // сервер считает строки по порядку, как они стоят на странице
-    return $("parameters").children[index]?.querySelector(`[data-key=${key}]`);
+  // сервер считает модели и строки по порядку, как они стоят на странице
+  const [kind, index, what, row, key] = name.split(":");
+  if (kind === "model") {
+    const model = models()[index];
+    if (what === "parameter") return parameterRows(model)[row]?.querySelector(`[data-key=${key}]`);
+    return what === "parameters" ? model.querySelector(".parameters") : inside(model, what === "name" ? "model" : what);
   }
   return document.querySelector(`[data-field="${name}"]`);
 }
@@ -215,8 +273,9 @@ function showProblems(found) {
   for (const {field: name, message} of found) {
     const node = field(name);
     // в списке над кнопкой видно, о каком месте страницы речь: имя параметра или заголовок раздела
-    const place = node && (node.closest(".parameter")?.querySelector("input").value
-      || node.closest(".setting")?.firstElementChild.textContent || node.closest("section").querySelector("h2").textContent);
+    const number = node?.closest(".model")?.querySelector(".number").textContent || "";
+    const place = node && number + (node.closest(".parameter")?.querySelector("input").value
+      || node.closest(".setting")?.firstElementChild.textContent || (node.closest(".model") ? text("formula") : node.closest("section").querySelector("h2")?.textContent || ""));
     const full = place ? `${place}: ${message}` : message;
     const repeated = lines.has(full);
     lines.add(full);
@@ -268,8 +327,9 @@ function duration(seconds) {
 }
 
 function showStep(step) {
-  const row = make("li", {className: step.status}, make("span", step.kind === "model" && state.settings.model
-    ? {textContent: `${step.label}: ${state.settings.model}`} : {innerHTML: text("step_" + step.kind, {label: step.label})}));
+  const row = make("li", {className: step.status}, make("span", step.kind === "model" && step.name
+    ? {textContent: `${step.label}: ${step.name}`} : {innerHTML: text("step_" + step.kind, {label: step.label})}));
+  if (step.kind === "quick" && state.settings.models.length > 1) row.lastChild.append(`: ${step.name}`);
   if (step.started) {
     const seconds = step.status === "running" ? state.now - step.started : step.seconds;
     row.append(make("span", {innerHTML: seconds === undefined ? "" : duration(seconds)}));
@@ -283,13 +343,19 @@ function showStep(step) {
 }
 
 function table(rows) {
-  const line = (cells, tag) => make("tr", {}, ...cells.map(cell => make(tag, {innerHTML: cell})));
+  // строка из одной ячейки это подзаголовок на всю ширину
+  const line = (cells, tag) => cells.length === 1 && rows[0].length > 1
+    ? make("tr", {className: "group"}, make("th", {innerHTML: cells[0], colSpan: rows[0].length}))
+    : make("tr", {}, ...cells.map(cell => make(tag, {innerHTML: cell})));
   return make("div", {className: "scroll"}, make("table", {},
     make("thead", {}, line(rows[0], "th")), make("tbody", {}, ...rows.slice(1).map(row => line(row, "td")))));
 }
 
+// path: файл внутри папки отчета, например "1_wCDM/figures/q"
+const reportFile = path => `/report/${state.job}/` + path.split("/").map(encodeURIComponent).join("/");
+
 function showFigure(item) {
-  const file = kind => `/report/${state.job}/figures/${encodeURIComponent(item.name)}.${kind}`;
+  const file = kind => reportFile(item.name) + "." + kind;
   const link = kind => make("a", {href: file(kind), target: "_blank", textContent: kind.toUpperCase()});
   const copy = make("button", {type: "button", className: "plain", innerHTML: text("copy_caption")});
   copy.onclick = async () => {
@@ -298,7 +364,7 @@ function showFigure(item) {
     setTimeout(() => { copy.innerHTML = text("copy_caption"); }, 2000);
   };
   return make("figure", {},
-    make("img", {src: `/job/${state.job}/${item.figure}`, alt: item.text, loading: "lazy"}),
+    make("img", {src: `/job/${state.job}/` + item.figure.split("/").map(encodeURIComponent).join("/"), alt: item.text, loading: "lazy"}),
     make("figcaption", {}, make("b", {textContent: item.number}), " ", make("span", {innerHTML: item.caption})),
     make("div", {className: "files"}, link("png"), link("pdf"), copy));
 }
@@ -320,31 +386,44 @@ function showState() {
   $("failure").textContent = failure || "";
 
   // остальное перерисовывается, только когда изменилось: иначе каждую секунду прыгала бы прокрутка
-  const drawn = [state.job, language, Boolean(state.quick), state.result?.folder].join();
+  const drawn = [state.job, language, state.quick?.[language].length, state.result?.folder].join();
   if (drawn === showState.drawn) return;
   showState.drawn = drawn;
   const quick = !state.result && state.quick?.[language];
-  $("quick").replaceChildren(...(quick ? [make("h3", {innerHTML: text("quick_result")}), table(quick.rows),
-    make("img", {src: `/job/${state.job}/${quick.picture}`, alt: ""})] : []));
+  $("quick").replaceChildren(...(quick?.length ? [make("h3", {innerHTML: text("quick_result")}),
+    ...quick.flatMap(item => [...(quick.length > 1 ? [make("h4", {textContent: item.name})] : []), table(item.rows),
+      make("img", {src: `/job/${state.job}/${item.picture}`, alt: ""})])] : []));
   $("results").hidden = !state.result;
   if (state.result) showResult(state.result);
 }
 
 function showResult(result) {
   $("other_language").hidden = result.language === language;
-  $("open_report").href = `/report/${state.job}/report.pdf`;
+  $("open_report").href = reportFile(result.reports[0].path + result.reports[0].file);
   $("saved_folder").textContent = result.shown_folder;
-  const contents = state.settings.model ? [make("h3", {textContent: state.settings.model})] : [];
-  if (result.warnings.length) {
-    contents.push(make("div", {className: "alert"}, make("ul", {}, ...result.warnings.map(item => make("li", {innerHTML: item})))));
+  // первым идет главный отчет; при сравнении отчеты о каждой модели свернуты под ним
+  $("contents").replaceChildren(...result.reports.map((report, i) => i === 0
+    ? make("div", {}, ...(report.title ? [make("h3", {innerHTML: report.title})] : []), ...reportContents(report))
+    : make("details", {}, make("summary", {innerHTML: report.title}),
+      make("a", {href: reportFile(report.path + report.file), target: "_blank", innerHTML: text("open_report")}),
+      ...reportContents(report))));
+}
+
+function reportContents(report) {
+  const out = [];
+  if (report.warnings.length) {
+    const list = make("ul", {}, ...report.warnings.map(item => make("li", {innerHTML: item})));
+    // длинный список свернут, чтобы не заслонял результаты
+    out.push(make("div", {className: "alert"}, report.warnings.length < 5 ? list
+      : make("details", {}, make("summary", {innerHTML: text("warnings", {count: report.warnings.length})}), list)));
   }
-  for (const section of result.sections) {
-    contents.push(make("h3", {innerHTML: section.title}));
+  for (const section of report.sections) {
+    out.push(make("h3", {innerHTML: section.title}));
     for (const item of section.items) {
-      contents.push(item.table ? table(item.table) : item.figure ? showFigure(item) : make("p", {innerHTML: item.note}));
+      out.push(item.table ? table(item.table) : item.figure ? showFigure(item) : make("p", {innerHTML: item.note}));
     }
   }
-  $("contents").replaceChildren(...contents);
+  return out;
 }
 
 // остановка в два нажатия: случайный щелчок не должен стоить часа расчета
@@ -456,23 +535,23 @@ async function begin() {
     $("languages").append(button);
   }
   const saved = JSON.parse(localStorage.getItem(SAVED) || "null");
+  if (saved && !saved.models) {       // настройки, которые запомнила версия 1
+    saved.models = [{model: saved.model || "", formula: saved.formula, parameters: saved.parameters}];
+  }
   const guess = {ru: "RU", kk: "KZ"}[navigator.language.slice(0, 2)] || "EN";
   language = saved?.language || guess;
-  for (const [name, example] of Object.entries(EXAMPLES)) {
-    const button = make("button", {type: "button", className: "plain", textContent: name});
-    button.onclick = () => {
-      fillForm({...readForm(), model: "", formula: example.formula, parameters: asRows(example.parameters)});
-      changed();
-    };
-    $("examples").append(button);
-  }
   fillForm({...firstForm(), ...saved});
   setLanguage(language);
-  $("form").addEventListener("input", changed);
+  $("form").addEventListener("input", event => { if (!event.target.closest(".model")) changed(); });
   $("form").addEventListener("submit", start);
   // Enter в поле не должен случайно запускать долгий расчет
   $("form").addEventListener("keydown", event => { if (event.key === "Enter" && event.target.matches("input")) event.preventDefault(); });
-  $("add").onclick = () => { addParameter().querySelector("input").focus(); };
+  $("add_model").onclick = () => {
+    const model = addModel({model: "", formula: "", parameters: asRows([["", "", ""]])});
+    showModels();
+    changed(model);
+    model.scrollIntoView({behavior: "smooth"});
+  };
   $("stop").onclick = stop;
   $("translate").onclick = translate;
   $("open_folder").onclick = () => ask("open_folder", {});

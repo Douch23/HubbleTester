@@ -19,7 +19,7 @@ from ..results.report import LOGO, formula_picture
 from ..sampling import ACCURACY, count_cores
 from ..texts import LANGUAGES, TEXTS, markup, say
 from . import desktop, folders
-from .form import NUISANCE, FormError, InputError, describe_formula, errors, read_form
+from .form import MAX_MODELS, NUISANCE, FormError, InputError, describe_formula, errors, read_form
 from .job import Job
 from .update import install_version, new_version
 
@@ -40,7 +40,7 @@ class App:
         """Все, что нужно странице сразу после открытия."""
         texts = {name.removeprefix("ui."): {language: markup(text) for language, text in entry.items()}
                  for name, entry in TEXTS.items() if name.startswith("ui.")}
-        return {"texts": texts, "languages": LANGUAGES, "accuracy": ACCURACY, "cores": count_cores(),
+        return {"texts": texts, "languages": LANGUAGES, "accuracy": ACCURACY, "cores": count_cores(), "max_models": MAX_MODELS,
                 "folder": self.folder, "nuisance": {name: limits for name, (_, limits) in NUISANCE.items()}}
 
     def formula(self, data):

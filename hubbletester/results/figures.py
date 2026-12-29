@@ -8,6 +8,7 @@ import re
 from dataclasses import dataclass
 
 import matplotlib.pyplot as plt
+from PIL import Image
 
 from ..data import chronometers_33
 from ..sampling.cobaya_run import DATASETS
@@ -38,23 +39,39 @@ def data_names(fits):
     return "; ".join(words)
 
 
+class Gallery:
+    """Сохраняет рисунки в папку figures. ending: предложение в конце каждой подписи."""
+
+    def __init__(self, folder, ending):
+        self.folder, self.ending, self.pictures = folder, ending, []
+        (folder / "figures").mkdir()
+
+    def add(self, section, name, figure, *caption):
+        name = safe_name(name)
+        for kind in ("png", "pdf"):
+            figure.savefig(self.folder / "figures" / f"{name}.{kind}", bbox_inches="tight", dpi=DPI)
+        plt.close(figure)
+        preview = io.BytesIO()
+        with Image.open(self.folder / "figures" / f"{name}.png") as image:
+            image.convert("RGB").resize((image.width // 2, image.height // 2), Image.LANCZOS).save(preview, format="png")
+        self.pictures.append(Picture(section, name, preview, " ".join(filter(None, (*caption, self.ending))),
+                                     len(self.pictures) + 1))
+
+    def finish(self):
+        _save_captions(self.pictures, self.folder)
+        return self.pictures
+
+
+def safe_name(name):
+    """Имя файла или папки: название модели и подпись расчета могут содержать пробелы и другие знаки."""
+    return re.sub(r"[^\w+-]+", "_", name).strip("_")
+
+
 def save_figures(fits, reference, curves, folder):
     """Рисует все графики, сохраняет их и подписи к ним. Возвращает список Picture в порядке отчета."""
-    (folder / "figures").mkdir()
-    out = []
-
     name = next(iter(fits.values())).formula.name
-    model = name and say("caption.model", model=name)
-
-    def add(section, name, figure, *caption):
-        name = re.sub(r"[^\w+-]+", "_", name)       # подпись расчета может содержать пробелы и другие знаки
-        for kind in ("png", "pdf"):
-            figure.savefig(folder / "figures" / f"{name}.{kind}", bbox_inches="tight", dpi=DPI)
-        preview = io.BytesIO()
-        figure.savefig(preview, format="png", bbox_inches="tight", dpi=300)
-        plt.close(figure)
-        out.append(Picture(section, name, preview, " ".join(filter(None, (*caption, model))), len(out) + 1))
-
+    gallery = Gallery(folder, name and say("caption.model", model=name))
+    add = gallery.add
     everything = say("caption.data", data=data_names(fits))
     for name in plots.QUANTITIES:
         found = name == "q" and any(item.transition() for item in curves.values())
@@ -81,8 +98,7 @@ def save_figures(fits, reference, curves, folder):
                 say("caption.supernovae", count=len(fit.likelihoods["SN"].mag) - hidden, hidden=hidden), dashed, data)
         if "BAO" in fit.chi2_parts:
             add("data", f"bao_{label}", plots.plot_bao(fit, lcdm), say("caption.bao"), dashed, data)
-    _save_captions(out, folder)
-    return out
+    return gallery.finish()
 
 
 def _save_captions(pictures, folder):

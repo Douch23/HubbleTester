@@ -59,6 +59,11 @@ RU: данные − модель
 KZ: деректер − модель
 EN: data − model
 
+[plot.delta_modulus_axis]
+RU: $\Delta\mu(z)$, зв. вел.
+KZ: $\Delta\mu(z)$, жұлдыздық шама
+EN: $\Delta\mu(z)$, mag
+
 [plot.bao_residual_axis]
 RU: данные − модель, %
 KZ: деректер − модель, %
@@ -138,16 +143,16 @@ EN: The Hubble parameter $H(z)$. Solid line: median of the model, band: 68% inte
     chronometer measurements with total ±1σ errors.
 
 [caption.supernovae]
-RU: Модуль расстояния $\mu(z)$ сверхновых Pantheon+ (вверху) и отклонения от модели (внизу). Серые точки:
+RU: Модуль расстояния $\mu(z)$ сверхновых типа Ia из Pantheon+ (вверху) и отклонения от модели (внизу). Серые точки:
     {count} измерений с ошибками ±1σ, сплошная линия: модель в лучшей точке. Черные точки: средние по группам с
     учетом полной ковариации, их ошибки связаны между собой. Не показаны {hidden} измерений в галактиках с
     цефеидами: они задают абсолютную звездную величину $M_B$ и не зависят от $H(z)$.
-KZ: Pantheon+ аса жаңа жұлдыздарының қашықтық модулі $\mu(z)$ (жоғарыда) және модельден ауытқулар (төменде).
+KZ: Pantheon+ каталогындағы Ia типті асқын жаңа жұлдыздардың қашықтық модулі $\mu(z)$ (жоғарыда) және модельден ауытқулар (төменде).
     Сұр нүктелер: қателіктері ±1σ болатын {count} өлшем, тұтас сызық: ең жақсы нүктедегі модель. Қара нүктелер:
     толық коварианция ескерілген топтар бойынша орташа мәндер, олардың қателіктері өзара байланысты. Цефеидтері бар
     галактикалардағы {hidden} өлшем көрсетілмеген: олар абсолют жұлдыздық шаманы $M_B$ анықтайды және $H(z)$
     функциясына тәуелді емес.
-EN: The distance modulus $\mu(z)$ of the Pantheon+ supernovae (top) and the residuals from the model (bottom). Gray
+EN: The distance modulus $\mu(z)$ of the Pantheon+ type Ia supernovae (top) and the residuals from the model (bottom). Gray
     points: {count} measurements with ±1σ errors, solid line: the best-fit model. Black points: binned means that
     use the full covariance, their errors are correlated. The {hidden} measurements in Cepheid host galaxies are
     not shown: they set the absolute magnitude $M_B$ and do not depend on $H(z)$.
@@ -166,9 +171,9 @@ EN: BAO distances from DESI DR2 divided by the sound horizon $r_d$ and by $\sqrt
 
 # добавляется к подписи, если на графике есть линия ΛCDM
 [caption.lcdm]
-RU: Штриховая линия: ΛCDM в лучшей точке по тем же данным.
-KZ: Үзік сызық: сол деректер бойынша ең жақсы нүктедегі ΛCDM.
-EN: Dashed line: the best-fit ΛCDM for the same data.
+RU: Штриховая линия: плоская ΛCDM в лучшей точке по тем же данным.
+KZ: Үзік сызық: сол деректер бойынша ең жақсы нүктедегі жазық ΛCDM.
+EN: Dashed line: the best-fit flat ΛCDM for the same data.
 
 [caption.q]
 RU: Параметр замедления $q(z)$: медиана и интервал 68%. Выше линии $q = 0$ Вселенная расширяется с замедлением, ниже
@@ -215,6 +220,49 @@ RU: Модель: {model}.
 KZ: Модель: {model}.
 EN: Model: {model}.
 
+# подписи к общим графикам нескольких моделей; {reference} это модель, с которой сравнивают, обычно ΛCDM
+[caption.models_hubble]
+RU: Параметр Хаббла $H(z)$ сравниваемых моделей в лучших точках (вверху) и отличие от модели {reference} (внизу). Точки:
+    {count} измерения методом космических хронометров с полными ошибками ±1σ.
+KZ: Салыстырылатын модельдердің ең жақсы нүктелердегі Хаббл параметрі $H(z)$ (жоғарыда) және {reference} моделінен
+    айырмасы (төменде). Нүктелер: ғарыштық хронометрлер әдісімен алынған {count} өлшем, толық қателіктері ±1σ.
+EN: The Hubble parameter $H(z)$ of the compared best-fit models (top) and the difference from {reference} (bottom).
+    Points: {count} cosmic chronometer measurements with total ±1σ errors.
+
+[caption.models_supernovae]
+RU: Модуль расстояния сверхновых типа Ia из Pantheon+ относительно модели {reference}. Линии: модели в лучших точках,
+    каждая со своей величиной $M_B$. Черные точки: средние по группам для {count} измерений с учетом полной ковариации,
+    их ошибки связаны между собой.
+KZ: Pantheon+ каталогындағы Ia типті асқын жаңа жұлдыздардың {reference} моделіне қатысты қашықтық модулі. Сызықтар: ең
+    жақсы нүктелердегі модельдер, әрқайсысының $M_B$ шамасы өзіндік. Қара нүктелер: толық коварианция ескерілген
+    {count} өлшемнің топтар бойынша орташа мәндері, олардың қателіктері өзара байланысты.
+EN: The distance modulus of the Pantheon+ type Ia supernovae relative to {reference}. Lines: the best-fit models, each
+    with its own $M_B$. Black points: binned means of {count} measurements that use the full covariance, their errors
+    are correlated.
+
+[caption.models_bao]
+RU: Расстояния BAO из DESI DR2, деленные на звуковой горизонт $r_d$, относительно модели {reference}, в процентах.
+    $D_M$: поперечное сопутствующее расстояние, $D_H = c/H(z)$, $D_V$: усредненное по объему расстояние. Линии:
+    модели в лучших точках.
+KZ: DESI DR2 жинағындағы BAO қашықтықтары, дыбыс көкжиегіне $r_d$ бөлінген, {reference} моделіне қатысты, пайызбен.
+    $D_M$: көлденең ілеспе қашықтық, $D_H = c/H(z)$, $D_V$: көлем бойынша орташаланған қашықтық. Сызықтар: ең жақсы
+    нүктелердегі модельдер.
+EN: BAO distances from DESI DR2 divided by the sound horizon $r_d$, relative to {reference}, in percent. $D_M$:
+    transverse comoving distance, $D_H = c/H(z)$, $D_V$: volume-averaged distance. Lines: the best-fit models.
+
+[caption.models_triangle]
+RU: Апостериорные распределения общих параметров сравниваемых моделей. Темные и светлые области содержат 68% и 95%
+    вероятности, на диагонали показаны распределения отдельных параметров.
+KZ: Салыстырылатын модельдердің ортақ параметрлерінің апостериорлық үлестірімдері. Қою және ашық аймақтар 68% және 95%
+    ықтималдықты қамтиды, диагональда жеке параметрлердің үлестірімдері көрсетілген.
+EN: Posterior distributions of the parameters shared by the compared models. The dark and light regions contain 68% and
+    95% of the probability, the diagonal panels show the distributions of single parameters.
+
+[caption.models]
+RU: Сравниваются модели: {models}.
+KZ: Салыстырылатын модельдер: {models}.
+EN: Compared models: {models}.
+
 # как называются наборы данных в подписях; статьи в скобках это авторы данных, их нужно сохранить
 [caption.data_CC]
 RU: космические хронометры, CC (Moresco et al. 2020; Moresco 2023)
@@ -222,10 +270,10 @@ KZ: ғарыштық хронометрлер, CC (Moresco et al. 2020; Moresco 
 EN: cosmic chronometers, CC (Moresco et al. 2020; Moresco 2023)
 
 [caption.data_SN]
-RU: сверхновые Pantheon+ и цефеиды SH0ES, SN (Scolnic et al. 2022; Brout et al. 2022; Riess et al. 2022)
-KZ: Pantheon+ аса жаңа жұлдыздары және SH0ES цефеидтері, SN (Scolnic et al. 2022; Brout et al. 2022;
+RU: сверхновые типа Ia Pantheon+ и цефеиды SH0ES, SN (Scolnic et al. 2022; Brout et al. 2022; Riess et al. 2022)
+KZ: Pantheon+ Ia типті асқын жаңа жұлдыздары және SH0ES цефеидтері, SN (Scolnic et al. 2022; Brout et al. 2022;
     Riess et al. 2022)
-EN: Pantheon+ supernovae and SH0ES Cepheids, SN (Scolnic et al. 2022; Brout et al. 2022; Riess et al. 2022)
+EN: Pantheon+ type Ia supernovae and SH0ES Cepheids, SN (Scolnic et al. 2022; Brout et al. 2022; Riess et al. 2022)
 
 [caption.data_BAO]
 RU: барионные акустические осцилляции DESI DR2, BAO (DESI Collaboration 2025)
@@ -273,11 +321,11 @@ KZ: $H(0)·r_d$, км/с
 EN: $H(0)·r_d$, km/s
 
 [report.bao_only]
-RU: Одни данные BAO измеряют только произведение $H(0)·r_d$. Поэтому отдельные значения $H_0$ и $r_d$ в столбце BAO
+RU: Одни данные BAO измеряют только произведение $H(0)·r_d$. Поэтому отдельные значения $H_0$ и $r_d$ в расчете BAO
     показывают лишь границы, которые вы задали, а не результат измерений.
-KZ: BAO деректерінің өзі тек $H(0)·r_d$ көбейтіндісін өлшейді. Сондықтан BAO бағанындағы $H_0$ мен $r_d$ мәндері өлшеу
+KZ: BAO деректерінің өзі тек $H(0)·r_d$ көбейтіндісін өлшейді. Сондықтан BAO есептеуіндегі $H_0$ мен $r_d$ мәндері өлшеу
     нәтижесін емес, тек сіз берген шектерді көрсетеді.
-EN: BAO data alone measure only the product $H(0)·r_d$. The separate values of $H_0$ and $r_d$ in the BAO column
+EN: BAO data alone measure only the product $H(0)·r_d$. The separate values of $H_0$ and $r_d$ in the BAO run
     therefore reflect only the bounds that you set, not the measurements.
 
 [report.expansion]
@@ -342,9 +390,9 @@ EN: $\chi^2_{min}$ shows how far the best-fit model is from the data, k is the n
     $DIC = \chi^2_{min} + 2(\langle\chi^2\rangle - \chi^2_{min})$, so DIC uses the best-fit point as the parameter estimate.
 
 [report.comparison]
-RU: Сравнение с ΛCDM
-KZ: ΛCDM моделімен салыстыру
-EN: Comparison with ΛCDM
+RU: Сравнение с плоской ΛCDM (без кривизны)
+KZ: Жазық ΛCDM моделімен салыстыру (қисықтықсыз)
+EN: Comparison with flat ΛCDM (no curvature)
 
 [report.criterion]
 RU: Критерий
@@ -379,10 +427,72 @@ KZ: Критерий бойынша артықшылық модельдің дұ
 EN: A preference by a criterion does not prove that the model is true: only these two models are compared.
 
 [report.logz_priors]
-RU: LogZ зависит от ширины приоров, то есть заданных границ. У общих параметров обеих моделей приоры одинаковы.
-KZ: LogZ приорлардың, яғни берілген шектердің еніне тәуелді. Екі модельдің ортақ параметрлерінің приорлары бірдей.
-EN: LogZ depends on the width of the priors, that is, of the bounds you set. The parameters shared by both models have
-    the same priors.
+RU: LogZ зависит от ширины приоров, то есть заданных границ. Сравнивать его можно, когда у общих параметров моделей приоры одинаковы.
+KZ: LogZ приорлардың, яғни берілген шектердің еніне тәуелді. Модельдердің ортақ параметрлерінің приорлары бірдей болғанда ғана оны салыстыруға болады.
+EN: LogZ depends on the width of the priors, that is, of the bounds you set. It can be compared when the parameters shared by the models have the same priors.
+
+# ----- Отчет о сравнении нескольких моделей -----
+
+[compare.title]
+RU: Сравнение моделей
+KZ: Модельдерді салыстыру
+EN: Comparison of models
+
+[compare.models]
+RU: Какие модели сравниваются
+KZ: Қандай модельдер салыстырылады
+EN: The compared models
+
+[compare.reference]
+RU: Все модели подогнаны к одним и тем же данным. Разности посчитаны относительно модели {reference}.
+KZ: Барлық модель бірдей деректерге сәйкестендірілген. Айырмалар {reference} моделіне қатысты есептелген.
+EN: All models are fitted to the same data. The differences are given relative to {reference}.
+
+# добавляется, если точкой отсчета служит ΛCDM
+[compare.flat]
+RU: Это плоская ΛCDM, то есть без кривизны.
+KZ: Бұл жазық ΛCDM, яғни қисықтығы жоқ.
+EN: It is flat ΛCDM, that is, without curvature.
+
+[compare.differences]
+RU: Разность с моделью {reference}
+KZ: {reference} моделімен айырма
+EN: Difference from {reference}
+
+[compare.values]
+RU: Значения критериев
+KZ: Критерийлердің мәндері
+EN: Values of the criteria
+
+[compare.best]
+RU: Жирным выделено лучшее значение для каждого набора данных. Близкие значения означают, что данные эти модели не различают.
+KZ: Әр деректер жинағы үшін ең жақсы мән қою қаріппен белгіленген. Мәндер жақын болса, деректер бұл модельдерді ажырата алмайды.
+EN: The best value for each data set is in bold. Close values mean that the data do not distinguish between these models.
+
+[compare.priors]
+RU: У моделей заданы разные границы для параметра {name}. Из-за этого LogZ сравнивать осторожно: он зависит от ширины приоров.
+KZ: Модельдерде {name} параметрінің шектері әртүрлі берілген. Сондықтан LogZ мәндерін абайлап салыстырыңыз: ол приорлардың еніне тәуелді.
+EN: The models have different ranges for the parameter {name}. Compare LogZ with care: it depends on the width of the priors.
+
+[compare.not_a_proof]
+RU: Преимущество по критерию не доказывает, что модель верна: сравниваются только перечисленные модели.
+KZ: Критерий бойынша артықшылық модельдің дұрыс екенін дәлелдемейді: тек аталған модельдер салыстырылады.
+EN: A preference by a criterion does not prove that the model is true: only the listed models are compared.
+
+[compare.triangles]
+RU: Общие параметры моделей
+KZ: Модельдердің ортақ параметрлері
+EN: Parameters shared by the models
+
+[compare.fit_to_data]
+RU: Модели и данные наблюдений
+KZ: Модельдер және бақылау деректері
+EN: The models and the observations
+
+[compare.details]
+RU: Подробный отчет по каждой модели, с настройками расчета, лежит рядом в отдельной папке.
+KZ: Әр модель бойынша есептеу баптаулары бар толық есеп қасындағы жеке папкада.
+EN: The detailed report on each model, with the settings of the run, is in a separate folder next to this one.
 
 [report.triangles]
 RU: Треугольные графики
@@ -465,9 +575,9 @@ KZ: Бағдарлама туралы
 EN: About the program
 
 [report.authors]
-RU: Даурен Рахатов: автор идеи и работа над реализацией, совместно с Claude (Anthropic).
-KZ: Даурен Рахатов: идея авторы және бағдарламаны жүзеге асыру, Claude (Anthropic) жүйесімен бірлесіп.
-EN: Dauren Rakhatov: author of the idea and work on the implementation, together with Claude (Anthropic).
+RU: Даурен Рахатов: идея, разработка, поддержка программы и первые испытания. Работа выполнена совместно с Claude (Anthropic).
+KZ: Даурен Рахатов: идея, әзірлеу, бағдарламаны қолдау және алғашқы сынақтар. Жұмыс Claude (Anthropic) жүйесімен бірлесіп орындалды.
+EN: Dauren Rakhatov: idea, development, maintenance and first tests. The work was done together with Claude (Anthropic).
 
 # ----- Вывод по критериям -----
 
@@ -481,40 +591,40 @@ RU: слабое преимущество модели
 KZ: модельдің әлсіз артықшылығы
 EN: weak preference for the model
 
-[verdict.weak.lcdm]
-RU: слабое преимущество ΛCDM
-KZ: ΛCDM моделінің әлсіз артықшылығы
-EN: weak preference for ΛCDM
+[verdict.weak.reference]
+RU: слабое преимущество {reference}
+KZ: {reference} моделінің әлсіз артықшылығы
+EN: weak preference for {reference}
 
 [verdict.moderate.model]
 RU: умеренное преимущество модели
 KZ: модельдің орташа артықшылығы
 EN: moderate preference for the model
 
-[verdict.moderate.lcdm]
-RU: умеренное преимущество ΛCDM
-KZ: ΛCDM моделінің орташа артықшылығы
-EN: moderate preference for ΛCDM
+[verdict.moderate.reference]
+RU: умеренное преимущество {reference}
+KZ: {reference} моделінің орташа артықшылығы
+EN: moderate preference for {reference}
 
 [verdict.strong.model]
 RU: сильное преимущество модели
 KZ: модельдің күшті артықшылығы
 EN: strong preference for the model
 
-[verdict.strong.lcdm]
-RU: сильное преимущество ΛCDM
-KZ: ΛCDM моделінің күшті артықшылығы
-EN: strong preference for ΛCDM
+[verdict.strong.reference]
+RU: сильное преимущество {reference}
+KZ: {reference} моделінің күшті артықшылығы
+EN: strong preference for {reference}
 
 [verdict.very_strong.model]
 RU: очень сильное преимущество модели
 KZ: модельдің өте күшті артықшылығы
 EN: very strong preference for the model
 
-[verdict.very_strong.lcdm]
-RU: очень сильное преимущество ΛCDM
-KZ: ΛCDM моделінің өте күшті артықшылығы
-EN: very strong preference for ΛCDM
+[verdict.very_strong.reference]
+RU: очень сильное преимущество {reference}
+KZ: {reference} моделінің өте күшті артықшылығы
+EN: very strong preference for {reference}
 
 # ----- Короткие итоги на экране -----
 
@@ -599,6 +709,11 @@ EN: Report: {0}
 RU: Нет ни одного готового расчета.
 KZ: Дайын есептеу жоқ.
 EN: There are no finished runs.
+
+[notebook.one_model]
+RU: Для сравнения нужны хотя бы две модели, посчитанные на одних и тех же данных.
+KZ: Салыстыру үшін бірдей деректермен есептелген кемінде екі модель керек.
+EN: A comparison needs at least two models computed on the same data.
 
 [notebook.same_data]
 RU: Сравнивать можно только расчеты на одних и тех же данных.

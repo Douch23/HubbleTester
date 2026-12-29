@@ -13,20 +13,20 @@ NAMES = {"H_0": ("H_0", "H0"), "Omega_m": ("Omega_m", "Omega_m0", "Omega_0m", "O
 PRIORS = {"H_0": (50, 90), "Omega_m": (0.1, 0.5)}
 
 
-def _match(names):
+def standard_names(names):
     """{параметр ΛCDM: его имя в формуле пользователя}, только найденные."""
     return {ours: alias for ours, aliases in NAMES.items() for alias in aliases if alias in names}
 
 
 def lcdm_priors(priors):
     """Приоры H_0 и Omega_m: те же, что у пользователя, иначе LogZ двух моделей нельзя сравнивать."""
-    match = _match(priors)
+    match = standard_names(priors)
     return {name: priors[match[name]] if name in match else default for name, default in PRIORS.items()}
 
 
 def is_lcdm(formula):
     """Формула пользователя сама является плоской ΛCDM?"""
-    match = _match(formula.params)
+    match = standard_names(formula.params)
     if len(match) != 2 or len(formula.params) != 2:
         return False
     lcdm, z = parse_hubble(FORMULA, ["H_0", r"\Omega_m"]), np.linspace(0, 3, 31)

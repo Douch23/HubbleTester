@@ -4,7 +4,7 @@ English | [Русский](README.RU.md) | [Қазақша](README.KZ.md)
 
 # HubbleTester
 
-HubbleTester tests cosmological models H(z) against observations: cosmic chronometers, Pantheon+SH0ES supernovae and
+HubbleTester tests cosmological models H(z) against observations: cosmic chronometers, Pantheon+SH0ES type Ia supernovae and
 BAO from DESI DR2, separately and together. Cobaya computes the parameters (MCMC and PolyChord), and the result is
 collected in a PDF report with plots, the transition to accelerated expansion and a comparison with ΛCDM. The report,
 plots and messages are available in three languages: Russian, Kazakh and English.
@@ -50,7 +50,8 @@ On the page:
 1. Choose the language: RU, KZ or EN.
 2. Write the formula H(z) in LaTeX and check how the program understood it. You can name the model: the name goes into the plots,
    tables and report.
-3. List the parameters and their ranges, choose the data, the method and the accuracy.
+3. List the parameters and their ranges. To compare several models, press **+ Add a model to compare** and fill in the next
+   one. Choose the data, the method and the accuracy.
 4. Choose the folder for the report with the **Browse...** button.
 5. Press the big green button **RUN**.
 
@@ -249,7 +250,7 @@ report is still made, but without the comparison with ΛCDM.
 | File | What it is |
 |---|---|
 | `report.pdf` | the full report |
-| `figures/*.png` | every plot separately, 600 dots per inch (about 3900 pixels wide) |
+| `figures/*.png` | every plot separately, 600 dots per inch (about 3400 pixels wide) |
 | `figures/*.pdf` | the same plots as vector graphics: for journals and LaTeX |
 | `captions.txt` | captions of all plots, ready to paste into Word |
 | `captions.tex` | ready `figure` blocks with captions for LaTeX |
@@ -281,6 +282,23 @@ for AIC and DIC is a convention; the scale for LogZ is from [Trotta (2008)](http
 estimate in DIC is the best-fit point, not the mean parameters: with BAO alone, H₀ and r_d lie on a hyperbola, and their
 means do not fall on it.
 
+## Comparing several models
+
+You can add up to five models on the page. The program computes them on the same data and writes a joint report,
+`comparison.pdf`: differences in AIC, BIC, DIC and LogZ with a verdict in words, the parameters and the transition to
+acceleration side by side, joint plots of q(z), j(z) and ω_eff(z), joint triangle plots, H(z), supernovae and BAO. The
+reference is flat ΛCDM or, if it was not computed, the first model. The usual report on each model is in a separate folder
+next to it. From code:
+
+```python
+from hubbletester.results import make_comparison
+
+make_comparison({"wCDM": fits_w, "CPL": fits_cpl}, "reports", reference=lcdm)   # dictionaries {data: result}, as above
+```
+
+LogZ depends on the priors, so give the shared parameters the same ranges in all models. If they differ, the report warns
+about it.
+
 ## Files
 
 | File | What it does |
@@ -289,6 +307,7 @@ means do not fall on it.
 | `results/criteria.py` | the criteria and their interpretation |
 | `results/plots.py` | all plots |
 | `results/figures.py` | saves the plots in high resolution and their captions |
+| `results/comparison.py` | comparison of several models |
 | `results/report.py` | the report folder and the PDF itself |
 | `results/overview.py` | the short text summary |
 | `results/tables.py` | the tables, the same for the PDF and the page |
@@ -348,7 +367,7 @@ print(compare({"SN": one, "joint": joint}))
 | Data set | What it is | Points | Extra parameter |
 |---|---|---|---|
 | `"CC"` | cosmic chronometers | 33 | none |
-| `"SN"` | Pantheon+ supernovae with SH0ES Cepheids | 1657 | `Mb`: absolute magnitude, prior from −20 to −18 |
+| `"SN"` | Pantheon+ type Ia supernovae with SH0ES Cepheids | 1657 | `Mb`: absolute magnitude, prior from −20 to −18 |
 | `"BAO"` | DESI DR2, all tracers | 13 | `rdrag`: sound horizon r_d in Mpc, prior from 100 to 200 |
 
 The data sets can be combined in any way. The priors of the extra parameters are changed like this:
@@ -431,7 +450,8 @@ changed only by the author.
 
 # Authors
 
-Dauren Rakhatov: author of the idea and work on the implementation, together with Claude (Anthropic).
+Dauren Rakhatov: idea, development, maintenance and first tests. The work was done together with Claude (Anthropic).
+[ORCID 0000-0002-5318-2990](https://orcid.org/0000-0002-5318-2990)
 
 # License
 

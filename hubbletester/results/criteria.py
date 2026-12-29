@@ -53,10 +53,11 @@ def criteria(fit):
 
 @dataclass(frozen=True)
 class Difference:
-    """Модель минус ΛCDM по одному критерию. error есть только у LogZ."""
+    """Модель минус точка отсчета (reference, обычно ΛCDM) по одному критерию. error есть только у LogZ."""
     name: str
     value: float
     error: float | None = None
+    reference: str = "ΛCDM"
 
     @property
     def for_model(self):
@@ -66,16 +67,18 @@ class Difference:
     def verdict(self):
         scale = SCALE_LOG_Z if self.name == "LogZ" else SCALE_IC
         strength = next(word for limit, word in scale if abs(self.value) < limit)
-        side = "" if strength == "none" else ".model" if self.for_model else ".lcdm"
-        return say(f"verdict.{strength}{side}")
+        side = "" if strength == "none" else ".model" if self.for_model else ".reference"
+        return say(f"verdict.{strength}{side}", reference=self.reference)
 
 
-def differences(fit, reference):
-    """Список Difference: AIC, BIC, DIC и LogZ, если его считали для обеих моделей."""
+def differences(fit, reference, name="ΛCDM"):
+    """Список Difference: AIC, BIC, DIC и LogZ, если его считали для обеих моделей. name: название reference."""
     if set(fit.chi2_parts) != set(reference.chi2_parts):
         raise ValueError(say("notebook.same_data"))
     model, lcdm = criteria(fit), criteria(reference)
-    out = [Difference(name.upper(), getattr(model, name) - getattr(lcdm, name)) for name in ("aic", "bic", "dic")]
+    out = [Difference(kind.upper(), getattr(model, kind) - getattr(lcdm, kind), reference=name)
+           for kind in ("aic", "bic", "dic")]
     if model.log_z is not None and lcdm.log_z is not None:
-        out.append(Difference("LogZ", model.log_z - lcdm.log_z, float(np.hypot(model.log_z_error, lcdm.log_z_error))))
+        out.append(Difference("LogZ", model.log_z - lcdm.log_z,
+                              float(np.hypot(model.log_z_error, lcdm.log_z_error)), name))
     return out

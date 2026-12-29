@@ -49,6 +49,26 @@ RU: Название модели (если хотите)
 KZ: Модель атауы (қаласаңыз)
 EN: Model name (optional)
 
+[ui.model_number]
+RU: Модель {number}
+KZ: {number}-модель
+EN: Model {number}
+
+[ui.add_model]
+RU: + Добавить модель для сравнения
+KZ: + Салыстыру үшін модель қосу
+EN: + Add a model to compare
+
+[ui.add_model_help]
+RU: Все модели посчитаются на одних и тех же данных. Отчет покажет их рядом: критерии AIC, BIC, DIC и LogZ, параметры и общие графики. Можно сравнить до {count} моделей.
+KZ: Барлық модель бірдей деректермен есептеледі. Есеп оларды қатар көрсетеді: AIC, BIC, DIC және LogZ критерийлері, параметрлер және ортақ графиктер. {count} модельге дейін салыстыруға болады.
+EN: All models are computed on the same data. The report shows them side by side: AIC, BIC, DIC and LogZ, the parameters and joint plots. Up to {count} models can be compared.
+
+[ui.remove_model]
+RU: Убрать модель
+KZ: Модельді алып тастау
+EN: Remove the model
+
 [ui.formula_help]
 RU: Напишите формулу в LaTeX. Ниже сразу появится то, как ее поняла программа.
 KZ: Формуланы LaTeX түрінде жазыңыз. Бағдарлама оны қалай түсінгені бірден төменде көрінеді.
@@ -174,14 +194,14 @@ KZ: H(z) шамасының 33 өлшемі
 EN: 33 measurements of H(z)
 
 [ui.data_SN]
-RU: Сверхновые Pantheon+SH0ES
-KZ: Pantheon+SH0ES аса жаңа жұлдыздары
-EN: Pantheon+SH0ES supernovae
+RU: Сверхновые типа Ia, Pantheon+SH0ES
+KZ: Ia типті асқын жаңа жұлдыздар, Pantheon+SH0ES
+EN: Type Ia supernovae, Pantheon+SH0ES
 
 [ui.data_SN_help]
-RU: 1657 измерений яркости
-KZ: жарқыраудың 1657 өлшемі
-EN: 1657 brightness measurements
+RU: 1657 измерений яркости. Всего их в каталоге 1701, но 44 близких (z < 0.01) не используются
+KZ: жарқыраудың 1657 өлшемі. Каталогта барлығы 1701 өлшем бар, бірақ жақын 44-і (z < 0.01) қолданылмайды
+EN: 1657 brightness measurements. The catalog has 1701, but 44 nearby ones (z < 0.01) are not used
 
 [ui.data_BAO]
 RU: BAO из DESI DR2
@@ -204,19 +224,24 @@ KZ: Таңдалған жинақтарды бірге есептеу
 EN: Compute the selected data sets together
 
 [ui.lcdm]
-RU: Сравнить с ΛCDM
-KZ: ΛCDM моделімен салыстыру
-EN: Compare with ΛCDM
+RU: Сравнить с плоской ΛCDM (без кривизны)
+KZ: Жазық ΛCDM моделімен салыстыру (қисықтықсыз)
+EN: Compare with flat ΛCDM (no curvature)
 
 [ui.lcdm_help]
-RU: Программа посчитает на тех же данных еще и стандартную модель. Это примерно вдвое дольше.
-KZ: Бағдарлама сол деректермен стандартты модельді де есептейді. Бұл шамамен екі есе ұзағырақ.
-EN: The program also computes the standard model on the same data. This takes about twice as long.
+RU: Программа посчитает на тех же данных еще и стандартную модель: плоскую Вселенную с космологической постоянной. С одной моделью это примерно вдвое дольше.
+KZ: Бағдарлама сол деректермен стандартты модельді де есептейді: космологиялық тұрақтысы бар жазық Ғалам. Бір модель болса, бұл шамамен екі есе ұзағырақ.
+EN: The program also computes the standard model on the same data: a flat Universe with a cosmological constant. With one model this takes about twice as long.
+
+[ui.has_lcdm]
+RU: Среди ваших моделей уже есть плоская ΛCDM, остальные будут сравниваться с ней.
+KZ: Модельдеріңіздің арасында жазық ΛCDM бар, қалғандары сонымен салыстырылады.
+EN: One of your models is flat ΛCDM, the others will be compared with it.
 
 [ui.is_lcdm]
-RU: Ваша формула и есть ΛCDM, поэтому сравнения не будет.
-KZ: Сіздің формулаңыз ΛCDM моделінің өзі, сондықтан салыстыру болмайды.
-EN: Your formula is ΛCDM itself, so there will be no comparison.
+RU: Ваша формула и есть плоская ΛCDM, поэтому сравнения не будет.
+KZ: Сіздің формулаңыз жазық ΛCDM моделінің өзі, сондықтан салыстыру болмайды.
+EN: Your formula is flat ΛCDM itself, so there will be no comparison.
 
 # ----- 4. Расчет -----
 
@@ -318,9 +343,9 @@ KZ: Бұл компьютердегі ядролар: {count}. Бір ядрод
 EN: Cores on this computer: {count}. One core is slower, but the result repeats to the last digit.
 
 [ui.Mb]
-RU: Границы $M_B$, абсолютная звездная величина сверхновых
-KZ: $M_B$ шектері, аса жаңа жұлдыздардың абсолют жұлдыздық шамасы
-EN: Range of $M_B$, the absolute magnitude of supernovae
+RU: Границы $M_B$, абсолютная звездная величина сверхновых типа Ia
+KZ: $M_B$ шектері, Ia типті асқын жаңа жұлдыздардың абсолют жұлдыздық шамасы
+EN: Range of $M_B$, the absolute magnitude of type Ia supernovae
 
 [ui.rdrag]
 RU: Границы $r_d$, звуковой горизонт в Мпк (для BAO)
@@ -452,9 +477,9 @@ KZ: {label}: сіздің модель
 EN: {label}: your model
 
 [ui.step_lcdm]
-RU: {label}: ΛCDM
-KZ: {label}: ΛCDM
-EN: {label}: ΛCDM
+RU: {label}: плоская ΛCDM
+KZ: {label}: жазық ΛCDM
+EN: {label}: flat ΛCDM
 
 [ui.step_report]
 RU: Графики и PDF-отчет
@@ -512,6 +537,11 @@ EN: Open the PDF report
 RU: Открыть папку с графиками
 KZ: Графиктер папкасын ашу
 EN: Open the folder with the plots
+
+[ui.warnings]
+RU: На что обратить внимание, замечаний: {count}
+KZ: Назар аударатын жайттар саны: {count}
+EN: Points to note: {count}
 
 [ui.saved]
 RU: Все сохранено в папке:
@@ -604,6 +634,26 @@ EN: A folder name cannot contain these characters: \ / : * ? " < > |
 RU: В названии модели нельзя использовать знак доллара, обратную косую черту и фигурные скобки. Пишите просто, например wCDM.
 KZ: Модель атауында доллар белгісін, кері қиғаш сызықты және ирек жақшаларды қолдануға болмайды. Қарапайым жазыңыз, мысалы wCDM.
 EN: A model name cannot contain a dollar sign, a backslash or curly brackets. Write it simply, for example wCDM.
+
+[ui.error.name_needed]
+RU: Дайте модели название, иначе на общих графиках модели не различить.
+KZ: Модельге атау беріңіз, әйтпесе ортақ графиктерде модельдерді ажырату мүмкін емес.
+EN: Give the model a name, otherwise the models cannot be told apart in the joint plots.
+
+[ui.error.same_names]
+RU: Название «{0}» уже есть у другой модели. Названия должны различаться.
+KZ: «{0}» атауы басқа модельде бар. Атаулар әртүрлі болуы керек.
+EN: Another model is already called '{0}'. The names must be different.
+
+[ui.error.not_lcdm]
+RU: Так называется стандартная модель, а ваша формула от нее отличается. Выберите другое название.
+KZ: Стандартты модель осылай аталады, ал сіздің формулаңыз одан өзгеше. Басқа атау таңдаңыз.
+EN: This is the name of the standard model, and your formula is different. Choose another name.
+
+[ui.error.too_many_models]
+RU: Можно сравнить не больше {0} моделей.
+KZ: {0} модельден артық салыстыруға болмайды.
+EN: No more than {0} models can be compared.
 
 [ui.error.model_name_long]
 RU: Название модели слишком длинное, оставьте не больше {0} знаков.
